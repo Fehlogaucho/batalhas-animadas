@@ -19,6 +19,10 @@ Batalhas prontas: Salamina, Gaugamela, Canas, Zama, Poitiers (732), Constantinop
 
 O filme de cada batalha fica em `batalhas/<id>/art/intro.mp4`. Os botões de filme do menu só aparecem quando o arquivo existe.
 
+## Painel da batalha
+
+`painel.js` e `painel.css` são iguais em todas as batalhas: barra do topo, narração no cabeçalho, menu "Opções de batalha" e crônica. Cada batalha chama `Painel.init` com o título, os nomes dos lados e as funções de pausa, som, câmera e velocidade, e `Painel.tick` a cada quadro. Mudou um, copie para as outras pastas.
+
 ## Nova batalha
 
 1. Coloque a batalha em `batalhas/<id>/`, com um `index.html`.

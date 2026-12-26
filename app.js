@@ -126,7 +126,9 @@ $('fgo').onclick=()=>{const b=fb_;endFilm();$('cine').hidden=true;closeDos();if(
 /* ---------- jogar: a batalha abre dentro do menu, a partir da pasta batalhas/<id>/ ---------- */
 function run(b){stopAuto();busy=true;snd.duck(true);$('rN').textContent=b.n;$('run').hidden=false;const f=document.createElement('iframe');f.title=b.n;f.allow='autoplay; fullscreen';f.src=b.jogo+'index.html';
  f.onload=()=>{const x=f.contentDocument?.getElementById('intro');if(x&&!b.film)x.style.display='none';f.contentWindow?.focus()};$('slot').replaceChildren(f);$('quit').focus()}
-$('quit').onclick=()=>{$('slot').innerHTML='';$('run').hidden=true;busy=false;snd.duck(false);if(mode==='menu')$('go').focus()};
+// a batalha avisa que tem barra própria: a do menu some e o voltar passa a ser o dela
+addEventListener('message',e=>{const f=$('slot').firstElementChild;if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;if(e.data==='painel:pronto'){$('run').firstElementChild.style.display='none';e.source.postMessage('painel:ok',location.origin)}else if(e.data==='painel:sair')$('quit').click()});
+$('quit').onclick=()=>{$('run').firstElementChild.style.display='';$('slot').innerHTML='';$('run').hidden=true;busy=false;snd.duck(false);if(mode==='menu')$('go').focus()};
 
 /* ---------- brasas ---------- */
 const eb=$('emb'),ex=eb.getContext('2d');const P=Array.from({length:calm?0:70},()=>({x:Math.random(),y:Math.random(),s:.6+Math.random()*2,v:.03+Math.random()*.08,p:Math.random()*6}));let eA=1;
