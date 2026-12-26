@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Batalha de Salamina</title>
+<meta name="description" content="Jogo de batalha naval em tempo real, visto de cima, sobre a Batalha de Salamina, em 480 a.C. A pessoa comanda os gregos ou os persas, ou só assiste, dá ordens a divisões de trirremes e decide entre as fases. Sem mudanças, a batalha segue a história; com elas, surgem fases, um segundo mapa e finais alternativos. Mar, costa, navios e retratos dos comandantes em 3D renderizado, do amanhecer ao pôr do sol. Tocar numa tropa abre foto real de museu e explicação. Jogo de estratégia, tática em tempo real, simulador naval. Tem filme de abertura narrado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="acervo.css">
+<style>
+:root{color-scheme:dark;--night:#0d1316;--panel:#141d21;--line:#c9a25a55;--ink:#f6eedc;--dim:#c3bfae;--def:#ff8262;--att:#cfa6f2;--gold:#efc566;--paper:#f3e6c8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:Forum,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;position:relative}
+#field{position:absolute;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+</style>
+</head>
+<body>
+<div id="load">Preparando a batalha<div><i id="ldb"></i></div></div>
+<div id="app">
+<style>
+header{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(#0b1114f2,#0b1114b0 62%,#0b111400);padding:calc(9px + env(safe-area-inset-top,0px)) 16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start;z-index:2}
+header b{display:block;font:400 27px/1 Forum,serif;font-variant-numeric:tabular-nums}
+header span{font-size:14px;color:var(--dim);display:block;white-space:nowrap}
+header .c{background:#141d21e6;border:1px solid var(--line);border-radius:22px;padding:7px 16px 6px}
+.bar{height:7px;background:#0008;margin-top:6px;border-radius:9px;overflow:hidden}.bar i{display:block;border-radius:9px;height:100%;width:100%}
+#dB{background:var(--def)}#aB{background:var(--att);margin-left:auto}
+.r{text-align:right}.c{text-align:center}
+#tools{position:absolute;right:12px;top:calc(96px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:9px;z-index:2}
+#tools button{width:46px;height:46px;background:#141d21e0;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800}
+#tools svg{width:20px;height:20px;fill:currentColor}
+#news{position:absolute;left:12px;top:calc(96px + env(safe-area-inset-top,0px));right:70px;text-align:left;pointer-events:none;z-index:2;padding:0}
+#news span{pointer-events:auto;display:inline-block;background:#141d21e6;border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:15px}
+footer{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#18242af5,#0f171bfa);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:11px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -8px 30px #0007}
+#ord{display:flex;gap:8px;padding:0 14px 9px;overflow-x:auto;align-items:center;scrollbar-width:none}
+#ord button{flex:none;min-height:44px;padding:0 17px;border-radius:24px;background:#27363c;border:1px solid #ffffff1c;font-weight:700}
+#ord button.on{background:var(--gold);color:#221906}
+#ord button:disabled{opacity:.4}
+#hint{padding:0 18px 8px;font-size:14px;color:var(--dim)}
+#cards{display:flex;gap:9px;overflow-x:auto;padding:3px 14px;scrollbar-width:none}
+.card{flex:none;width:178px;height:70px;text-align:left;background:linear-gradient(120deg,#33464d,#1c282d);border:1px solid #ffffff1c;border-radius:20px;padding:8px 10px 8px 60px;line-height:1.12;position:relative;overflow:hidden}
+.card em{position:absolute;left:0;bottom:5px;width:62px;height:62px;background:url(art/icons.webp) 0 0/1600% 100%}
+.card b{display:block;font-size:14px;font-weight:700;height:32px;overflow:hidden}
+.card small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card i{position:absolute;left:0;bottom:0;height:5px;background:var(--side)}
+.card.sel{border-color:var(--gold);background:linear-gradient(120deg,#7a5f28,#3b2f18);box-shadow:0 0 0 1px var(--gold)}.card.sel small{color:#f3e6c8}
+.card.out{opacity:.38}
+.gen{flex:none;width:78px;height:70px;text-align:center;font-size:13px;line-height:1.02;padding:0;position:relative}
+.gen img{width:46px;height:46px;display:block;margin:0 auto 2px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}.gen.sel{color:var(--gold)}.gen.sel img{box-shadow:0 0 0 3px #efc56688}.gen.out{opacity:.35;filter:grayscale(1)}
+</style>
+<header id="hud">
+<div><span>Gregos</span><b id="dN">0</b><div class="bar"><i id="dB"></i></div></div>
+<div class="c"><b id="clk">06:00</b><span id="wav">Aurora</span></div>
+<div class="r"><span>Persas</span><b id="aN">0</b><div class="bar"><i id="aB"></i></div></div>
+</header>
+<div id="field">
+<canvas id="cv" aria-label="Canal de Salamina visto de cima"></canvas>
+<button id="news" aria-live="polite"><span hidden></span></button>
+<div id="tools">
+<button id="pause" aria-label="Pausar"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+<button id="speed" aria-label="Velocidade">1×</button>
+<button id="snd" aria-label="Som"><svg viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2zM13 6q4 4 0 8l1.500 1.500q5-5.500 0-11z"/></svg></button>
+<button id="film" aria-label="Câmera de cinema"><svg viewBox="0 0 20 20"><path d="M1 5h12v10H1zM14 9l5-4v10l-5-4z"/></svg></button>
+<button id="acvB" aria-label="Acervo: fotos reais e história"><svg viewBox="0 0 20 20"><path d="M2 3.500q4-1.500 7.300.6v13Q6 15.200 2 16.500zM18 3.500q-4-1.500-7.300.6v13q3.300-1.900 7.300-.6z"/></svg></button>
+</div>
+</div>
+<footer id="foot"><div id="hint"></div><div id="ord"></div><div id="cards"></div></footer>
+</div>
+
+<style>
+.over{position:fixed;inset:0;z-index:5;overflow:auto;background:linear-gradient(#0b111400 12%,#0b1114c9 46%,#0b1114f5 76%);display:flex;flex-direction:column}
+#start{background:#0d1417}#start>img{width:100%;height:max(39vh,250px);flex:none;object-fit:cover;object-position:50% 42%;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}#start>div{margin:-58px auto auto;padding-top:0}
+#phs{background:#0d1417}
+.over>div{width:100%;max-width:640px;margin:auto auto 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));position:relative}
+.over h1{font-size:clamp(38px,11vw,54px);text-shadow:0 3px 18px #000}
+.over p{margin:10px 0 16px}
+.side{display:grid;gap:10px}
+.side button{min-height:60px;border-radius:22px;padding:9px 20px;text-align:left;color:#1d1608;line-height:1.2;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -10px 18px #0000001c,0 4px 14px #0006}
+.side b{display:block;font:400 24px/1.1 Forum,serif}
+.side .d{background:linear-gradient(#ffa184,#e0603f)}.side .a{background:linear-gradient(#dcbcf6,#a877d6)}.side .w{background:linear-gradient(#fbf2da,#e2cf9f)}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 16px}
+.set label{font-size:15px}.set output{float:right;font-weight:800}
+input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
+.over small{display:block;font-size:13px;color:var(--dim);margin-top:14px}
+#load{position:fixed;inset:0;z-index:9;background:#0d1316;display:grid;place-content:center;justify-items:center;gap:14px;font:400 26px Forum,serif}#load div{width:220px;height:8px;border-radius:9px;background:#27363c;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
+</style>
+<style>
+#film0{position:fixed;inset:0;z-index:8;background:#05080a;display:grid;place-items:center}
+#film0 video{width:100%;height:100%;object-fit:contain}
+#film0 button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));min-height:46px;padding:0 22px;border-radius:24px;background:#141d21d9;border:1px solid var(--line);font-weight:700}
+#intro{width:100%;min-height:50px;border-radius:25px;border:1px solid var(--gold);color:var(--gold);font-weight:700;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px}
+</style>
+<div id="film0" hidden><video id="fv" playsinline preload="none" poster="art/title.jpg" src="art/intro.mp4"></video><button id="skip">Pular</button></div>
+<div class="over" id="start"><img src="art/title.jpg" alt="Trirremes gregos ao amanhecer diante da frota persa"><div>
+<h1>Batalha de Salamina</h1>
+<p>Setembro de 480 a.C. A frota de Xerxes entra no canal entre Salamina e a Ática. Se você não mudar nada, a batalha segue a história. Cada ordem ou escolha pode levar a outro fim.</p>
+<div class="set">
+<label for="nd">Navios gregos <output id="ndo"></output><input type="range" id="nd" min="50" max="150" step="25" value="100"></label>
+<label for="na">Navios persas <output id="nao"></output><input type="range" id="na" min="50" max="150" step="25" value="100"></label>
+</div>
+<div class="side">
+<button class="d" data-m="0"><b>Comandar os gregos</b>Com Temístocles, Euribíades e Aristides</button>
+<button class="a" data-m="1"><b>Comandar os persas</b>Com Xerxes, Artemísia e Ariabignes</button>
+<button class="w" data-m="2"><b>Assistir à batalha</b>Tudo como aconteceu em 480 a.C.</button>
+</div>
+<button id="intro"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg>Ver a abertura (1 min 18)</button>
+<small>Cada navio na tela é um trirreme. O número grego soma a lista de Heródoto; o persa segue a estimativa moderna de cerca de 600. O canal foi condensado e as falas são adaptadas ou inventadas. Os retratos são interpretações.</small>
+</div></div>
+<style>
+.path{display:flex;flex-wrap:wrap;gap:5px 14px;margin:0 0 12px;font-size:14px;color:var(--dim)}.path b{color:var(--gold);font-weight:700}
+#phs>img{width:100%;height:min(38vh,360px);flex:none;object-fit:cover;object-position:50% 45%;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
+#phs>div{margin:-64px auto auto;padding-top:0}
+.rep{background:#1b272c;border:1px solid var(--line);border-radius:18px;padding:11px 16px;color:var(--dim);font-size:15px;margin:16px 0 0!important}
+.who{display:flex;gap:10px;margin:14px 0 0}.who>span{flex:1;max-width:130px;text-align:center;font-size:13px;line-height:1.15;color:var(--dim)}.who b{color:var(--ink);font-size:14px}.who img{display:block;margin:0 auto 6px;width:72px;height:72px;border-radius:50%;border:2px solid var(--gold)}
+#phC button:first-child{background:linear-gradient(#fbf2da,#e2cf9f)}#phC button{background:linear-gradient(#f6d684,#dba63f)}
+</style>
+<div class="over" id="phs" hidden><img id="phI" alt=""><div><div id="phP" class="path"></div><h1 id="phT"></h1><div id="phW" class="who"></div><p id="phX"></p><div class="side" id="phC"></div><p id="phR" class="rep"></p><small id="phN"></small></div></div>
+<div class="over" id="end" hidden><div><h1 id="eT"></h1><p id="eP"></p><div id="eH" class="path"></div><div class="side"><button class="w" id="again"><b>Nova batalha</b>Escolher lado e tamanho das frotas</button></div></div></div>
+
+<script src="acervo-dados.js"></script>
+<script src="acervo.js"></script>
+<script id="sim">
+// ---------- Simulação naval (sem DOM) ----------
+const W=1000,H=1000,MAX=2400,rnd=Math.random,R=(a,b)=>a+rnd()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>{while(a>Math.PI)a-=6.283185;while(a<-Math.PI)a+=6.283185;return a};
+// Terra: norte em cima. Cada mapa é uma lista de contornos
+const MAPS={
+sal:{land:[
+ [[-400,-400],[1400,-400],[1400,470],[1040,440],[960,410],[890,396],[820,370],[760,330],[700,300],[640,290],[580,262],[520,255],[460,235],[400,245],[340,225],[270,236],[200,214],[130,230],[70,258],[-40,250],[-400,240]],
+ [[-400,1400],[-400,470],[-40,490],[50,505],[92,548],[84,600],[132,636],[178,604],[215,580],[252,612],[244,668],[292,700],[332,664],[372,642],[420,668],[412,722],[470,736],[520,712],[600,696],[680,690],[716,702],[680,724],[600,738],[530,768],[480,806],[450,862],[470,930],[440,1040],[430,1400]],
+ [[768,650],[800,630],[850,638],[892,664],[882,692],[830,696],[785,680]]],
+ gf:[262,640],pf:[890,975]},
+ist:{land:[[[-400,-400],[1400,-400],[1400,80],[1040,90],[880,120],[760,98],[640,142],[520,120],[400,172],[300,232],[230,330],[205,430],[150,500],[176,590],[130,680],[164,780],[120,880],[150,1040],[150,1400],[-400,1400]]],gf:[200,530],pf:[975,600]}};
+for(const k in MAPS)MAPS[k].land=MAPS[k].land.map(p=>{for(let q=0;q<3;q++)p=p.flatMap((a,i)=>{const b=p[(i+1)%p.length];return[[a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]]});return p});
+const DN=200,DC=5,FN=50,FC=20;
+const inP=(p,x,y)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!=b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+let D; // distância até a costa: positiva na água, negativa em terra
+function useMap(k){const m=MAPS[k];if(!m.D){const L=new Uint8Array(DN*DN),d=new Float32Array(DN*DN);
+  for(let y=0;y<DN;y++)for(let x=0;x<DN;x++)L[y*DN+x]=m.land.some(p=>inP(p,(x+.5)*DC,(y+.5)*DC))?1:0;
+  const pass=v=>{const o=new Float32Array(DN*DN);for(let i=0;i<o.length;i++)o[i]=L[i]==v?0:999;const at=(x,y)=>x<0||y<0||x>=DN||y>=DN?999:o[y*DN+x];
+   for(let y=0;y<DN;y++)for(let x=0;x<DN;x++)o[y*DN+x]=Math.min(at(x,y),at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.41,at(x+1,y-1)+1.41);
+   for(let y=DN-1;y>=0;y--)for(let x=DN-1;x>=0;x--)o[y*DN+x]=Math.min(at(x,y),at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.41,at(x-1,y+1)+1.41);return o};
+  const a=pass(1),b=pass(0);for(let i=0;i<d.length;i++)d[i]=(L[i]?-b[i]+.5:a[i]-.5)*DC;m.D=d}
+ D=m.D;S.map=k;S.mapDirty=true}
+const dep=(x,y)=>D[clamp(y/DC|0,0,DN-1)*DN+clamp(x/DC|0,0,DN-1)];
+const grad=(x,y)=>{const a=dep(x+8,y)-dep(x-8,y),b=dep(x,y+8)-dep(x,y-8),l=Math.hypot(a,b)||1;return[a/l,b/l]};
+function sea(x,y,m=11){x=clamp(x,8,W-8);y=clamp(y,8,H-8);for(let k=0;k<14&&dep(x,y)<m;k++){const g=grad(x,y);x=clamp(x+g[0]*8,8,W-8);y=clamp(y+g[1]*8,8,H-8)}return[x,y]}
+// caminho pela água
+function field(o,gx,gy){if(o.F&&o.fm==S.map&&Math.hypot(o.fx-gx,o.fy-gy)<24)return;o.fx=gx;o.fy=gy;o.fm=S.map;const f=o.F||(o.F=new Uint16Array(FN*FN));f.fill(65535);[gx,gy]=sea(gx,gy);const q=[clamp(gy/FC|0,0,FN-1)*FN+clamp(gx/FC|0,0,FN-1)];f[q[0]]=0;
+ for(let h=0;h<q.length;h++){const c=q[h],cx=c%FN,cy=c/FN|0;for(let k=0;k<4;k++){const nx=cx+[1,-1,0,0][k],ny=cy+[0,0,1,-1][k];if(nx<0||ny<0||nx>=FN||ny>=FN)continue;const n=ny*FN+nx;if(f[n]!=65535||dep((nx+.5)*FC,(ny+.5)*FC)<9)continue;f[n]=f[c]+1;q.push(n)}}}
+function way(o,x,y){let cx=clamp(x/FC|0,0,FN-1),cy=clamp(y/FC|0,0,FN-1);for(let s=0;s<3;s++){let b=o.F[cy*FN+cx],bx=cx,by=cy;for(let a=-1;a<2;a++)for(let e=-1;e<2;e++){const nx=cx+a,ny=cy+e;if(nx<0||ny<0||nx>=FN||ny>=FN)continue;const v=o.F[ny*FN+nx];if(v<b){if(a&&e&&(o.F[cy*FN+nx]==65535||o.F[ny*FN+cx]==65535))continue;b=v;bx=nx;by=ny}}cx=bx;cy=by}return[(cx+.5)*FC,(cy+.5)*FC]}
+function clear(x,y,gx,gy){const d=Math.hypot(gx-x,gy-y),n=d/10|0;for(let k=1;k<n;k++)if(dep(x+(gx-x)*k/n,y+(gy-y)*k/n)<7)return false;return true}
+
+// casco, esporão, velocidade, giro, combatentes a bordo, qualidade, tiro
+const T={
+ ate:{hp:2.1,ram:1.3,sp:25,tr:1.05,ma:14,mq:3,ar:.7,di:80},cor:{hp:2.1,ram:1.25,sp:24,tr:.95,ma:15,mq:3.1,ar:.6,di:74},egi:{hp:2.2,ram:1.5,sp:27,tr:1.1,ma:14,mq:3.1,ar:.6,di:84},esp:{hp:2.1,ram:1.2,sp:24,tr:.95,ma:18,mq:3.9,ar:.5,di:88},ali:{hp:2,ram:1.15,sp:24,tr:.95,ma:13,mq:2.8,ar:.6,di:66},
+ fen:{hp:2,ram:1.15,sp:26,tr:.9,ma:40,mq:.75,ar:1.5,di:76},jon:{hp:2,ram:1.15,sp:25,tr:.95,ma:36,mq:.8,ar:1.3,di:66},cip:{hp:1.9,ram:1,sp:24,tr:.85,ma:38,mq:.7,ar:1.3,di:58},cil:{hp:1.8,ram:1,sp:24,tr:.85,ma:36,mq:.65,ar:1.3,di:56},lic:{hp:1.9,ram:1,sp:24,tr:.85,ma:38,mq:.7,ar:2,di:62},car:{hp:2,ram:1.1,sp:24,tr:.9,ma:38,mq:.85,ar:1.3,di:64},dor:{hp:2.1,ram:1.3,sp:26,tr:1,ma:38,mq:.95,ar:1.3,di:78},hel:{hp:1.9,ram:1,sp:24,tr:.9,ma:34,mq:.7,ar:1.2,di:56},nil:{hp:2.2,ram:1.1,sp:23,tr:.8,ma:46,mq:.95,ar:1.1,di:74},
+ hop:{foot:1,hp:16,atk:.8,sp:15,di:86},pin:{foot:1,hp:15,atk:.72,sp:14,ar:.6,di:70}};
+let S;
+const F32=()=>new Float32Array(MAX),X=F32(),Y=F32(),A=F32(),V=F32(),SX=F32(),SY=F32(),HP=F32(),MA=F32(),CD=F32(),C2=F32(),RV=F32(),OA=F32(),HIT=F32(),U=new Int16Array(MAX),ST=new Uint8Array(MAX),TG=new Int32Array(MAX),GR=new Int32Array(MAX),LS=new Uint8Array(MAX),NB=new Uint8Array(MAX),LO=new Uint8Array(MAX);
+const GC=10,GW=100,G=[0,1,2,3].map(()=>new Int32Array(GW*GW)),NX=new Int32Array(MAX);
+const cell=(x,y)=>clamp(y/GC|0,0,GW-1)*GW+clamp(x/GC|0,0,GW-1),gi=u=>u.side+(T[u.type].foot?2:0);
+const SPX=8.6,SPY=17;
+function mkUnit(side,type,name,n,cx,cy,wave){const t=T[type],u={id:S.units.length,side,type,name,n0:n,n,cx,cy,hx:cx,hy:cy,s:S.N,e:S.N+n,ord:'line',ax:0,ay:0,bx:0,by:0,fa:side?Math.PI/2:-Math.PI/2,tu:-1,area:null,holdFire:false,board:false,broken:false,wave,man:false,mor:t.di,st:side?62:100,spr:0,el:0,ln:n,fled:0,rage:0,why:[],cr:0,off:false};
+ S.units.push(u);S.N+=n;for(let i=u.s;i<u.e;i++){U[i]=u.id;ST[i]=1;born(i,t);A[i]=u.fa}
+ return u}
+function born(i,t){HP[i]=t.hp*(t.foot?1:2.3)*R(.85,1.15);MA[i]=t.ma||0;CD[i]=R(0,3);C2[i]=R(0,4);RV[i]=0;OA[i]=1;V[i]=0;TG[i]=-1;GR[i]=-1;HIT[i]=0}
+function foeMean(s){let x=0,y=0,n=0;for(const u of S.units)if(u.side!=s&&u.n&&!u.off&&!T[u.type].foot){x+=u.cx*u.n;y+=u.cy*u.n;n+=u.n}return n?[x/n,y/n]:[500,s?700:200]}
+function slots(u){const ft=T[u.type].foot,px=ft?3.4:SPX,py=ft?4:SPY,dx=u.bx-u.ax,dy=u.by-u.ay,L=Math.hypot(dx,dy)||1,f=Math.max(3,Math.round(L/px)),ux=dx/L,uy=dy/L,fx=Math.cos(u.fa),fy=Math.sin(u.fa),mx=(u.ax+u.bx)/2,my=(u.ay+u.by)/2,rows=Math.ceil(u.n/f);let k=0;
+ for(let i=u.s;i<u.e;i++){if(!ST[i])continue;const c=k%f,r=k/f|0,nr=Math.min(f,u.n-r*f),o=(c-(nr-1)/2)*px,b=((rows-1)/2-r)*py;k++;const x=mx+ux*o+fx*b,y=my+uy*o+fy*b;if(ft){SX[i]=x;SY[i]=y}else[SX[i],SY[i]]=sea(x,y)}}
+function setLine(u,ax,ay,bx,by,fa){u.ax=ax;u.ay=ay;u.bx=bx;u.by=by;u.ord='line';u.tu=-1;const p=Math.atan2(bx-ax,-(by-ay));if(fa===undefined){const m=foeMean(u.side),d=Math.cos(p)*(m[0]-(ax+bx)/2)+Math.sin(p)*(m[1]-(ay+by)/2);u.fa=d>=0?p:wrap(p+Math.PI)}else u.fa=fa;slots(u);field(u,(ax+bx)/2,(ay+by)/2)}
+function moveTo(u,x,y,fa,files){if(!T[u.type].foot)[x,y]=sea(x,y,26);const l=(files?files*SPX:clamp(Math.hypot(u.bx-u.ax,u.by-u.ay),40,260))/2,a=(fa===undefined?u.fa:fa)+Math.PI/2;setLine(u,x-Math.cos(a)*l,y-Math.sin(a)*l,x+Math.cos(a)*l,y+Math.sin(a)*l,fa===undefined?u.fa:fa)}
+function snap(u){for(let i=u.s;i<u.e;i++)if(ST[i]){X[i]=SX[i];Y[i]=SY[i];A[i]=u.fa;V[i]=0;GR[i]=-1;RV[i]=0;TG[i]=-1}center(u)}
+function center(u){let x=0,y=0;for(let i=u.s;i<u.e;i++)if(ST[i]){x+=X[i];y+=Y[i]}if(u.n){u.cx=x/u.n;u.cy=y/u.n}}
+function along(us,poly,rows,side,put){const seg=[];let L=0;for(let i=1;i<poly.length;i++){const l=Math.hypot(poly[i][0]-poly[i-1][0],poly[i][1]-poly[i-1][1]);seg.push([L,l,i]);L+=l}
+ const at=d=>{const s=seg.find(s=>d<=s[0]+s[1])||seg[seg.length-1],q=(d-s[0])/s[1],a=poly[s[2]-1],b=poly[s[2]];return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]};
+ const w=us.map(u=>Math.max(3,Math.ceil(u.n/rows))*SPX),t=w.reduce((a,b)=>a+b,0),gap=(L-t)/Math.max(1,us.length);let d=gap/2;
+ us.forEach((u,i)=>{const p=at(clamp(d,0,L)),q=at(clamp(d+w[i],0,L)),n=Math.atan2(q[0]-p[0],-(q[1]-p[1])),fa=side?(Math.sin(n)>0?n:wrap(n+Math.PI)):(Math.sin(n)<0?n:wrap(n+Math.PI));d+=w[i]+gap;if(put===2){u.lx=[...p,...q,fa];return}setLine(u,...p,...q,fa);if(put)snap(u)})}
+const GL=[[95,478],[215,510],[370,556],[520,602],[700,622]],PL=[[110,325],[300,316],[480,342],[640,384],[770,436]];
+const un=n=>S.units.find(u=>u.name==n),gre=()=>S.units.filter(u=>!u.side&&!T[u.type].foot&&u.n&&!u.off),per=w=>S.units.filter(u=>u.side&&!T[u.type].foot&&u.n&&!u.off&&(!w||w.includes(u.wave)));
+function newBattle(mg,mp){S={t:0,N:0,units:[],arrows:[],wr:[],fx:[],news:[],dead:[],talk:[],snd:[],heroes:[],over:null,ent:0,pt:0,ph:null,path:[],fate:true,me:2,shock:[0,0],lost:['',''],ask:null,wait:false,fm:[1,1],flags:{},kills:[0,0],heat:[430,440],aiT:0,swell:0,map:'sal',done:0};useMap('sal');
+ const g=(t,nm,n)=>mkUnit(0,t,nm,Math.max(3,Math.round(n*mg)),400,540,0),p=(t,nm,n,x,y,w)=>mkUnit(1,t,nm,Math.max(4,Math.round(n*mp)),x,y,w);
+ g('cor','Coríntios',40);for(let i=1;i<6;i++)g('ate','Atenienses '+i,36);g('ali','Cálcis e Erétria',27);g('ali','Ilhas e aliados',28);g('ali','Sicião e Epidauro',25);g('ali','Megarenses',20);g('esp','Espartanos',16);g('egi','Eginetas',30);
+ for(let i=0;i<4;i++)p('fen','Fenícios '+(i+1),40,795+(i&1)*95,475+(i>>1)*82,1);
+ for(let i=0;i<3;i++)p('jon','Jônios '+(i+1),35,935,520+i*92,1);
+ p('cip','Cipriotas 1',40,770,765,2);p('cip','Cipriotas 2',40,890,765,2);p('cil','Cilícios',50,700,840,2);p('lic','Lícios',30,820,850,2);p('car','Cários',40,920,860,2);p('dor','Dórios de Artemísia',30,620,860,2);p('hel','Eólios e Helesponto',50,740,935,3);p('nil','Egípcios',80,60,360,3).off=true;
+ along(gre(),GL.map(q=>[q[0]-4,q[1]-24]),5,0,1);for(const u of S.units)if(u.side){moveTo(u,u.hx,u.hy,u.wave==1?-2.8:-1.6,Math.ceil(Math.sqrt(u.n*2)));snap(u)}
+ for(const u of S.units)u.hx=u.cx,u.hy=u.cy;
+ const pin=mkUnit(1,'pin','Guarnição de Psitália',80,830,662,9),hop=mkUnit(0,'hop','Hoplitas de Aristides',100,690,706,9);hop.st=100;setLine(pin,795,662,865,668,Math.PI);snap(pin);setLine(hop,640,707,700,706,0);snap(hop);
+ const h=(id,side,name,role,un_,ins,brave,x,y)=>{const u=un(un_);S.heroes.push({id,side,name,role,uid:u?u.id:-1,ins,brave,x:x??u.cx,y:y??u.cy,tx:x,ty:y,a:side?1.6:-1.6,hp:100,alive:true,out:false,man:false,land:x!==undefined,k:S.heroes.length,t:0})};
+ h('tem',0,'Temístocles','Estrategista ateniense','Atenienses 3',21,1);h('eur',0,'Euribíades','Espartano, comandante da frota','Espartanos',17,1);h('ami',0,'Amínias de Palene','Capitão ateniense','Atenienses 1',14,2);h('pol',0,'Polícrito','Capitão de Egina','Eginetas',14,2);h('adi',0,'Adimanto','Comanda os coríntios','Coríntios',12,1);h('ari',0,'Aristides','Chefe dos hoplitas','Hoplitas de Aristides',18,1,672,700);
+ h('xer',1,'Xerxes','Rei dos persas','',16,0,455,168);h('ara',1,'Ariabignes','Irmão do rei, almirante','Jônios 1',18,1);h('art',1,'Artemísia','Rainha de Halicarnasso','Dórios de Artemísia',19,1);h('tet',1,'Tetramnesto','Rei de Sídon','Fenícios 1',14,1);h('dam',1,'Damasítimo','Rei de Calinda','Cários',11,1);h('aqu',1,'Aquêmenes','Comanda os egípcios','Egípcios',14,1);hero('aqu').out=true;
+ S.n0=[0,0];tally();S.n0=[...S.c];S.c0=S.c;return S}
+function tally(){S.c=[0,0];S.sv=[0,0];for(const u of S.units)if(!T[u.type].foot){if(!u.off)S.c[u.side]+=u.n;S.sv[u.side]+=u.fled}}
+const say=(t,x,y)=>S.news.push({t,x,y}),hero=id=>S.heroes.find(h=>h.id==id),talk=(id,t)=>{const h=hero(id);if(h&&h.alive&&!h.out)S.talk.push({h,t,d:4.5})};
+const mul=u=>S.fm[u.side]*(.72+u.mor/200)*(u.hero?1.14:1)*(u.rage>0?1.25:1);
+const quota=()=>{const q={ent:[0,.03],cho:[.02,.42],esm:[.42,.84],fug:[.84,1]}[S.ph]||[1,1];return q[0]+(q[1]-q[0])*Math.min(1,S.pt/(PH[S.ph].d*.85))};
+function kill(i,cap){if(!ST[i])return;const u=S.units[U[i]];if(S.fate&&!T[u.type].foot&&S.kills[1-u.side]>=quota()*(u.side?210*S.n0[1]/545:40*S.n0[0]/366)){HP[i]=1.5;MA[i]=Math.max(MA[i],5);return}ST[i]=0;u.n--;if(GR[i]>=0){if(GR[GR[i]]==i)GR[GR[i]]=-1;GR[i]=-1}
+ if(T[u.type].foot){S.dead.push(X[i],Y[i],u.side,u.type);return}S.kills[1-u.side]++;S.wr.push({x:X[i],y:Y[i],a:A[i],k:u.type,s:u.side,t:0,cap:!!cap});S.snd.push(cap?'clash':'sink')}
+const isF=i=>T[S.units[U[i]].type].foot;
+function near(g,x,y,r,me=-2){g=G[g];const c0=clamp((x-r)/GC|0,0,GW-1),c1=clamp((x+r)/GC|0,0,GW-1),r0=clamp((y-r)/GC|0,0,GW-1),r1=clamp((y+r)/GC|0,0,GW-1);let b=-1,bd=r*r;for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++)for(let j=g[cy*GW+cx];j>=0;j=NX[j]){const dx=X[j]-x,dy=Y[j]-y,q=dx*dx+dy*dy;if(q<bd&&ST[j]&&(me==-2||LO[j]<3||j==me)){bd=q;b=j}}return b}
+function count(g,x,y,r){g=G[g];let n=0;for(let cy=clamp((y-r)/GC|0,0,GW-1);cy<=clamp((y+r)/GC|0,0,GW-1);cy++)for(let cx=clamp((x-r)/GC|0,0,GW-1);cx<=clamp((x+r)/GC|0,0,GW-1);cx++)for(let j=g[cy*GW+cx];j>=0;j=NX[j])if(ST[j]&&(X[j]-x)**2+(Y[j]-y)**2<r*r)n++;return n}
+function choose1(u){let b=1e9,t=null;for(const e of S.units){if(e.side==u.side||!e.n||e.off||T[e.type].foot)continue;let c=Math.hypot(e.cx-u.cx,e.cy-u.cy)+(e.broken?90:0)+(e.id==u.tu?-25:0)-(e.mor<40&&!e.broken?25:0);for(const q of S.units)if(q!=u&&q.side==u.side&&q.tu==e.id&&!q.broken)c+=26;if(c<b){b=c;t=e}}return t}
+const hunt=u=>{u.ord='hunt';u.tu=-1};
+function step(dt){if(S.over||S.wait)return;S.t+=dt;S.pt+=dt;const tick=S.tk=(S.tk|0)+1,M=MAPS[S.map];for(const g of G)g.fill(-1);if(S.swell>0)S.swell-=dt;if(tick%8==0){LO.fill(0);for(let i=0;i<S.N;i++)if(ST[i]&&TG[i]>=0)LO[TG[i]]++}
+ for(const u of S.units){if(u.off||!u.n)continue;const g=G[gi(u)];let sx=0,sy=0;for(let i=u.s;i<u.e;i++)if(ST[i]){const c=cell(X[i],Y[i]);NX[i]=g[c];g[c]=i;sx+=X[i];sy+=Y[i]}u.cx=sx/u.n;u.cy=sy/u.n}
+ for(const u of S.units){if(!u.n||u.off)continue;const t=T[u.type];if((tick+u.id)%15==0)morale(u);if(t.foot){foot(u,t,dt);continue}
+  if(u.ord=='hunt'&&(tick+u.id*5)%30==0||u.ord=='hunt'&&u.tu<0){const e=choose1(u);u.tu=e?e.id:-1}
+  let e=u.tu>=0?S.units[u.tu]:null;if(e&&(!e.n||e.off)){e=null;u.tu=-1;if(u.ord=='attack')u.ord='hunt'}
+  const go=u.broken||u.ord=='exit'?1:u.ord=='hunt'||u.ord=='attack'?2:u.ord=='land'?3:0;let qx,qy;
+  if(go==1)[qx,qy]=u.side?M.pf:M.gf;else if(go==2&&e){qx=e.cx;qy=e.cy}else if(go==3){qx=u.lx3;qy=u.ly3}
+  if(go&&qx!==undefined)field(u,qx,qy);else if((tick+u.id*7)%120==0)slots(u);
+  if(u.spr>0)u.spr-=dt;u.st=clamp(u.st+dt*(u.spr>0?-2.2:go?-.28:.55),0,100);
+  const mu=mul(u),sw=S.swell>0&&u.side?.5:1,vel=t.sp*(.62+.38*u.st/100)*(u.spr>0?1.45:1)*(u.broken?1.1:1)*(.55+.45*sw),tr=t.tr*sw*(.75+u.mor/300),see=go==2?70:go==1?0:go==3?20:34;let nb=0;
+  for(let i=u.s;i<u.e;i++){if(!ST[i])continue;let x=X[i],y=Y[i];if(HIT[i]>0)HIT[i]-=dt;CD[i]-=dt;C2[i]-=dt;
+   const g=GR[i];if(g>=0){if(!ST[g]||GR[g]!=i)GR[i]=-1;else{V[i]*=.9;if((tick+i)%15==0){MA[g]-=MA[i]*t.mq*R(.015,.06)*mu;HIT[i]=.2;if(rnd()<.06)S.snd.push('clash');S.heat[0]+=(x-S.heat[0])*.02;S.heat[1]+=(y-S.heat[1])*.02;if(MA[g]<=0){kill(g,true);RV[i]=1}}
+     const dx=X[g]-x,dy=Y[g]-y,d=Math.hypot(dx,dy)||1;if(d>9){X[i]+=dx/d*3*dt;Y[i]+=dy/d*3*dt}continue}}
+   if(((tick+i)&7)==0){const o=TG[i];if(o>=0&&LO[o])LO[o]--;const k=TG[i]=see?near(1-u.side,x+Math.cos(A[i])*12,y+Math.sin(A[i])*12,see,-1):-1;if(k>=0)LO[k]++;if(k>=0&&!clear(x,y,X[k],Y[k]))TG[i]=-1}
+   let k=TG[i];if(k>=0&&!ST[k])k=TG[i]=-1;let gx,gy,rev=RV[i]>0,stop=false,face;
+   if(rev)RV[i]-=dt;
+   if(k>=0&&!(go==0&&(SX[i]-x)**2+(SY[i]-y)**2>2500)){const d=Math.hypot(X[k]-x,Y[k]-y),q=Math.min(1.2,d/30);gx=X[k]+Math.cos(A[k])*V[k]*q;gy=Y[k]+Math.sin(A[k])*V[k]*q}
+   else if(go&&qx!==undefined){if(((tick+i)&15)==0)LS[i]=clear(x,y,qx,qy)?1:0;if(LS[i]){gx=qx+(go==2?((i*37)%91-45):(i%7-3)*7);gy=qy+(go==2?((i*53)%91-45):(i%5-2)*7)}else[gx,gy]=way(u,x,y);
+    if(go==1&&(u.side?Math.hypot(qx-x,qy-y)<46||(S.map=='sal'?y>972:x>972):Math.hypot(qx-x,qy-y)<34)){ST[i]=0;u.n--;u.fled++;if(u.side)S.ent++;continue}
+    if(go==3&&Math.hypot(qx-x,qy-y)<30){ST[i]=0;u.n--;u.fled++;S.ent++;S.heat=[qx,qy];continue}}
+   else{gx=SX[i];gy=SY[i];const d=Math.hypot(gx-x,gy-y);if(d<5){stop=true;face=u.fa}else if(d<75&&Math.cos(Math.atan2(gy-y,gx-x)-u.fa)<-.2&&Math.cos(A[i]-u.fa)>.5){rev=true;face=u.fa}else{if(((tick+i)&15)==0)LS[i]=clear(x,y,gx,gy)?1:0;if(!LS[i]&&d>40&&u.F)[gx,gy]=way(u,x,y)}}
+   const da=wrap((face??Math.atan2(gy-y,gx-x))-A[i]);let tv=stop?0:rev?-vel*.45:vel*(Math.cos(da)>.35?1:.38)*OA[i];if(NB[i]>5)tv*=.62;
+   if(!(RV[i]>0))A[i]=wrap(A[i]+clamp(da,-tr*dt,tr*dt));V[i]+=(tv-V[i])*Math.min(1,dt*1.5);const ca=Math.cos(A[i]),sa=Math.sin(A[i]);x+=ca*V[i]*dt;y+=sa*V[i]*dt;
+   // esporão
+   if(CD[i]<=0&&V[i]>6&&((tick+i)&1)&&!u.broken){const px=x+ca*8,py=y+sa*8,j=near(1-u.side,px,py,9);if(j>=0){const cb=Math.cos(A[j]),sb=Math.sin(A[j]),ex=px-X[j],ey=py-Y[j];if(Math.abs(ex*cb+ey*sb)<8.5&&Math.abs(-ex*sb+ey*cb)<3.4)ram(i,j,u,t,mu)}}
+   // flechas
+   if(C2[i]<=0){C2[i]=R(2.6,4.4);if(!u.holdFire&&!u.broken){let ax,ay;if(u.area){if(Math.hypot(u.area.x-x,u.area.y-y)<125){ax=u.area.x+R(-24,24);ay=u.area.y+R(-18,18)}}else{const j=near(1-u.side,x,y,82);if(j>=0){ax=X[j]+R(-5,5);ay=Y[j]+R(-5,5)}}if(ax!==undefined){S.arrows.push({x,y,tx:ax,ty:ay,t:0,d:.45+Math.hypot(ax-x,ay-y)/130,s:u.side,dm:t.ar*mu});if(rnd()<.05)S.snd.push('bow')}}}
+   // espaço entre cascos
+   if((tick+i)&1){let c=0;const cx=x/GC|0,cy=y/GC|0;for(let a=Math.max(0,cx-1);a<=Math.min(GW-1,cx+1);a++)for(let b=Math.max(0,cy-1);b<=Math.min(GW-1,cy+1);b++)for(let s=0;s<2;s++)for(let j=G[s][b*GW+a];j>=0;j=NX[j]){if(j==i||!ST[j]||GR[i]==j)continue;const ex=x-X[j],ey=y-Y[j],l=ex*ca+ey*sa,w=-ex*sa+ey*ca,q=(l/15)**2+(w/6.8)**2;if(s==u.side)c++;if(q<1){const d=Math.hypot(ex,ey)+.1,p=(1-q)*(s==u.side?.75:.45);x+=ex/d*p;y+=ey/d*p}}NB[i]=c;if(c>7&&rnd()<.004)OA[i]=Math.max(.55,OA[i]-.15)}
+   nb+=NB[i];const dd=dep(x,y);if(dd<8){const gr=grad(x,y);x+=gr[0]*Math.min(2,(8-dd)*.3);y+=gr[1]*Math.min(2,(8-dd)*.3);V[i]*=.93}
+   X[i]=clamp(x,4,W-4);Y[i]=clamp(y,4,H-4)}
+  u.cr=u.cr*.98+.02*nb/u.n}
+ let k=0;for(const a of S.arrows){a.t+=dt/a.d;if(a.t<1){S.arrows[k++]=a;continue}let j=near(1-a.s,a.tx,a.ty,8);if(j>=0){MA[j]=Math.max(1,MA[j]-a.dm*R(.3,1));if(rnd()<.03)HP[j]-=.1;S.units[U[j]].el+=.0009}else if((j=near(3-a.s,a.tx,a.ty,6))>=0){HP[j]-=a.dm;if(HP[j]<=0)kill(j)}}S.arrows.length=k;
+ k=0;for(const w of S.wr){w.t+=dt;if(w.t>(w.cap?9:5)){S.dead.push(w.x,w.y,w.s,w);continue}S.wr[k++]=w}S.wr.length=k;
+ k=0;for(const f of S.fx){f.t+=dt;if(f.t<f.d)S.fx[k++]=f}S.fx.length=k;
+ if(tick%15==0)tally();heroes(dt);for(let q=0;q<2;q++)S.shock[q]=Math.max(0,S.shock[q]-dt/45);if(tick%15==0)phase()}
+function ram(i,j,u,t,mu){const da=A[i]-A[j],rel=V[i]-V[j]*Math.cos(da);if(rel<4)return;const s=Math.abs(Math.sin(da)),v=S.units[U[j]];let d=t.ram*rel/24*(.16+.95*s+(Math.cos(da)>.75?.3:0))*mu*R(.65,1.35)*(u.spr>0?1.2:1);CD[i]=R(3.5,6);HP[j]-=d;HIT[j]=.3;V[i]*=.1;const px=X[i]+Math.cos(A[i])*8,py=Y[i]+Math.sin(A[i])*8;S.fx.push({k:'ram',x:px,y:py,t:0,d:.9,r:6+d*6});S.snd.push('ram');S.heat[0]+=(px-S.heat[0])*.12;S.heat[1]+=(py-S.heat[1])*.12;
+ if(s<.35&&Math.cos(da)<0&&rnd()<.5)OA[j]=Math.max(.4,OA[j]-.35);
+ if(HP[j]<=0){kill(j);RV[i]=R(.8,1.4);return}
+ if(GR[i]<0&&GR[j]<0&&rnd()<(u.board?.8:.26)+(v.board?.2:0)){GR[i]=j;GR[j]=i}else RV[i]=R(1.2,2.1)}
+// ---------- Infantaria na ilha ----------
+function foot(u,t,dt){const tick=S.tk,mu=mul(u);let e=u.tu>=0?S.units[u.tu]:null;if(e&&!e.n)e=null;for(let i=u.s;i<u.e;i++){if(!ST[i])continue;let x=X[i],y=Y[i];CD[i]-=dt;C2[i]-=dt;if(HIT[i]>0)HIT[i]-=dt;if(((tick+i)&7)==0)TG[i]=near(3-u.side,x,y,u.ord=='line'?16:26);let k=TG[i];if(k>=0&&!ST[k])k=TG[i]=-1;let gx=SX[i],gy=SY[i],sp=t.sp;
+  if(k>=0){gx=X[k];gy=Y[k];if(Math.hypot(gx-x,gy-y)<4.5){if(CD[i]<=0){CD[i]=R(.9,1.6);HP[k]-=t.atk*R(.3,1.3)*mu;HIT[k]=.15;if(rnd()<.05)S.snd.push('clash');if(HP[k]<=0)kill(k);S.heat[0]+=(x-S.heat[0])*.01;S.heat[1]+=(y-S.heat[1])*.01}gx=x;gy=y}}
+  else if(u.broken){gx=u.side?885:775;gy=672}else if(e&&u.ord!='line'){gx=e.cx+(i%9-4)*3;gy=e.cy+(i%7-3)*3}
+  if(t.ar&&C2[i]<=0){C2[i]=R(3,5);if(!u.holdFire&&!u.broken&&k<0){let j=near(2,x,y,70);if(j<0)j=near(0,x,y,60);if(j>=0)S.arrows.push({x,y,tx:X[j]+R(-3,3),ty:Y[j]+R(-3,3),t:0,d:.7,s:u.side,dm:t.ar*mu})}}
+  const dx=gx-x,dy=gy-y,L=Math.hypot(dx,dy);if(L>1){const m=Math.min(L,sp*dt);x+=dx/L*m;y+=dy/L*m;A[i]=Math.atan2(dy,dx)}
+  if((tick+i)&1){let c=0;for(let j=G[gi(u)][cell(x,y)];j>=0&&c<9;j=NX[j],c++){if(j==i)continue;const ex=x-X[j],ey=y-Y[j],d=Math.hypot(ex,ey)+.05;if(d<3.2){x+=ex/d*(3.2-d)*.3;y+=ey/d*(3.2-d)*.3}}}
+  if(dep(x,y)>-3){const g=grad(x,y);x-=g[0]*.8;y-=g[1]*.8}X[i]=x;Y[i]=y}}
+// ---------- Emoção das tripulações ----------
+const MOOD=[[84,'Exaltados'],[66,'Confiantes'],[48,'Firmes'],[34,'Tensos'],[22,'Com medo'],[-99,'Em pânico']],mood=u=>u.broken?'Em fuga':u.rage>0?'Furiosos':MOOD.find(m=>u.mor>=m[0])[1],tired=u=>u.st>70?'Remadores descansados':u.st>40?'Remadores cansados':'Remadores exaustos';
+function morale(u){const w=[],ft=T[u.type].foot,lost=Math.max(0,u.ln-u.n-0)/u.n0;u.ln=u.n;u.el=u.el*.93+lost;let t=T[u.type].di;const a=Math.min(38,u.el*120);if(a>9)w.push(ft?'muitas baixas':'muitos navios perdidos');t-=a+(1-Math.min(1,(u.n+u.fled)/u.n0))*46;
+ u.hero=null;let b=0;for(const h of S.heroes)if(h.alive&&!h.out&&h.side==u.side&&Math.hypot(h.x-u.cx,h.y-u.cy)<(h.id=='xer'?270:105)&&h.ins>b){b=h.ins;u.hero=h}
+ if(u.hero){t+=b;w.push(u.hero.id=='xer'?'o rei está olhando':u.hero.name+' por perto')}
+ if(!ft){const f=count(1-u.side,u.cx,u.cy,48),m=count(u.side,u.cx,u.cy,48);if(f>m*1.5&&f>12){t-=11;w.push('cercados')}if(u.cr>5.2){t-=Math.min(14,(u.cr-4.5)*4);w.push('remos batendo uns nos outros')}if(u.st<35){t-=8;w.push('remadores sem fôlego')}if(S.swell>0&&u.side){t-=8;w.push('ondas de lado')}}
+ let f=0,e=0;for(const q of S.units)if(q.broken&&q.n&&!q.off&&Math.hypot(q.cx-u.cx,q.cy-u.cy)<130)q.side==u.side?f++:e++;if(f){t-=Math.min(14,f*6);w.push('aliados fugindo')}if(e&&!f){t+=8;w.push('inimigo recuando')}
+ if(S.shock[u.side]>.05){t-=26*S.shock[u.side];w.push('abalo por '+S.lost[u.side])}if(u.rage>0)u.rage-=.5;u.why=w;u.mor=clamp(u.mor+(t-u.mor)*.075,0,100);
+ if(S.fate&&!u.side)u.mor=Math.max(50,u.mor);if(S.fate&&u.side&&S.ph!='fug'&&S.ph!='psi')u.mor=Math.max(26,u.mor);
+ if(u.broken){if(u.hero&&u.n>u.n0*.25&&!ft){u.mor+=2.2;if(u.mor>44){u.broken=false;moveTo(u,u.cx,u.cy);say(u.hero.name+' reagrupa '+u.name,u.cx,u.cy)}}}
+ else if(u.mor<21||u.n<u.n0*.1&&!S.fate){u.broken=true;u.ord='flee';u.tu=-1;u.area=null;say(u.name+' em fuga!',u.cx,u.cy)}}
+// ---------- Comandantes ----------
+function fall(h,why,gone){if(!h.alive||h.out)return;if(gone)h.out=true;else h.alive=false;S.lost[h.side]=h.name;S.shock[h.side]=Math.min(1.5,S.shock[h.side]+(h.ins>16?.9:.45));const u=S.units[h.uid];if(u&&!gone&&T[u.type].di>82)u.rage=18;say(why||h.name+' caiu em combate',h.x,h.y);S.heat=[h.x,h.y];S.fx.push({k:'ram',x:h.x,y:h.y,t:0,d:1.4,r:16})}
+function heroes(dt){for(const h of S.heroes){if(!h.alive||h.out)continue;let u=S.units[h.uid],gx=h.tx,gy=h.ty;h.t+=dt;if(h.id=='xer')continue;
+  if(!h.man&&h.brave==2&&(S.tk+h.k*9)%90==0&&S.ph!='ent'){let b=1e9;for(const q of S.units)if(q.side==h.side&&q.type==u?.type&&q.n&&!q.off){const v=q.mor+Math.hypot(q.cx-h.x,q.cy-h.y)*.15;if(v<b){b=v;h.uid=q.id}}u=S.units[h.uid]}
+  if(u&&(!u.n||u.off||u.broken&&!h.man)&&!h.land){const c=S.units.filter(q=>q.side==h.side&&q.n&&!q.off&&!q.broken&&!T[q.type].foot);const q=c.find(q=>q.type==u.type)||c.sort((a,b)=>Math.hypot(a.cx-h.x,a.cy-h.y)-Math.hypot(b.cx-h.x,b.cy-h.y))[0];if(q){h.uid=q.id;u=q}}
+  if(u&&h.uid>=0){gx=u.cx-Math.cos(u.fa)*4;gy=u.cy-Math.sin(u.fa)*4;if(h.land&&S.ph!='psi'){gx=h.tx;gy=h.ty}}if(gx===undefined)continue;
+  const d=Math.hypot(gx-h.x,gy-h.y);if(d>4){let px=gx,py=gy;if(!h.land&&!clear(h.x,h.y,gx,gy)){h.N=h.N||{};field(h.N,gx,gy);[px,py]=way(h.N,h.x,h.y)}const a=Math.atan2(py-h.y,px-h.x),m=Math.min(d,(h.land?17:27)*dt);h.a+=clamp(wrap(a-h.a),-1.6*dt,1.6*dt);h.x+=Math.cos(a)*m;h.y+=Math.sin(a)*m;h.v=1}else{h.v=0;if(u&&!h.land)h.a+=clamp(wrap(u.fa-h.a),-dt,dt)}
+  if(!h.land&&dep(h.x,h.y)<8){const g=grad(h.x,h.y);h.x+=g[0];h.y+=g[1]}
+  if((S.tk+h.k*3)%15==0){const n=count((h.land?2:0)+1-h.side,h.x,h.y,h.land?10:15);if(n&&!S.fate){h.hp-=n*R(.15,.95);if(h.hp<=0)fall(h)}else if(!n)h.hp=Math.min(100,h.hp+.25)}}
+ for(const t of S.talk)t.d-=dt;S.talk=S.talk.filter(t=>t.d>0)}
+// ---------- Fases ----------
+const PH={
+ent:{h:'06:00',d:42,s:'Entrada',t:'A entrada no estreito',c:'Atenas foi queimada. A frota grega está encurralada em Salamina, e muitos querem fugir para o istmo de Corinto. Temístocles mandou o servo Sicino enganar Xerxes: os gregos vão escapar, feche as saídas. Os persas remaram a noite toda. Ao clarear, entram no canal.',real:'Os gregos esperaram em linha e recuaram de ré, com a proa voltada para o inimigo, enquanto os persas se apertavam no canal.',
+ o:[[['Esperar em linha e recuar de ré','Atrair os persas para a parte estreita'],['Atacar na entrada','Bater enquanto ainda estão em coluna',()=>S.flags.early=1],['Fugir para o istmo','Batalha em mar aberto. Abre outro mapa',0,'ist']],[['Entrar no canal','Xerxes quer acabar com isso hoje'],['Descansar os remadores','Entrar mais tarde, com a tripulação inteira',()=>{S.flags.rest=1;S.units.forEach(u=>{if(u.side)u.st=100})}],['Ouvir Artemísia','Não lutar no canal, só bloquear. Abre uma fase nova',0,'blo']]]},
+cho:{h:'07:30',d:78,s:'Choque',t:'O primeiro choque',c:'Os gregos cantam o peã e param de recuar. A oeste, os atenienses encaram os fenícios. A leste, espartanos e eginetas encaram os jônios. No alto do monte Egaleu, Xerxes assiste sentado.',real:'Amínias de Palene teria batido primeiro e ficado preso no casco inimigo. Os outros avançaram para ajudar. Plutarco conta que Temístocles esperou o vento da manhã, que virava de lado os navios altos dos persas.',
+ o:[[['Esperar a onda da manhã','O balanço vira os navios persas de lado'],['Atacar já','Sem a onda, mas com força total',()=>{S.flags.now=1;gre().forEach(u=>u.spr=9)}],['Coríntios pelo flanco','Fingem fugir e voltam pelo oeste',()=>{S.flags.cor=1}]],[['Fenícios contra Atenas','A elite enfrenta a maior frota grega'],['Abordar em massa','Menos esporão, mais luta no convés',()=>per([1]).forEach(u=>u.board=true)],['Egípcios pelo canal oeste','Atacar por trás. Abre uma fase nova',()=>S.flags.oes=1]]]},
+oes:{h:'08:20',d:70,alt:1,s:'Canal oeste',t:'Os egípcios pelo oeste',c:'Isto não aconteceu na história. Os egípcios, que segundo Diodoro bloqueavam o outro canal, entram por ele e aparecem atrás dos gregos com lanças de abordagem e machados.',o:[[['Coríntios seguram o oeste','Quarenta navios contra oitenta'],['Atenas divide a linha','Duas divisões atenienses viram para ajudar',()=>S.flags.split=1]],[['Fechar a tenaz','Egípcios de um lado, fenícios do outro']]]},
+esm:{h:'09:30',d:88,s:'Canal cheio',t:'O canal entupido',c:'A segunda linha persa quer mostrar serviço ao rei e avança. A primeira tenta voltar. Os remos batem uns nos outros, e os navios já não conseguem virar. No meio da confusão estão Ariabignes, irmão de Xerxes, e a rainha Artemísia.',real:'Ariabignes morreu na luta. Perseguida, Artemísia afundou um navio aliado, o de Damasítimo, e escapou. Xerxes achou que o navio era grego.',
+ o:[[['Envolver pelos flancos','Atenas e Egina apertam as pontas'],['Caçar Ariabignes','Atacar primeiro o almirante',()=>S.flags.hunt=1],['Chamar os jônios','São gregos servindo ao rei. Alguns podem mudar de lado',()=>{let k=0;per().filter(u=>u.type=='jon').forEach(u=>{if(rnd()<.35+(66-u.mor)/70){turn(u);k++}});S.flags.jon=k;say(k?k+(k>1?' divisões jônias mudam de lado!':' divisão jônia muda de lado!'):'Os jônios continuam com o rei',620,420)}]],
+ [['Mandar a segunda linha','Todos ao canal'],['Segunda linha espera fora','Menos navios, mais espaço para manobrar',()=>S.flags.out2=1],['Recuar para o mar aberto','Puxar os gregos para fora. Abre uma fase nova',0,'mar']]]},
+mar:{h:'10:00',d:90,alt:1,s:'Mar aberto',t:'A isca persa',c:'Isto não aconteceu na história. Desta vez são os persas que recuam. Fora do canal há espaço para a frota inteira manobrar, e os gregos precisam decidir se vão atrás.',o:[[['Perseguir com cautela','Sair do canal em linha'],['Ficar no canal','Não morder a isca',()=>S.flags.stay=1]],[['Virar e cercar','A frota inteira em mar aberto']]]},
+fug:{h:'13:00',d:75,s:'Retirada',t:'A retirada para Falero',c:'Os fenícios cederam. Alguns encalham na Ática e culpam os jônios diante do rei. O resto tenta sair pelo mesmo canal por onde entrou, e lá os eginetas esperam.',real:'Os eginetas atacaram na saída quem escapava dos atenienses. Os fenícios que acusaram os jônios foram decapitados por ordem de Xerxes.',
+ o:[[['Eginetas na saída','Emboscada na boca do canal'],['Fechar o canal de vez','Ninguém sai, mas o inimigo luta sem ter para onde ir',()=>{S.flags.shut=1;per().forEach(u=>u.rage=25)}],['Deixar que saiam','Poupar navios e remadores',()=>S.flags.spare=1]],[['Retirar para Falero','Salvar o que der'],['Encalhar na Ática','Os navios param sob a proteção do exército',()=>S.flags.beach=1],['Contra-atacar','Ninguém recua diante do rei',()=>S.flags.counter=1]]]},
+cou:{h:'15:00',d:95,alt:1,s:'Novo ataque',t:'O conselho de Xerxes',c:'Isto não aconteceu na história. Ainda há navios persas de sobra. Mardônio quer insistir. Artemísia diz que o rei já queimou Atenas e não precisa arriscar mais nada.',o:[[['Aguentar mais uma vez','Todos de volta à linha']],[['Voltar ao canal','Tudo o que ainda flutua'],['Ouvir Artemísia','A frota volta para a Ásia',()=>S.flags.lift=1]]]},
+ult:{h:'11:30',d:85,alt:1,s:'Praias',t:'As praias de Salamina',c:'Isto não aconteceu na história. A linha grega se partiu. Atrás dela, na ilha, estão as famílias que fugiram de Atenas. Os persas procuram uma praia para desembarcar.',o:[[['Defender as enseadas','Cada navio que resta, junto à costa'],['Embarcar as famílias','Fugir para a Itália, como Temístocles tinha ameaçado',()=>S.flags.siris=1]],[['Desembarcar','Lançar a frota contra as praias'],['Oferecer termos','Poupar quem se render',()=>{S.shock[0]=1.1;S.lost[0]='termos oferecidos'}]]]},
+psi:{h:'16:00',d:70,s:'Psitália',t:'A ilha de Psitália',c:'Xerxes tinha posto soldados na ilhota da entrada para matar os gregos que nadassem até ela. Agora a frota foi embora, e eles ficaram sozinhos. Aristides atravessa com os hoplitas.',real:'Aristides desembarcou com hoplitas atenienses e matou todos os persas da ilha.',
+ o:[[['Desembarcar os hoplitas','Luta corpo a corpo na ilha'],['Flechas antes do desembarque','Os navios atiram e os hoplitas esperam',()=>S.flags.bows=1]],[['Resistir na ilha','Lutar de costas para o mar'],['Fechar o desembarque','Segurar a praia oeste',()=>{const u=un('Guarnição de Psitália');setLine(u,783,645,783,682,Math.PI)}]]]},
+ist:{h:'10:00',d:115,alt:1,s:'Istmo',t:'O mar aberto do istmo',c:'Isto não aconteceu na história. A frota deixa Salamina e as famílias atenienses para trás e forma diante do istmo de Corinto. Aqui não há canal. O número dos persas finalmente conta.',o:[[['Linha junto à costa','Proteger as costas da frota'],['Círculo de proas','Formação fechada, difícil de cercar',()=>S.flags.ring=1]],[['Cercar pelos dois lados','Usar a largura do mar'],['Romper pelo centro','Fenícios em cunha',()=>S.flags.mid=1]]]},
+blo:{h:'09:00',d:95,alt:1,s:'Bloqueio',t:'O bloqueio',c:'Isto não aconteceu na história. Xerxes ouviu Artemísia: a frota fecha as saídas e espera. Em Salamina a comida acaba e os aliados brigam. Os gregos precisam romper o cerco hoje.',o:[[['Romper pela saída leste','Todos contra a boca do canal']],[['Segurar as saídas','Quem espera, vence']]]}};
+function turn(u){for(let i=u.s;i<u.e;i++)if(ST[i]&&GR[i]>=0){GR[GR[i]]=-1;GR[i]=-1}u.side=0;u.wave=0;u.broken=false;u.mor=72;u.ord='hunt';u.tu=-1;u.man=false;u.turned=true;const h=hero('ara');if(h&&h.uid==u.id){const q=per([1])[0];h.uid=q?q.id:-1}S.shock[1]+=.4;S.lost[1]='traição dos jônios';tally()}
+function rest(next){for(const u of S.units){if(u.off||T[u.type].foot)continue;const o=T[u.type],esc=S.ph=='fug'&&next=='psi',back=esc?0:Math.round(u.fled*.75);let q=0;for(let i=u.s;i<u.e;i++){if(!ST[i]&&q<back){q++;ST[i]=1;u.n++;born(i,o);HP[i]=o.hp*1.7;X[i]=u.hx+R(-30,30);Y[i]=u.hy+R(-30,30)}if(ST[i]){HP[i]=Math.min(o.hp*2.3,HP[i]+.8);MA[i]=Math.min(o.ma,MA[i]+o.ma*.3);OA[i]=1;GR[i]=-1;TG[i]=-1}}u.fled-=q;if(!u.n)continue;
+  const wb=u.broken||q>u.n*.5||next=='cou';u.broken=false;u.board=u.board&&u.man;u.el=0;u.rage=0;u.area=null;u.mor=clamp(u.mor+20,44,o.di);u.st=Math.min(100,u.st+(u.side?6:26));u.ln=u.n;
+  if(wb||!u.man){u.man=false;if(wb&&!(next=='fug'&&u.side)){moveTo(u,u.hx,u.hy,u.side?-1.8:-1.5,Math.ceil(Math.sqrt(u.n*2)));snap(u)}else moveTo(u,u.cx,u.cy)}u.ln=u.n}
+ if(next=='cho')deploy();S.shock=[S.shock[0]*.4,S.shock[1]*.4];S.arrows=[];tally()}
+function deploy(){along(gre().filter(u=>!u.man),GL,5,0,0);along(per([1]).filter(u=>!u.man),PL,5,1,0);for(const u of S.units)if(!u.man&&!T[u.type].foot&&(!u.side||u.wave==1)&&u.n&&!u.off)snap(u);[['Cipriotas 1',770,520],['Cipriotas 2',860,480],['Cários',900,565],['Lícios',955,480]].forEach(([n,x,y])=>{const u=un(n);if(u.n&&!u.man){moveTo(u,x,y,-2.8,8);snap(u)}});for(const h of S.heroes){const u=S.units[h.uid];if(u&&!h.land&&!u.off)h.x=u.cx,h.y=u.cy}}
+function startPhase(id,c){const p=PH[id];S.ph=id;S.pt=0;S.wait=false;S.ask=null;S.done=0;S.ent=0;S.ev={};S.k0=[...S.kills];S.p0=per().reduce((a,u)=>a+u.n,0);const side=S.me==2?0:S.me,o=p.o[side][c]||p.o[side][0];if(c>0||p.alt)S.fate=false;S.path.push({id,c,alt:!!p.alt||c>0,n:o[0]});if(o[2])o[2]();if(o[3]){S.path.pop();return startPhase(o[3],0)}
+ if(id=='cou'&&S.flags.lift)return end('lift');if(id=='ult'&&S.flags.siris)return end('siris');
+ S.fm=S.fate?{ent:[1,1],cho:[.5,.24],esm:[.42,.2],fug:[.8,.2],psi:[1.6,.6]}[id]:id=='psi'?[1.3,1]:[1.04,.66];S.launch=id=='ent'?1:3;say(p.t,...(id=='psi'?[820,660]:id=='ist'?[420,520]:[430,430]));
+ if(id=='ist'){useMap('ist');hero('xer').out=true;hero('ari').out=true;un('Guarnição de Psitália').off=un('Hoplitas de Aristides').off=true;for(const u of S.units)if(u.side)u.st=78;egypt(880,860);const g=gre();if(S.flags.ring)g.forEach((u,i)=>{const a=i/g.length*6.283;moveTo(u,370+Math.cos(a)*105,540+Math.sin(a)*120,a,7);snap(u)});else{let y=250;const L=560;g.forEach(u=>{const h=u.n/366*L;setLine(u,315,y,315,y+h,0);y+=h+3;snap(u)})}
+  per().forEach((u,i)=>{moveTo(u,640+(i%4)*92,210+(i>>2)*175+(i%2)*30,Math.PI,8);snap(u)});for(const u of S.units){u.hx=u.side?900:270;u.hy=u.cy}S.heroes.forEach(h=>{const u=S.units[h.uid];if(u&&!h.land)h.x=u.cx,h.y=u.cy})}
+ if(id=='blo'){const w=per();[[850,440],[850,520],[850,590],[935,470],[935,560],[935,650],[760,765],[720,840],[850,770],[930,770],[800,860],[900,870],[640,860],[720,930]].forEach(([x,y],i)=>{const u=w[i];if(u)moveTo(u,x,y,i<6?Math.PI:-2.3,8)});gre().forEach(u=>u.st=80)}
+ if(id=='oes'){egypt(45,365);}
+ if(id=='psi'){const u=un('Hoplitas de Aristides');u.ord='line';u.off=false;if(!S.flags.bows)landHop();else{gre().slice(0,4).forEach((g,i)=>{moveTo(g,[755,830,905,835][i],[605,585,715,725][i],[.8,1.57,-2.6,-1.57][i],8);snap(g);g.area={x:830,y:664}})}}}
+function landHop(){const u=un('Hoplitas de Aristides');S.ev.l=1;setLine(u,782,648,782,682,0);for(let i=u.s;i<u.e;i++)if(ST[i]){X[i]=780+R(-4,12);Y[i]=R(652,676)}center(u);u.ord='attack';u.tu=un('Guarnição de Psitália').id;const h=hero('ari');h.x=780;h.y=662}
+function egypt(x,y){const u=un('Egípcios'),h=hero('aqu');if(!u.off)return;u.off=false;moveTo(u,x,y,S.map=='ist'?Math.PI:.3,8);snap(u);u.hx=x;u.hy=y;u.st=85;h.out=false;h.x=u.cx;h.y=u.cy;S.n0[1]+=u.n0;tally()}
+function launch(){const id=S.ph,F=S.flags,go=us=>us.forEach(u=>{if(!u.man)hunt(u)});
+ if(id=='ent'){along(per([1]),PL,5,1,2);per([1]).forEach(u=>{if(!u.man){const[a,b,c,d,f]=u.lx;setLine(u,a,b,c,d,f)}});if(F.early){go(gre());talk('tem','Agora, antes que formem linha!')}else talk('eur','Mantenham a proa para eles.');talk('ara','Para dentro do canal!')}
+ if(id=='cho'){go(per([1]));if(F.now||F.cor)go(gre());if(F.cor){const u=un('Coríntios');if(!u.man){moveTo(u,70,400,0,8);S.ev.c=1}talk('adi','Icem as velas. Deixem que pensem.')}talk('tem',F.now?'Força total!':'Esperem a onda.');talk('tet','O rei está olhando!')}
+ if(id=='oes'){go(per());go(gre());const e=un('Egípcios');[un('Coríntios'),...(F.split?[un('Atenienses 1'),un('Atenienses 2')]:[])].forEach(u=>{if(u.n&&!u.man)u.ord='attack',u.tu=e.id});talk('aqu','Ganchos e machados!')}
+ if(id=='esm'){go(per(F.out2?[1]:[1,2,3]));go(gre());if(F.hunt){const t=S.units[hero('ara').uid];if(t&&t.side)gre().slice(-6).forEach(u=>{if(!u.man)u.ord='attack',u.tu=t.id})}talk('art','Eu avisei o rei.');talk('ara','Avancem, estão cedendo!')}
+ if(id=='mar'){per().forEach((u,i)=>{if(!u.man)moveTo(u,620+(i%5)*82,770+(i/5|0)*75,-1.57,8)});if(!F.stay)go(gre())}
+ if(id=='fug'){if(F.counter)go(per());else per().forEach(u=>{if(!u.man)u.ord=F.beach?'land':'exit',u.lx3=[420,640,820][u.id%3],u.ly3=[262,308,392][u.id%3]});if(!F.spare)go(gre());const e=un('Eginetas');if(e.n&&!e.man){moveTo(e,775,585,-1.2,10);if(F.shut){const s=un('Espartanos'),m=un('Megarenses');moveTo(s,800,470,Math.PI,8);moveTo(m,800,540,Math.PI,8)}}talk('pol','Temístocles! Ainda acha que somos amigos dos persas?');if(S.fate)say('Xerxes manda decapitar capitães fenícios',455,168)}
+ if(id=='cou'||id=='blo'&&0){go(per())}if(id=='cou')talk('xer','De novo. Todos.');
+ if(id=='blo'){go(gre());talk('tem','É hoje ou nunca!')}
+ if(id=='ult'){const b=[[262,650],[430,655],[100,535]];gre().forEach((u,i)=>{if(!u.man)moveTo(u,[262,400,130,480][i%4]+R(-10,10),[590,610,520,640][i%4],-1.57,9)});per().forEach((u,i)=>{if(u.man)return;if(i%3){hunt(u)}else{u.ord='land';[u.lx3,u.ly3]=b[(i/3|0)%3]}});talk('tem','Atrás de nós estão nossas famílias!')}
+ if(id=='ist'){go(per());if(F.mid)per([1]).forEach((u,i)=>{if(!u.man)u.ord='attack',u.tu=gre()[5].id});talk('eur','Fechem a linha!')}
+ if(id=='psi'){talk('ari','Pela muralha de madeira!')}}
+function phase(){const id=S.ph;if(!id)return;const p=PH[id];if(S.launch&&S.pt>S.launch){S.launch=0;launch()}if(S.launch)return;const F=S.fate,fl=S.flags,E=S.ev;
+ if(id=='ent'&&S.pt>18&&!E.b&&!fl.early){E.b=1;along(gre().filter(u=>!u.man),GL,5,0,0);say('Os gregos recuam de ré',400,540)}
+ if(id=='cho'){if(S.pt>9&&!E.s){E.s=1;if(!fl.now){S.swell=17;say('A onda pega os persas de lado!',430,400);gre().forEach(u=>{if(!u.man)hunt(u)});talk('ami','Remem! Direto no flanco!')}}if(E.c==1&&S.pt>17){E.c=2;const u=un('Coríntios');if(!u.man){hunt(u);u.spr=9;u.rage=14}say('Os coríntios voltam pelo oeste!',90,400)}}
+ if(id=='esm'){if(S.pt>20&&!E.a&&F){E.a=1;fall(hero('ara'),'Ariabignes, irmão do rei, caiu')}if(S.pt>34&&!E.m){E.m=1;const a=hero('art');if(a.alive&&!a.out&&!a.man&&hero('ami').alive){S.heat=[a.x,a.y];if(S.me<2){S.ask={mid:1};S.wait=true}else mid(0)}}}
+ if(id=='mar'&&S.pt>20&&!E.v){E.v=1;per().forEach(u=>{if(!u.man)hunt(u)});say('Os persas viram a proa!',800,800)}
+ if(id=='fug'&&S.pt>13&&!E.e&&!fl.spare){E.e=1;['Eginetas','Espartanos','Megarenses'].forEach(n=>{const u=un(n);if(u.n&&!u.man)hunt(u)});say('Emboscada dos eginetas na saída!',775,560)}
+ if(id=='psi'&&fl.bows&&S.pt>20&&!E.l){landHop();gre().forEach(u=>u.area=null)}
+ const G_=gre(),P=per(),gl=G_.filter(u=>!u.broken),pl=P.filter(u=>!u.broken),gn=gl.reduce((a,u)=>a+u.n,0),pn=pl.reduce((a,u)=>a+u.n,0);let r=null;
+ if(id=='psi'){const a=un('Hoplitas de Aristides'),b=un('Guarnição de Psitália');if(!b.n||b.broken&&S.pt>30)r='g';else if(!a.n||a.broken)r='p';else if(S.pt>p.d+25)r=b.n<a.n?'g':'p';if(F&&r=='p')r='g'}
+ else if(id=='ent'){if(S.pt>p.d)r='g'}
+ else if(id=='fug'&&!fl.counter){if(!P.some(u=>u.n)||S.pt>p.d||pn<8)r='g';if(gn<S.n0[0]*.2)r='p'}
+ else if(id=='mar'&&fl.stay&&S.pt>34&&!E.st){E.st=1;S.flags.back=1;r='g'}
+ else{const w=id=='cho'?per([1]).filter(u=>!u.broken).reduce((a,u)=>a+u.n,0):pn;if(gn<S.n0[0]*.22||id=='ult'&&S.ent>=30)r='p';else if(w<S.p0*.1||id=='cho'&&w<18)r='g';else if(S.pt>p.d)r=F?'g':id=='blo'?'p':id=='ult'||id=='cou'?'g':S.kills[0]-S.k0[0]>=(S.kills[1]-S.k0[1])*.8?'g':gn<S.n0[0]*.4?'p':'g';if(F&&S.pt<p.d*.75)r=null}
+ if(r){if(!S.done){S.done=S.pt;S.r=r}if(S.pt-S.done>2.5||id=='ent')close(S.r)}}
+function mid(c){const a=hero('art'),m=hero('ami'),u=S.units[m.uid],q=un('Dórios de Artemísia');S.heat=[a.x,a.y];if(c==0){const d=hero('dam');if(d.alive&&!d.out){d.x=a.x+14;d.y=a.y+4;fall(d,'Artemísia afunda o navio de Damasítimo')}a.uid=-1;a.man=true;a.tx=890;a.ty=800;talk('xer','Que golpe, Artemísia!');return}
+ S.fate=false;if(S.me==1){S.path.push({id:'art',alt:true,n:c==1?'Artemísia vira e luta':'Artemísia encalha na Ática'});if(c==1){a.hp=55;m.hp-=60;q.rage=24;q.mor=Math.min(100,q.mor+14);talk('art','Proa neles!');if(m.hp<30&&rnd()<.5)fall(m,'Amínias caiu diante de Artemísia')}else fall(a,'Artemísia encalha e deixa a luta',true)}
+ else{S.path.push({id:'art',alt:true,n:c==1?'Artemísia cercada':'Amínias volta à linha'});if(c==1){fall(a,'Artemísia foi capturada!',true);S.flags.cap=1;if(u)u.mor-=12;gre().forEach(z=>z.mor=Math.min(100,z.mor+5))}else gre().forEach(z=>z.mor=Math.min(100,z.mor+8))}}
+function close(r){const id=S.ph,F=S.flags;S.path[S.path.length-1].r=r;const rep={id,r,k:[S.kills[0]-S.k0[0],S.kills[1]-S.k0[1]]};if(id=='ist')return end(r=='g'?'istG':'istP');if(id=='blo')return r=='g'?end('bloG'):end('bloP');if(id=='ult')return end(r=='g'?'ultG':'persia');if(id=='psi')return end(S.fate?'hist':r=='g'?'win':'psiP');
+ if(r=='p')return ask('ult',rep);const left=per().reduce((a,u)=>a+u.n+u.fled*.75,0);
+ ask(id=='ent'?'cho':id=='cho'?(F.oes?'oes':'esm'):id=='oes'?'esm':id=='esm'||id=='mar'?(F.back&&!F.b2?(F.b2=1,'esm'):'fug'):id=='fug'?(!S.fate&&left>S.n0[1]*.55?'cou':'psi'):'psi',rep)}
+function ask(next,rep){rest(next);if(next=='psi')per().forEach(u=>{u.fled+=u.n;u.n=0;for(let i=u.s;i<u.e;i++)ST[i]=0});S.wait=true;S.ask={next,rep}}
+function end(k){const f=S.flags,E={
+ hist:['Vitória grega, como em 480 a.C.','Sem mudanças suas, tudo seguiu o que as fontes contam. Xerxes volta para a Ásia com medo de perder a ponte do Helesponto e deixa Mardônio na Grécia. No ano seguinte ele é derrotado em Plateia.'],
+ win:['Salamina resiste','O resultado é o da história, mas por outro caminho.'+(f.cap?' Artemísia é prisioneira de Atenas, que tinha prometido dez mil dracmas por ela.':'')+(f.jon?' Os jônios que trocaram de lado voltam para casa como heróis e traidores.':'')],
+ psiP:['O canal é grego, a ilha não','A frota persa se foi, mas a guarnição de Psitália repeliu Aristides. Xerxes ainda tem um pé na entrada do canal.'],
+ lift:['Xerxes volta para a Ásia','O rei ouviu Artemísia e salvou o resto da frota. Mardônio fica com o exército. A guerra ainda não acabou.'],
+ istG:['Milagre no istmo','Os gregos venceram em mar aberto, contra toda lógica. Mas Salamina ficou sem defesa, e as famílias atenienses pagaram o preço.'],
+ istP:['A Grécia perde a frota','Em mar aberto, o número decidiu. Com o Peloponeso cercado por mar, a muralha do istmo não serve para nada.'],
+ bloG:['O bloqueio se rompe','Os gregos furaram a boca do canal. Cada cidade corre para defender o próprio porto, e a aliança continua por um fio.'],
+ bloP:['A aliança se desfaz','Artemísia tinha razão. Sem comida e sem acordo, as cidades gregas se separam e negociam uma por uma com o rei.'],
+ ultG:['As praias de Salamina aguentam','A linha se partiu, mas ninguém desembarcou. Os persas recuam com pouca luz, e a Grécia ganha outro dia.'],
+ siris:['Uma nova Atenas na Itália','Temístocles cumpre a ameaça. Os navios que restam levam as famílias para Siris, no sul da Itália. A Grécia cai, mas Atenas recomeça longe dali.'],
+ persia:['Xerxes vence em Salamina','Os persas desembarcam na ilha. Sem frota, as cidades do sul se rendem uma a uma. A Atenas clássica, com o teatro e o Partenon, talvez nunca exista.']}[k];S.over={side:{lift:0,istP:1,bloP:1,persia:1,siris:1}[k]||0,k,t:E[0],p:E[1]}}
+</script>
+
+<script>
+{
+// ---------- Tela, comandos e som ----------
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d',{alpha:false}),TS=2.2;
+const mk=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e};
+const seaC=mk(W*TS,H*TS),lc=seaC.getContext('2d'),landC=mk(W*TS,H*TS),gc=landC.getContext('2d');
+let selH=null,lastTalk=0;let mode=2,sel=[],multi=false,aim=null,cam={x:500,y:440,z:1},film=true,play=true,speed=1,vw=1,vh=1,dpr=1,drag=null,last=0,acc=0,focus=null,snd=true,ac=null,demo=true,shake=0,newsT=0,newsP=null;
+// arte renderizada
+const IM={},SRC={sal:'land_sal.jpg',ships:'ships.webp',foot:'foot.webp',icons:'icons.webp',puff:'puff.webp',title:'title.jpg'};for(const k of['tem','eur','ami','pol','adi','ari','xer','ara','art','tet','dam','aqu'])SRC[k]='b_'+k+'.jpg';
+const get=(k,f)=>new Promise(z=>{const i=new Image;IM[k]=i;i.onload=i.onerror=()=>z();i.src='art/'+f});let ok=0;const nI=Object.keys(SRC).length,loadAll=Promise.all(Object.entries(SRC).map(([k,f])=>get(k,f).then(()=>$('ldb').style.width=++ok/nI*100+'%')));
+const PA=(g,p)=>{p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath()},col=s=>s?'#cfa6f2':'#ff8262';
+function paintLand(){S.mapDirty=false;const k=S.map,im=IM[k];lc.setTransform(TS,0,0,TS,0,0);gc.setTransform(TS,0,0,TS,0,0);gc.clearRect(0,0,W,H);if(!im||!im.naturalWidth){lc.fillStyle='#17607f';lc.fillRect(0,0,W,H);get(k,'land_'+k+'.jpg').then(()=>S.mapDirty=true);return}lc.drawImage(im,0,0,W,H);gc.save();gc.beginPath();for(const p of MAPS[k].land)PA(gc,p);gc.clip();gc.drawImage(im,0,0,W,H);gc.restore()}
+const KS=['ate','cor','egi','esp','ali','fen','jon','cip','cil','lic','car','dor','hel','nil','hop','pin'],ROW=Object.fromEntries(KS.map((k,i)=>[k,i])),PX=88,DA=Math.PI/8;
+// navio: 16 direções prontas e um giro fino entre elas
+function spr(g,k,a,f){const d=Math.round(a/DA),r=a-d*DA;g.rotate(r);g.drawImage(IM.ships,((d%16+16)%16*4+f)*PX,ROW[k]*PX,PX,PX,-10,-10.6,20,20)}
+const wake=(()=>{const e=mk(120,60),g=e.getContext('2d');for(const s of[-1,1]){const q=g.createLinearGradient(120,0,0,0);q.addColorStop(0,'#f4fffbcc');q.addColorStop(1,'#f4fffb00');g.strokeStyle=q;g.lineWidth=2.5;g.beginPath();g.moveTo(118,30+s*3);g.quadraticCurveTo(60,30+s*10,4,30+s*24);g.stroke()}const q=g.createLinearGradient(110,0,20,0);q.addColorStop(0,'#f4fffb88');q.addColorStop(1,'#f4fffb00');g.fillStyle=q;g.beginPath();g.moveTo(116,26);g.lineTo(20,21);g.lineTo(20,39);g.lineTo(116,34);g.fill();return e})();
+const glint=(()=>{const e=mk(256,256),g=e.getContext('2d');let sd=5;const sR=(a,b)=>a+(sd=(sd*16807)%2147483647)/2147483647*(b-a);for(let i=0;i<150;i++){const x=sR(10,246),y=sR(6,250),r=sR(3,8);g.strokeStyle=i%3?'#e6fff722':'#04304a22';g.lineWidth=sR(.8,1.8);g.beginPath();g.moveTo(x-r,y);g.quadraticCurveTo(x,y-r*.45,x+r,y);g.stroke()}return c.createPattern(e,'repeat')})();
+function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2.5,devicePixelRatio||1);vw=r.width||1;vh=r.height||1;cv.width=vw*dpr;cv.height=vh*dpr;clampCam()}
+const minZ=()=>Math.max(vw/W,(vh-(mode==2||demo?0:$('foot').offsetHeight)-60)/H);
+function clampCam(){cam.z=clamp(cam.z,minZ(),4);const a=vw/2/cam.z,b=vh/2/cam.z;cam.x=clamp(cam.x,a,W-a);const pt=70/cam.z,pb=(mode==2||demo?0:$('foot').offsetHeight)/cam.z;cam.y=clamp(cam.y,b-pt,Math.max(b-pt,H-b+pb))}
+const toW=(px,py)=>[cam.x+(px-vw/2)/cam.z,cam.y+(py-vh/2)/cam.z];
+function stamp(){lc.setTransform(TS,0,0,TS,0,0);gc.setTransform(TS,0,0,TS,0,0);const d=S.dead;for(let i=0;i<d.length;i+=4){const x=d[i],y=d[i+1],s=d[i+2],w=d[i+3];if(w.k){lc.save();lc.translate(x,y);lc.globalAlpha=w.cap?.8:.62;spr(lc,w.k,w.a,w.cap?2:3);lc.restore();if(!w.cap)for(let q=0;q<9;q++){lc.save();lc.translate(x+R(-11,11),y+R(-8,8));lc.rotate(R(0,6));lc.fillStyle='#0a304666';lc.fillRect(-1.6,.2,3.4,.8);lc.fillStyle=['#7a5634','#c39a62','#96703f'][q%3];lc.fillRect(-R(1,2.6),-.35,R(2,4.4),.7);lc.restore()}}else if(rnd()<.45){gc.globalAlpha=.8;gc.fillStyle='#5a1f1655';gc.beginPath();gc.ellipse(x,y,R(1.4,2.6),R(1,1.7),0,0,7);gc.fill();gc.save();gc.translate(x,y);gc.rotate(R(1.2,1.9)*(rnd()<.5?-1:1));gc.drawImage(IM.foot,(R(0,8)|0)*7*64,(w=='pin'?1:0)*64,64,64,-4,-5,8,8);gc.restore();gc.globalAlpha=1}}d.length=0}
+function flag(u){const k=1/cam.z,s=sel.includes(u);c.save();c.translate(u.cx,u.cy-6);c.scale(k,k);c.fillStyle='#0008';c.fillRect(-1,-26,3,27);c.fillStyle='#e8dcc0';c.fillRect(-1,-27,2,27);c.fillStyle=u.broken?'#8a8a80':col(u.side);const wv=Math.sin(performance.now()/260+u.id)*1.6;c.beginPath();c.moveTo(1,-28);c.bezierCurveTo(8,-31+wv,14,-25-wv,23,-28);c.quadraticCurveTo(19,-21,23,-15);c.bezierCurveTo(14,-12-wv,8,-17+wv,1,-14);c.fill();if(s){c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+ c.lineCap='round';c.lineWidth=4;c.strokeStyle='#000a';c.beginPath();c.moveTo(4,-9);c.lineTo(20,-9);c.stroke();c.lineWidth=2.6;c.strokeStyle=mc(u);c.beginPath();c.moveTo(4,-9);c.lineTo(4+16*u.mor/100,-9);c.stroke();c.lineCap='butt';
+ c.fillStyle='#14191a';if(T[u.type].foot){c.fillRect(8,-25,2,9);c.fillRect(5.5,-19,7,1.6)}else{c.beginPath();c.moveTo(4,-20.5);c.quadraticCurveTo(10,-14.5,16,-20.5);c.fill();c.fillRect(9,-25.5,1.6,5)}c.restore()}
+const clock=()=>{if(!S.ph)return 360;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*.8};
+function draw(){const z=cam.z*dpr,ox=cv.width/2-(cam.x+R(-shake,shake))*z,oy=cv.height/2-(cam.y+R(-shake,shake))*z,x0=cam.x-vw/2/cam.z-14,x1=cam.x+vw/2/cam.z+14,y0=cam.y-vh/2/cam.z-14,y1=cam.y+vh/2/cam.z+14,now=performance.now()/1000,base=()=>c.setTransform(z,0,0,z,ox,oy),see=(x,y)=>x>x0&&x<x1&&y>y0&&y<y1;
+ if(S.mapDirty)paintLand();if(S.dead.length)stamp();c.setTransform(1,0,0,1,0,0);c.fillStyle='#0d1417';c.fillRect(0,0,cv.width,cv.height);base();c.drawImage(seaC,0,0,W,H);
+ c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.save();c.scale(.6,.6);c.translate(now*5%256,now*2.4%256);c.fillStyle=glint;c.fillRect(-256,-256,W/.6+512,H/.6+512);c.restore();c.save();c.scale(1.1,1.1);c.translate(-now*4%256,now*3%256);c.globalAlpha=.7;c.fillStyle=glint;c.fillRect(-256,-256,W/1.1+512,H/1.1+512);c.restore();c.globalAlpha=1;
+ if(S.swell>0){const a=Math.max(0,Math.min(1,S.swell/3,(17-S.swell)/2+.2));c.lineCap='round';for(let q=0;q<26;q++){const x=((q*46+now*34)%1200)-100;c.strokeStyle=`rgba(236,255,250,${.15*a})`;c.lineWidth=2.5;c.beginPath();c.moveTo(x-40,720);c.quadraticCurveTo(x+34,480,x-10,230);c.stroke();c.strokeStyle=`rgba(4,40,66,${.1*a})`;c.lineWidth=14;c.beginPath();c.moveTo(x-54,720);c.quadraticCurveTo(x+20,480,x-24,230);c.stroke()}c.lineCap='butt'}c.restore();
+ const at=(x,y,a=0,k=1)=>{const p=Math.cos(a)*z*k,q=Math.sin(a)*z*k;c.setTransform(p,q,-q,p,ox+x*z,oy+y*z)},small=cam.z<1.5;
+ for(const u of S.units){if(!u.n||u.off||T[u.type].foot)continue;for(let i=u.s;i<u.e;i++){if(!ST[i]||V[i]<5||!see(X[i],Y[i]))continue;at(X[i],Y[i],A[i]);c.globalAlpha=Math.min(.85,V[i]/30);c.drawImage(wake,-26,-6,28,12)}}
+ for(const w of S.wr){const q=w.t/(w.cap?9:5);at(w.x,w.y,0,w.cap?1:1-q*.05);c.globalAlpha=w.cap?1-q*.2:1-q*.38;c.save();spr(c,w.k,w.a,w.cap?2:w.t<.7?0:3);c.restore();if(!w.cap){c.globalAlpha=(1-q)*.7;c.strokeStyle='#f4fffb';c.lineWidth=.6;c.beginPath();c.ellipse(0,0,8+q*9,4+q*7,0,0,7);c.stroke()}}
+ c.globalAlpha=1;base();c.drawImage(landC,0,0,W,H);c.beginPath();for(const p of MAPS[S.map].land)PA(c,p);c.strokeStyle='#f7fffa';c.lineWidth=1.6;c.globalAlpha=.3+.22*Math.sin(now*1.3);c.stroke();c.globalAlpha=1;
+ for(const u of sel){c.fillStyle='#ffe08a66';c.beginPath();const r=T[u.type].foot?2.4:8;for(let i=u.s;i<u.e;i++)if(ST[i]){c.moveTo(X[i]+r,Y[i]);c.ellipse(X[i],Y[i],r,r*.72,0,0,7)}c.fill();if(u.ord=='line'){c.fillStyle='#f0c96acc';for(let i=u.s;i<u.e;i++)if(ST[i]&&Math.abs(SX[i]-X[i])+Math.abs(SY[i]-Y[i])>14){c.beginPath();c.arc(SX[i],SY[i],1.6,0,7);c.fill()}}c.strokeStyle='#f0c96a';c.lineWidth=1.5/cam.z;if(u.area){c.beginPath();c.ellipse(u.area.x,u.area.y,27,21,0,0,7);c.stroke()}if(u.tu>=0&&S.units[u.tu].n){const e=S.units[u.tu];c.beginPath();c.arc(e.cx,e.cy,24,0,7);c.moveTo(u.cx,u.cy);c.lineTo(e.cx,e.cy);c.stroke()}}
+ if(small){c.globalAlpha=.3;for(let s=0;s<2;s++){c.fillStyle=s?'#b04cf0':'#ff4a2a';c.beginPath();for(const u of S.units)if(u.n&&!u.off&&u.side==s&&!T[u.type].foot)for(let i=u.s;i<u.e;i++)if(ST[i]&&see(X[i],Y[i])){const a=A[i];c.moveTo(X[i]+Math.cos(a)*7.5,Y[i]+Math.sin(a)*7.5);c.ellipse(X[i],Y[i],7.5,3,a,0,6.283)}c.fill()}c.globalAlpha=1}
+ const run=play&&!S.wait;for(const u of S.units){if(!u.n||u.off)continue;const ft=T[u.type].foot;for(let i=u.s;i<u.e;i++){if(!ST[i])continue;const x=X[i],y=Y[i];if(!see(x,y))continue;if(ft){base();const d=Math.round((Math.PI/2-A[i])/.7854)&7,mv=Math.abs(SX[i]-x)+Math.abs(SY[i]-y)>4||u.ord!='line',e=TG[i]>=0;c.drawImage(IM.foot,(d*7+(e?(CD[i]>.8?6:CD[i]<.35?5:0):mv?1+((now*7+i|0)&3):0))*64,(u.type=='pin'?1:0)*64,64,64,x-4.7,y-7,9.4,9.4)}
+  else{const sw=S.swell>0&&u.side,f=Math.abs(V[i])<2?2:run?((now*3.4*(V[i]<0?-1:1)+i*.37)%3+3)%3|0:1;at(x,y+(sw?Math.sin(now*3+i)*1.1:0));spr(c,u.type,A[i]+(sw?Math.sin(now*2.4+x*.05)*.12:0),f);if(GR[i]>i){const g=GR[i];base();c.strokeStyle='#f3e6c0';c.lineWidth=.5;c.beginPath();for(let q=-1;q<2;q++){c.moveTo(x+q*3,y);c.lineTo(X[g]+q*3,Y[g])}c.stroke();if(Math.sin(now*9+i)>.3){c.fillStyle='#fff8d8';c.beginPath();c.arc((x+X[g])/2+R(-3,3),(y+Y[g])/2+R(-3,3),.9,0,7);c.fill()}}}
+  if(HIT[i]>0){base();c.fillStyle='#d8301c99';c.beginPath();c.arc(x,y-(ft?2:0),ft?1.2:3,0,7);c.fill()}}}
+ for(const h of S.heroes)if(h.alive&&!h.out&&h.id!='xer'){base();const g=c.createRadialGradient(h.x,h.y,1,h.x,h.y,18);g.addColorStop(0,'#ffd976cc');g.addColorStop(1,'#ffd97600');c.fillStyle=g;c.beginPath();c.ellipse(h.x,h.y,18,13,0,0,7);c.fill();if(h.land){const d=Math.round((Math.PI/2-h.a)/.7854)&7;c.drawImage(IM.foot,(d*7+(h.v?1+((now*7|0)&3):0))*64,0,64,64,h.x-6.5,h.y-9.5,13,13)}else{const u=S.units[h.uid];if(h.v){at(h.x,h.y,h.a,1.3);c.globalAlpha=.7;c.drawImage(wake,-26,-6,28,12);c.globalAlpha=1}at(h.x,h.y,0,1.35);spr(c,h.t0||(h.t0=u?u.type:h.side?'dor':'ate'),h.a,h.v&&run?(now*3.4|0)%3:2)}}
+ base();for(let p=0;p<2;p++){c.strokeStyle=p?'#f3e2ff':'#fff3d6';c.lineWidth=Math.max(.45,.8/cam.z);c.beginPath();for(const a of S.arrows){if(a.s!=p)continue;for(const o of[-2,0,2]){const h=q=>a.y+o+(a.ty-a.y)*q-Math.sin(q*Math.PI)*16,x=q=>a.x-o+(a.tx-a.x)*q,q=Math.max(0,a.t-.07);c.moveTo(x(q),h(q));c.lineTo(x(a.t),h(a.t))}}c.stroke()}
+ for(const f of S.fx){const q=f.t/f.d;if(f.k=='o'){c.strokeStyle='#f0c96a';c.lineWidth=2/cam.z;c.globalAlpha=1-q;c.beginPath();c.arc(f.x,f.y,(4+q*12)/Math.min(1.5,cam.z),0,7);c.stroke();continue}c.globalCompositeOperation='lighter';c.globalAlpha=(1-q)*.6;const r=f.r*(.7+q*.9);c.drawImage(IM.puff,((f.x|0)&3)*128,0,128,128,f.x-r,f.y-r-q*4,r*2,r*2);c.globalCompositeOperation='source-over';c.globalAlpha=(1-q)*.95;c.fillStyle='#fafffd';for(let k=0;k<11;k++){const a=k*.57+f.x,l=f.r*(.25+q*(.8+(k%3)*.35));c.beginPath();c.arc(f.x+Math.cos(a)*l,f.y+Math.sin(a)*l*.75-Math.sin(q*3.1)*5,1.4*(1-q)+.25,0,7);c.fill()}c.fillStyle='#8a6238';for(let k=0;k<5;k++){const a=k*1.7+f.y,l=f.r*q*1.6;c.fillRect(f.x+Math.cos(a)*l,f.y+Math.sin(a)*l-Math.sin(q*3.1)*4,2.4,.7)}}c.globalAlpha=1;
+ // luz do dia
+ const m=clock(),dw=clamp(1-(m-360)/110,0,1),dk=clamp((m-900)/150,0,1);c.globalCompositeOperation='multiply';if(dw>0){const g=c.createLinearGradient(W,0,0,H),L=(r,q,b)=>`rgb(${255-(255-r)*dw|0},${255-(255-q)*dw|0},${255-(255-b)*dw|0})`;g.addColorStop(0,L(255,186,150));g.addColorStop(.45,L(176,140,178));g.addColorStop(1,L(98,104,168));c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0)}if(dk>0){const g=c.createLinearGradient(0,0,W,H),L=(r,q,b)=>`rgb(${255-(255-r)*dk|0},${255-(255-q)*dk|0},${255-(255-b)*dk|0})`;g.addColorStop(0,L(255,206,150));g.addColorStop(1,L(214,150,150));c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0)}c.globalCompositeOperation='source-over';
+ if(!demo&&mode!=2)for(const u of S.units)if(u.n&&!u.off&&(!T[u.type].foot||S.ph=='psi'))flag(u);if(!demo)people();
+ if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
+const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
+const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
+const TB=400;function people(){base_();const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
+ for(const h of S.heroes){if(!h.alive||h.out)continue;let ox=0,px=h.x*cam.z,py=h.y*cam.z;for(let q=0;q<5;q++){const o=put.find(o=>Math.abs(o[0]-px-ox)<42&&Math.abs(o[1]-py)<42);if(!o)break;ox=o[0]+43-px}put.push([px+ox,py]);c.save();c.translate(h.x,h.y);if(selH==h){c.strokeStyle='#fff';c.lineWidth=1.6*k;c.setLineDash([4*k,4*k]);c.beginPath();c.arc(0,0,h.id=='xer'?270:105,0,7);c.stroke();c.setLineDash([])}
+  c.scale(k,k);c.translate(0,-3*cam.z);const r=h.id=='tem'||h.id=='xer'?23:18;c.fillStyle='#f0c96a';c.beginPath();c.moveTo(-5,-12);c.lineTo(5,-12);c.lineTo(0,-4);c.fill();c.translate(ox,0);c.drawImage(FACE[h.id],-r,-12-r*2,r*2,r*2);if(h.hp<99){c.lineCap='round';c.lineWidth=5;c.strokeStyle='#000b';c.beginPath();c.moveTo(-15,-14);c.lineTo(15,-14);c.stroke();c.lineWidth=3;c.strokeStyle='#ff7a66';c.beginPath();c.moveTo(-15,-14);c.lineTo(-15+30*h.hp/100,-14);c.stroke();c.lineCap='butt'}
+  c.font='700 13px "Alegreya Sans",sans-serif';c.lineWidth=3.5;c.strokeStyle='#0b2230dd';let ny=-16-r*2;while(nm.some(o=>Math.abs(o[0]-px-ox)<96&&Math.abs(o[1]-py-ny)<13))ny-=14;nm.push([px+ox,py+ny]);c.strokeText(h.name,0,ny);c.fillStyle='#fff3d2';c.fillText(h.name,0,ny);c.restore()}
+  const seen=new Set();for(const t of S.talk){if(seen.has(t.h)||t.h.out||!t.h.alive)continue;seen.add(t.h);c.save();c.font='700 14px "Alegreya Sans",sans-serif';const w=c.measureText(t.t).width+18,py=Math.max(150,(t.h.y-cam.y)*cam.z+vh/2-88-15*cam.z),px=clamp((t.h.x-cam.x)*cam.z+vw/2,w/2+6,vw-w/2-(py<TB?68:6));c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f1ead9';c.beginPath();c.roundRect?c.roundRect(px-w/2,py-24,w,27,13):c.rect(px-w/2,py-24,w,26);c.fill();c.fillStyle='#182325';c.fillText(t.t,px,py-6);c.restore()}}
+function base_(){const z=cam.z*dpr;c.setTransform(z,0,0,z,cv.width/2-cam.x*z,cv.height/2-cam.y*z)}
+let nb;function audio(){if(ac||!snd)return;try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{}}
+const SN={ram:[420,.5,.4],sink:[260,1.3,.3],bow:[2600,.18,.05],clash:[4200,.09,.06]};let sc=0;
+function noise(k){if(!ac||!snd||demo||sc>5)return;sc++;const[f,d,v]=SN[k],s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;l.type=f>2000?'bandpass':'lowpass';l.frequency.value=f*R(.85,1.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(l).connect(g).connect(ac.destination);s.start(t,R(0,.3));s.stop(t+d)}
+// ---------- painel ----------
+const mine=()=>S.units.filter(u=>u.side==mode&&!u.off&&(!T[u.type].foot||S.ph=='psi')),fmt=n=>Math.round(n).toLocaleString('pt-BR');let cKey='';
+function cards(){cKey=mine().map(u=>u.id)+'|'+mode+S.heroes.map(h=>h.out);$('cards').style.setProperty('--side',mode?'var(--att)':'var(--def)');$('cards').innerHTML=mode==2?'':S.heroes.filter(h=>h.side==mode).map(h=>`<button class="gen" id="h${h.k}" data-h="${h.k}"><img src="${URL_[h.id]}" alt="">${h.name}</button>`).join('')+mine().map(u=>`<button class="card" id="u${u.id}" data-u="${u.id}"><em style="background-position:${ROW[u.type]/15*100}% 0"></em><b>${u.name}</b><small></small><i></i></button>`).join('');hud()}
+function hud(){const n=S.c;$('dN').textContent=fmt(n[0]);$('aN').textContent=fmt(n[1]);$('dB').style.width=Math.min(100,n[0]/S.n0[0]*100)+'%';$('aB').style.width=n[1]/S.n0[1]*100+'%';const m=clock()|0;$('clk').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('wav').textContent=S.ph=='fug'&&S.ent?`${S.ent} escaparam`:S.ph=='ult'&&S.ent?`${S.ent} na praia`:S.swell>0?'Onda':PH[S.ph]?.s||'Aurora';
+ if(mode<2&&!demo){if(cKey!=mine().map(u=>u.id)+'|'+mode+S.heroes.map(h=>h.out))return cards();for(const h of S.heroes){const e=$('h'+h.k);if(e)e.className='gen'+(selH==h?' sel':'')+(!h.alive||h.out?' out':'')}
+  if(selH&&!aim)$('hint').textContent=`${selH.name}, ${selH.role[0].toLowerCase()+selH.role.slice(1)}. ${!selH.alive?'Caiu em combate.':selH.out?'Fora da batalha.':selH.id=='xer'?'Os navios lutam melhor à vista do rei.':selH.land?'Lidera os hoplitas em terra.':'Toque na água para mover ou numa divisão para acompanhar.'}`;
+  else if(sel.length==1&&!aim){const u=sel[0];$('hint').textContent=`${mood(u)}${u.why.length?': '+u.why.slice(0,3).join(', '):''}. ${T[u.type].foot?'':tired(u)+'. '}${u.man?'Sob suas ordens.':'Seguindo o capitão.'}`}
+  for(const u of mine()){const e=$('u'+u.id);if(!e)continue;e.className='card'+(sel.includes(u)?' sel':'')+(!u.n||u.broken?' out':'');e.children[2].textContent=!u.n?(u.fled?'fora do canal':'perdidos'):fmt(T[u.type].foot?u.n*5:u.n)+' · '+mood(u);e.children[3].style.width=u.n/u.n0*100+'%';e.children[3].style.background=mc(u)}}}
+function orders(){$('foot').hidden=mode==2||demo;if(mode==2)return;const h=$('hint'),nav=sel.some(u=>!T[u.type].foot),hf=sel.length&&sel.every(u=>u.holdFire),bd=sel.length&&sel.every(u=>u.board),b=[];if(selH||sel.length)b.push(['none','Soltar']);if(!selH&&!sel.length)b.push(['all','Selecionar todos']);
+ if(sel.length==1)b.push(['ficha','Foto e história']);if(sel.length){b.push(['multi','Juntar divisões',multi]);if(nav)b.push(['ram','Força total'],['back','Recuar de ré'],['board','Abordar',bd]);b.push(['area','Mirar numa área',aim=='area'],['hold',hf?'Liberar tiro':'Segurar tiro',hf]);if(sel.some(u=>u.man))b.push(['cap','Devolver ao capitão'])}
+ $('ord').innerHTML=b.map(([k,t,on])=>`<button data-o="${k}" class="${on?'on':k=='ficha'?'sab':''}">${t}</button>`).join('');h.textContent=aim=='area'?'Toque onde as flechas devem cair.':!sel.length?'Toque numa divisão sua para comandar, ou no inimigo para ver a foto e a história.':'Toque na água para mover ou num inimigo para abalroar. Arraste para abrir a linha.'}
+function touch(us){S.fate=false;us.forEach(u=>u.man=true)}
+function choose(u,add){aim=null;selH=null;if(!u.n||u.broken)return;if(add)sel=sel.includes(u)?sel.filter(v=>v!=u):[...sel,u];else sel=sel.length==1&&sel[0]==u?[]:[u];orders();hud()}
+$('cards').onclick=e=>{const g=e.target.closest('[data-h]');if(g){pickH(S.heroes[g.dataset.h]);return}const b=e.target.closest('[data-u]');if(!b)return;const u=S.units[b.dataset.u];if(!multi&&sel.length==1&&sel[0]==u||!u.n){ficha(u);return}choose(u,multi&&sel.length);if(sel.includes(u))focus=[u.cx,u.cy]};
+function pickH(h){sel=[];aim=null;selH=selH==h?null:h;if(selH&&h.alive&&!h.out)focus=[h.x,h.y];orders();hud()}
+$('ord').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k)return;if(k=='ficha'){ficha(sel[0]);return}
+ if(k=='all'){selH=null;sel=mine().filter(u=>u.n&&!u.broken&&!T[u.type].foot);multi=true}if(k=='none'){selH=null;sel=[];multi=false;aim=null}if(k=='multi')multi=!multi;if(k=='area')aim=aim=='area'?null:'area';
+ if(k=='cap')sel.forEach(u=>{u.man=false;u.area=null;u.holdFire=false;if(!T[u.type].foot&&S.pt>3&&S.ph!='ent')hunt(u)});
+ if(k=='hold'){touch(sel);const v=!sel.every(u=>u.holdFire);sel.forEach(u=>u.holdFire=v)}if(k=='board'){touch(sel);const v=!sel.every(u=>u.board);sel.forEach(u=>u.board=v)}
+ if(k=='ram'){touch(sel);sel.forEach(u=>{if(u.st<12)say('Remadores sem fôlego',u.cx,u.cy);else u.spr=8})}
+ if(k=='back'){touch(sel);sel.forEach(u=>{if(T[u.type].foot)return;const m=foeMean(u.side),a=Math.atan2(m[1]-u.cy,m[0]-u.cx),f=Math.cos(a-u.fa)>.2?u.fa:a;moveTo(u,u.cx-Math.cos(f)*65,u.cy-Math.sin(f)*65,f)})}orders();hud()};
+// ---------- acervo: foto real e história de cada tropa ----------
+let wasP=true;Acervo.init({lados:["Lado grego", "Lado persa", "Navio e arma"],abrir:()=>{wasP=play;play=false},fechar:()=>{play=wasP;last=performance.now()},icone:k=>{const i=KS.indexOf(k);return i<0?null:{backgroundImage:'url(art/icons.webp)',backgroundSize:'1600% 100%',backgroundPosition:i/15*100+'% 0'}}});
+$('acvB').onclick=()=>Acervo.todos();
+const ficha=u=>Acervo.abrir(u.type);
+function under(x,y,r){let hit=null,b=26;const us=S.units.filter(u=>u.n&&!u.off&&(!T[u.type].foot||S.ph=='psi'));for(const u of us){const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}if(!hit){let q=r*r;for(const u of us)for(let i=u.s;i<u.e;i++)if(ST[i]){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=u}}}return hit}
+function olhar(x,y){const u=under(x,y,Math.max(14,20/cam.z));if(u){ficha(u);return true}return false}
+let holdT=0,held=false;const hold=f=>{clearTimeout(holdT);held=false;holdT=setTimeout(()=>{held=true;drag=null;f()},480)},unhold=()=>clearTimeout(holdT);
+function tap(px,py){if(demo)return;const[x,y]=toW(px,py);if(mode==2){olhar(x,y);return}if(aim=='area'&&sel.length){touch(sel);sel.forEach(u=>{u.area={x,y};u.holdFire=false});aim=null;orders();return}
+ const hh=S.heroes.find(h=>h.alive&&!h.out&&h.side==mode&&Math.hypot((h.x-x)*cam.z,(h.y-y)*cam.z-30-3*cam.z)<24);if(hh&&!sel.length&&!selH){pickH(hh);return}
+ let hit=null,b=26;const vis=S.units.filter(u=>u.n&&!u.off&&(!T[u.type].foot||S.ph=='psi'));for(const u of vis){const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}
+ if(!hit){let q=(sel.length?10:16)**2;for(const u of vis)if(!sel.length||u.side!=mode)for(let i=u.s;i<u.e;i++)if(ST[i]){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=u}}}
+ const ping=()=>S.fx.push({k:'o',x,y,t:0,d:.45,r:7});if(selH){const h=selH;if(h.alive&&!h.out&&!h.land){S.fate=false;h.man=true;if(hit&&hit.side==mode&&!T[hit.type].foot)h.uid=hit.id;else{h.uid=-1;[h.tx,h.ty]=sea(x,y)}ping()}return}
+ if(hit&&hit.side==mode){if(!multi&&sel.length==1&&sel[0]==hit){ficha(hit);return}choose(hit,multi&&sel.length);return}if(!sel.length){olhar(x,y);return}touch(sel);let mx=0,my=0;sel.forEach(u=>{mx+=u.cx/sel.length;my+=u.cy/sel.length});
+ for(const u of sel){const ft=T[u.type].foot;if(hit){if(!!ft!=!!T[hit.type].foot)continue;u.area=null;u.holdFire=false;u.ord='attack';u.tu=hit.id;continue}const nx=x+(sel.length>1?u.cx-mx:0),ny=y+(sel.length>1?u.cy-my:0),m=foeMean(u.side),fa=ft?u.fa:Math.hypot(m[0]-nx,m[1]-ny)>30?Math.atan2(m[1]-ny,m[0]-nx):u.fa;moveTo(u,nx,ny,fa)}ping();orders()}
+function line(a,b){touch(sel);if(a[0]>b[0])[a,b]=[b,a];const us=[...sel],n=us.length;us.sort((p,q)=>p.cx-q.cx).forEach((u,i)=>{const f=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];setLine(u,...f((i+.04)/n),...f((i+.96)/n))})}
+// toque e mouse
+const pt=new Map();let pin=null;
+cv.onpointerdown=e=>{hold(()=>{const r=cv.getBoundingClientRect(),q=pt.get(e.pointerId);if(!demo&&q&&pt.size==1)olhar(...toW(...q))});cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);film=false;focus=null;if(pt.size==2){unhold();drag=null;const[a,b]=[...pt.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}else if(pt.size==1)drag={p,s:p,mv:false,pan:e.button>0||!sel.length||aim||sel.every(u=>T[u.type].gun)}};
+cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);
+ if(pt.size==2&&pin){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];cam.x-=(m[0]-pin.m[0])/cam.z;cam.y-=(m[1]-pin.m[1])/cam.z;zoom(d/pin.d,m);pin={d,m}}
+ else if(drag){if(!drag.mv&&Math.hypot(p[0]-drag.s[0],p[1]-drag.s[1])<9)return;drag.mv=true;unhold();if(drag.pan){cam.x-=(p[0]-drag.p[0])/cam.z;cam.y-=(p[1]-drag.p[1])/cam.z;clampCam()}else drag.line=[toW(...drag.s),toW(...p)];drag.p=p}};
+cv.onpointerup=e=>{unhold();pt.delete(e.pointerId);if(pin){if(!pt.size)pin=null;drag=null;return}if(!drag)return;const d=drag;drag=null;if(!d.mv)tap(...d.p);else if(d.line)line(...d.line)};
+cv.onpointercancel=e=>{unhold();pt.delete(e.pointerId);drag=pin=null};cv.oncontextmenu=e=>e.preventDefault();
+function zoom(f,m){const a=toW(...m);cam.z=clamp(cam.z*f,minZ(),4);const b=toW(...m);cam.x+=a[0]-b[0];cam.y+=a[1]-b[1];clampCam()}
+cv.addEventListener('wheel',e=>{e.preventDefault();film=false;const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),[e.clientX-r.left,e.clientY-r.top])},{passive:false});
+addEventListener('keydown',e=>{if(!$('film0').hidden){if(e.key=='Escape')endFilm();return}if(demo||e.target.tagName=='INPUT')return;const k=e.key,v=50/cam.z;if(k==' '){e.preventDefault();$('pause').click()}if(k=='Escape'){sel=[];aim=null;orders();hud()}if(k=='ArrowLeft'||k=='a')cam.x-=v;if(k=='ArrowRight'||k=='d')cam.x+=v;if(k=='ArrowUp'||k=='w')cam.y-=v;if(k=='ArrowDown'||k=='s')cam.y+=v;if(/^Arrow|^[wasd]$/.test(k))film=false;clampCam()});
+const IC=[$('pause').innerHTML,'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>'];
+$('pause').onclick=()=>{play=!play;$('pause').innerHTML=IC[play?0:1];$('pause').ariaLabel=play?'Pausar':'Continuar'};
+$('speed').onclick=()=>{speed=speed==1?2:speed==2?4:speed==4?.5:1;$('speed').textContent=(speed==.5?'½':speed)+'×'};
+$('snd').onclick=()=>{snd=!snd;$('snd').style.opacity=snd?1:.4;audio()};
+$('film').onclick=()=>{film=!film};
+$('news').onclick=()=>{if(newsP)focus=newsP};
+function vals(){const d=$('nd').value/100,a=$('na').value/100;$('ndo').textContent=Math.round(366*d);$('nao').textContent=Math.round(625*a);return[d,a]}
+$('nd').oninput=$('na').oninput=vals;
+// ---------- filme de abertura: toca antes da primeira batalha
+let after=null;const fv=$('fv'),seen=()=>{try{return localStorage.getItem('salamina_intro')}catch{return null}};
+function endFilm(){if($('film0').hidden)return;fv.pause();$('film0').hidden=true;try{localStorage.setItem('salamina_intro','1')}catch{}const f=after;after=null;f&&f()}
+function playFilm(f){after=f;$('film0').hidden=false;try{fv.currentTime=0}catch{}const p=fv.play();p&&p.catch(()=>{fv.controls=true})}
+fv.onended=endFilm;fv.onerror=endFilm;$('skip').onclick=endFilm;$('intro').onclick=()=>playFilm(null);fv.onclick=()=>fv.paused?fv.play():fv.pause();
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!seen()){playFilm(()=>begin(b));return}begin(b)});
+function begin(b){const[d,a]=vals();mode=+b.dataset.m;demo=false;dica=mode==2?3:0;newBattle(d,a);S.me=mode;selH=null;sel=[];aim=null;multi=false;speed=1;$('speed').textContent='1×';play=true;$('pause').innerHTML=IC[0];film=mode==2;$('start').hidden=true;$('tools').hidden=false;audio();cards();orders();size();cam.z=Math.max(minZ()*1.05,.85);cam.x=mode==1?640:460;cam.y=460;clampCam();S.wait=true;S.ask={next:'ent'}}
+const chips=()=>S.path.map(q=>`<span>${q.alt?'<b>':''}${PH[q.id]?.t||q.n}${q.alt?PH[q.id]&&!PH[q.id].alt?': '+q.n:'':''}${q.alt?'</b>':''}</span>`).join('');
+const cast={ent:['tem','eur','xer','art'],cho:['ami','tem','tet','xer'],oes:['aqu','adi'],esm:['ara','art','tem','pol'],mar:['ara','art','tem'],fug:['pol','tem','art'],cou:['xer','art','tem'],ult:['tem','eur','xer'],psi:['ari'],ist:['eur','tem','ara'],blo:['art','xer','tem']};
+function showAsk(){const a=S.ask,side=mode==2?0:mode;let P,opts;sel=[];selH=null;aim=null;orders();const who=l=>$('phW').innerHTML=l.map(k=>hero(k)).filter(h=>h.alive&&(!h.out||h.id=='aqu')).map(h=>`<span><img src="${URL_[h.id]}" alt=""><span><b>${h.name}</b><br>${h.role}</span></span>`).join('');$('phP').innerHTML=chips();$('phR').hidden=true;
+ if(a.mid){who(['ami','art','dam']);if(mode==1){$('phT').textContent='Artemísia está cercada';$('phX').textContent='O navio de Amínias vem atrás dela, e aliados bloqueiam a saída. Na frente está Damasítimo, rei de Calinda, do mesmo lado que ela.';opts=[['Abalroar o aliado','O grego pensa que ela mudou de lado e desiste'],['Virar e enfrentar Amínias','Mais honra, mais risco'],['Encalhar na Ática','Ela se salva, a divisão fica sem comando']]}else{$('phT').textContent='Amínias persegue Artemísia';$('phX').textContent='Atenas oferece dez mil dracmas por ela viva, mas Amínias não sabe quem está naquele navio. Ela não tem para onde ir.';opts=[['Perseguir','Ela ainda tem uma saída que ninguém espera'],['Cercar com mais navios','A captura é certa, mas abre um buraco na linha'],['Voltar à linha','Manter a formação']]}}
+ else{P=PH[a.next];const q=a.rep;if(q){const pr=PH[q.id];$('phR').hidden=false;$('phR').textContent=`${pr.t}: ${q.id=='ent'?'os persas entraram no canal':q.r=='p'?'a linha grega se partiu':q.id=='fug'?'a frota persa deixou o canal':'os gregos seguraram'}. Perdas: ${fmt(q.k[1])} navios gregos, ${fmt(q.k[0])} persas.${pr.real?' Na história: '+pr.real:''}`}
+  $('phT').textContent=P.t;$('phX').textContent=P.h+'. '+P.c;who(cast[a.next]);opts=mode==2?[['Continuar','Seguir a história']]:P.o[side]}
+ const alt=P?.alt;$('phC').innerHTML=opts.map((o,i)=>`<button data-c="${i}"><b>${o[0]}</b>${o[1]}${i==0&&!alt&&mode<2?'. Como na história':''}</button>`).join('');$('phN').textContent=alt?'Fase fora da história real, aberta pelas mudanças na batalha.':S.fate?'Até aqui, tudo seguiu a história.':'A batalha já se desviou da história.';$('phI').src='art/'+(a.mid?'esm':a.next)+'.jpg';$('phs').hidden=false;$('phs').scrollTop=0;focus=a.mid?[hero('art').x,hero('art').y]:a.next=='psi'?[830,662]:[430,440]}
+$('phC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=S.ask,k=+b.dataset.c;$('phs').hidden=true;S.wait=false;S.ask=null;if(a.mid)mid(k);else startPhase(a.next,k);if(!play)$('pause').click();film=mode==2;focus=null;if(S.ph=='psi'){focus=[830,662];cam.z=Math.max(cam.z,2.4);S.heat=[830,662]}else if(cam.z>2)cam.z=Math.max(minZ(),.9);cards();orders()};
+$('again').onclick=()=>{$('end').hidden=true;$('start').hidden=false;idle()};
+let dica=0;function idle(){demo=true;mode=2;sel=[];film=true;speed=1;play=true;selH=null;newBattle(1,1);S.me=2;S.wait=true;S.news=[];$('foot').hidden=true;$('tools').hidden=true;$('news').firstElementChild.hidden=true;size();hud()}
+let hT=0;
+function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=Math.min(.1,(t-last)/1000||0);last=t;
+ if(play&&!S.over&&!S.wait){acc+=dt*speed;const t0=performance.now();while(acc>=1/30){step(1/30);acc-=1/30;if(performance.now()-t0>26){acc=0;break}}}
+ sc=0;for(const k of S.snd){if(k=='ram')shake=Math.max(shake,cam.z>1.4?.5:0);noise(k)}S.snd.length=0;shake*=.88;if(shake<.05||matchMedia('(prefers-reduced-motion:reduce)').matches)shake=0;
+ if(film&&play){const q=t/9000,tx=clamp(S.heat[0],120,900)+Math.sin(q)*60,ty=clamp(S.heat[1]+(demo?120:0),200,860),tz=Math.max(minZ()*1.02,S.ph=='psi'?2.8:demo?.85:1.6+Math.sin(q*.7)*.6);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
+ if(focus){cam.x+=(focus[0]-cam.x)*.14;cam.y+=(focus[1]-cam.y)*.14;const a=cam.x,b=cam.y;clampCam();if(Math.hypot(focus[0]-cam.x,focus[1]-cam.y)<3||a!=cam.x||b!=cam.y)focus=null}
+ if(dica>0&&!S.wait&&(dica-=dt)<=0)S.news.push({t:'Toque em qualquer tropa para ver a foto real e a história'});if(S.news.length&&!demo){const n=S.news.pop();S.news.length=0;const e=$('news').firstElementChild;e.textContent=n.t;e.hidden=false;newsT=t+4200;newsP=n.x?[n.x,n.y]:null}if(newsT&&t>newsT){$('news').firstElementChild.hidden=true;newsT=0}
+ if(t-hT>250){hT=t;const l=sel.length;sel=sel.filter(u=>u.n&&!u.broken&&u.side==mode);if(l!=sel.length)orders();hud()}
+ draw();if(S.ask&&$('phs').hidden)showAsk();
+ if(S.over&&!demo&&$('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eT').textContent=S.over.t;$('eP').textContent=`${S.over.p} Perdas: ${fmt(k[1])} navios gregos e ${fmt(k[0])} persas.`;$('eH').innerHTML=chips();$('end').hidden=false}}
+vals();loadAll.then(()=>{idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame);get('ist','land_ist.jpg')});
+}
+</script>
+</body>
+</html>

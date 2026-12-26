@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Batalhas Animadas</title>
+<meta name="description" content="Menu inicial e seleção de batalhas de um jogo de estratégia histórico. Um globo 3D em relevo se desenrola em mapa-múndi, com miniaturas de cada batalha, territórios da época e um disco do tempo que vai de 1274 a.C. a 1944. A pessoa gira o disco ou toca no mapa, vê o filme de abertura, lê o dossiê e entra nas batalhas prontas. Tela de título, mapa de campanha, linha do tempo interativa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wine:#1c0813;--ember:#ff8f4f;--bone:#fbeedd;--dim:#dcbfb1;--red:#ff5b3d;--vio:#a78bff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--wine);color:var(--bone);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-decoration:none}
+:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+h1,h2,h3{font-family:Forum,Georgia,serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}p{margin:0}
+[hidden]{display:none!important}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:99px;font-weight:800;font-size:17px;background:linear-gradient(#ffb46b,#f0552f);color:#2a0a08;box-shadow:inset 0 1px 0 #fff8,inset 0 -8px 14px #8a1a1040,0 8px 26px #0007}
+.ghost{background:#2b0f1acc;color:var(--bone);box-shadow:inset 0 0 0 1.5px #ffcfae55}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 78%,#ff9a56 0,#d8452f 24%,#7d1c2e 50%,#35102255 76%,#0000 100%),linear-gradient(#16060f,#3a1020);transition:filter 1.6s}
+#sky::before{content:"";position:absolute;inset:0 0 45%;background:radial-gradient(1.2px 1.2px at 12% 22%,#fff,#0000),radial-gradient(1.5px 1.5px at 78% 12%,#ffe2c4,#0000),radial-gradient(1px 1px at 38% 9%,#fff,#0000),radial-gradient(1px 1px at 62% 31%,#fff,#0000),radial-gradient(1.4px 1.4px at 91% 42%,#ffd9b0,#0000),radial-gradient(1px 1px at 25% 47%,#fff,#0000);background-size:260px 230px;opacity:.75}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#army{position:fixed;inset:auto 0 calc(96px + var(--sab));height:min(44vh,360px);pointer-events:none;transition:transform 1.5s cubic-bezier(.6,0,.3,1),opacity 1.1s}
+#army div{position:absolute;inset:0 -6%;background:center bottom/auto 100% no-repeat;will-change:transform}
+#aB{background-image:url(art/back.webp)!important;bottom:26%!important;filter:brightness(1.12)}
+#aF{background-image:url(art/front.webp)!important}
+#army::before{content:"";position:absolute;inset:40% 0 -110px;background:linear-gradient(#7d1c2e00,#5c1523 40%,#1c0813)}
+#army::after{content:"";position:absolute;inset:66% 0 -110px;background:linear-gradient(#1c081300,#1c0813 50%)}
+@media(min-width:900px){#army{height:50vh;bottom:84px}#army div{background-size:cover;background-position:center top}}
+#emb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body.map #army{transform:translateY(140%);opacity:0}body.map #sky{filter:brightness(.62) saturate(.9)}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(42px + var(--sat)) 20px calc(26px + var(--sab));pointer-events:none;transition:opacity .7s,transform .9s}
+body.map #menu{opacity:0;transform:scale(1.12);visibility:hidden;transition:opacity .6s,transform .9s,visibility 0s .7s}
+#menu h1{font-size:clamp(54px,16.500vw,112px);line-height:.86;text-shadow:0 2px 0 #7a1c1c,0 6px 30px #1c0813cc,0 0 60px #1c081399}
+#menu p{margin-top:14px;font-size:18px;text-shadow:0 1px 10px #1c0813,0 0 4px #1c0813}
+#menu nav{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:min(370px,100%);pointer-events:auto}#menu nav .pill{width:100%;padding:0 10px;font-size:16px}#menu nav .pill:first-child{grid-column:1/-1}#menu nav .pill:first-child{min-height:60px;font:400 27px Forum,serif}
+@media(min-width:900px){#menu nav{width:auto;grid-template-columns:auto auto auto}#menu nav .pill,#menu nav .pill:first-child{grid-column:auto;width:auto;min-height:60px;padding:0 30px}}
+#load{position:fixed;inset:0;z-index:20;background:#1c0813;display:grid;place-content:center;justify-items:center;gap:20px;font:400 26px Forum,serif;transition:opacity .9s}
+#load svg{width:112px;height:112px}
+</style>
+<div id="sky"></div>
+<canvas id="gl" aria-label="Mapa-múndi em relevo. Arraste para mover e use dois dedos para aproximar."></canvas>
+<style>
+#pins{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s}body.map #pins{opacity:1}
+.pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;padding:0;will-change:transform}
+body:not(.map) .pin{pointer-events:none}
+.pin img{position:absolute;width:172px;height:172px;left:-86px;top:-117px;transform:scale(.36);transform-origin:50% 68%;transition:transform .6s cubic-bezier(.3,1.5,.5,1),filter .5s;filter:drop-shadow(0 5px 5px #1008) saturate(.72) brightness(.88)}
+.pin.near img{transform:scale(.46);filter:drop-shadow(0 6px 6px #100a)}
+.pin.on img{transform:scale(var(--s,1));filter:drop-shadow(0 12px 12px #100b)}
+.pin span{position:absolute;left:-60px;width:120px;top:17px;text-align:center;font-size:14px;font-weight:800;text-shadow:0 0 4px #1c0813,0 0 4px #1c0813,0 1px 6px #1c0813;transition:opacity .4s;opacity:var(--lb,1)}
+.pin.on span{opacity:0}
+.pin i{position:absolute;left:-60px;top:-40px;width:120px;height:80px;border-radius:50%;opacity:0;border:2px solid #ffd9a8;pointer-events:none}
+.pin.on i{animation:ring 2.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.pin b{position:absolute;left:-24px;top:-34px;width:48px;height:48px;border-radius:50%}
+.pin.on b{left:-70px;top:-90px;width:140px;height:130px}
+.pin.ok::after{content:"";position:absolute;left:12px;top:-32px;width:12px;height:12px;border-radius:50%;background:#7dffb2;box-shadow:0 0 0 3px #1c0813,0 0 14px #7dffb2}.pin.on.ok::after{opacity:0}
+</style>
+<div id="pins"></div>
+<div id="army" aria-hidden="true"><div id="aB"></div><div id="aF"></div></div>
+<canvas id="emb" aria-hidden="true"></canvas>
+<section id="menu">
+<header><h1>Batalhas<br>Animadas</h1><p>Mude uma ordem. Mude a história.</p></header>
+<nav><button class="pill" id="go">Escolher batalha</button><button class="pill ghost" id="tour">Viajar pelo tempo</button><button class="pill ghost" id="films">Filmes</button></nav>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s .5s,visibility 0s 1.3s}body.map #hud{opacity:1;visibility:visible;transition:opacity .9s .9s}
+#hud::after{content:"";position:absolute;inset:auto 0 0;height:min(430px,58%);background:linear-gradient(#1c081300,#1c0813d9 46%,#1c0813);z-index:-1}
+#top{position:absolute;left:14px;right:14px;top:calc(12px + var(--sat));display:flex;gap:9px}
+#top button{pointer-events:auto;height:46px;min-width:46px;border-radius:99px;background:#2b0f1ae0;box-shadow:inset 0 0 0 1.5px #ffcfae40,0 6px 18px #0006;display:grid;place-items:center;font-weight:700;padding:0 13px}
+#top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#top .sp{flex:1}#top button[aria-pressed=true]{background:#fbeedd;color:#2a0a14}
+#plate{position:absolute;left:0;right:0;bottom:calc(152px + var(--sab));text-align:center;padding:0 18px}
+#plate>div{transition:opacity .28s,transform .28s;max-width:560px;margin:auto}#plate.sw>div{opacity:0;transform:translateY(10px)}
+#plate h2{font-size:clamp(38px,11vw,60px);text-shadow:0 3px 18px #1c0813}
+#plate .d{color:var(--dim);font-size:16px;margin-top:5px}
+.vs{display:flex;justify-content:center;gap:5px 14px;flex-wrap:wrap;margin:9px 0 13px;font-weight:700}.vs span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--red);box-shadow:0 0 12px var(--red)}.vs span+span::before{background:var(--vio);box-shadow:0 0 12px var(--vio)}
+.act{display:flex;gap:10px;justify-content:center}.act>*{pointer-events:auto}
+.rd{flex:none;width:50px;height:50px;border-radius:50%;background:#fbeedd;color:#8c1f1c;display:grid;place-items:center;box-shadow:0 8px 26px #0007}.rd svg,.pf svg{width:24px;height:24px;fill:currentColor}
+.act .pill{padding:0 clamp(14px,5vw,24px);white-space:nowrap;font-size:clamp(15px,4.4vw,17px)}.st{display:inline-flex;align-items:center;min-height:50px;font-weight:700;color:#ffd0a0;padding:0 6px}
+#dial{position:absolute;left:0;right:0;bottom:0;height:calc(150px + var(--sab));pointer-events:auto;touch-action:none;cursor:grab}#dial canvas{width:100%;height:100%;display:block;border-radius:20px}
+@media(min-width:900px){#plate{text-align:left;right:auto;width:min(40vw,520px);left:4vw;bottom:auto;top:47%;transform:translateY(-50%);padding:0}#plate>div{margin:0}#hud::after{background:radial-gradient(90% 90% at 0 50%,#1c0813e0,#1c081300 70%),linear-gradient(#1c081300 40%,#1c0813f0);inset:0;height:auto;width:100%}.vs,.act{justify-content:flex-start}#plate h2{font-size:68px}#plate .tx{display:block!important;margin:14px 0 4px;font-size:18px;max-width:44ch}}
+#plate .tx{display:none}
+</style>
+<section id="hud">
+<div id="top">
+<button id="back" aria-label="Voltar ao menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span>
+<button id="view" aria-pressed="false">Globo</button>
+<button id="auto" aria-pressed="false" aria-label="Viajar pelo tempo sozinho"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+<button id="snd" aria-pressed="false" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/></svg></button>
+</div>
+<div id="plate"><div><h2 id="pN"></h2><p class="d" id="pD"></p><p class="tx" id="pT"></p><div class="vs"><span id="pA"></span><span id="pB"></span></div><div class="act" id="pX"></div></div></div>
+<div id="dial" role="slider" tabindex="0" aria-label="Linha do tempo das batalhas" aria-valuemin="1"><canvas></canvas></div>
+</section>
+
+<style>
+#dos{position:fixed;inset:0;z-index:5;overflow:auto;background:#2a0d1a;clip-path:circle(0 at var(--x,50%) var(--y,60%));visibility:hidden;transition:clip-path .75s cubic-bezier(.6,0,.3,1),visibility 0s .75s;overscroll-behavior:contain}
+#dos.on{clip-path:circle(150vmax at var(--x,50%) var(--y,60%));visibility:visible;transition:clip-path .85s cubic-bezier(.5,0,.3,1)}
+.hero{position:relative;height:min(56vh,112vw);overflow:hidden;background:radial-gradient(70% 62% at 50% 62%,#ffa25c,#d5432e 45%,#6e1a2c 80%,#2a0d1a);-webkit-mask:linear-gradient(#000 84%,#0000);mask:linear-gradient(#000 84%,#0000)}
+.hero img{position:absolute;left:50%;bottom:-3%;height:104%;transform:translateX(-50%);filter:drop-shadow(0 18px 18px #3a0a10aa)}
+.pf{position:absolute;left:50%;top:calc(18px + var(--sat));transform:translateX(-50%);z-index:1;min-height:48px;padding:0 22px 0 14px;border-radius:99px;background:#fbeedd;color:#8c1f1c;display:flex;align-items:center;gap:7px;font-weight:800;white-space:nowrap;box-shadow:0 8px 26px #3a0a1088}
+.wrap{max-width:1000px;margin:-34px auto 0;padding:0 20px calc(110px + var(--sab));position:relative}
+.wrap h2{font-size:clamp(44px,13vw,76px);text-shadow:0 3px 20px #2a0d1a}
+.wrap .d{color:var(--dim);margin:7px 0 16px}.wrap .t{font-size:19px;line-height:1.42;max-width:58ch}
+.two{display:grid;grid-template-columns:1fr 1fr;margin:24px 0 0;border-radius:34px;overflow:hidden}.two div{padding:18px 20px 20px;background:#b8331f}.two div+div{background:#4d2fa8}.two h3{font-size:24px;margin-bottom:7px}
+.cols{display:grid;gap:26px;margin-top:28px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+.wrap h3{font-size:27px}.path{list-style:none;margin:14px 0 0;padding:0}.path li{position:relative;padding:0 0 17px 34px;font-size:18px}.path li::before{content:"";position:absolute;left:4px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 4px #ff8f4f33}.path li:not(:last-child)::after{content:"";position:absolute;left:9.500px;top:24px;bottom:-1px;border-left:2px dotted #ffb98877}
+.if{font:400 27px/1.15 Forum,serif;color:#ffc48f;margin-top:12px}.real summary{cursor:pointer;font-weight:700;margin-top:18px;min-height:44px;display:flex;align-items:center;color:var(--dim)}.real summary::before{content:"+";font:400 26px/1 Forum;margin-right:9px}.real[open] summary::before{content:"–"}
+.x{position:fixed;z-index:3;right:14px;top:calc(12px + var(--sat));width:48px;height:48px;border-radius:50%;background:#1c0813d0;display:grid;place-items:center}.x svg{width:20px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:26px 20px calc(18px + var(--sab));background:linear-gradient(#2a0d1a00,#2a0d1a 45%);display:flex;justify-content:center;gap:10px}.foot .pill{flex:0 1 420px}.foot .st{text-align:center}
+.cr{font-size:14px;color:var(--dim);margin-top:26px}
+#run{position:fixed;inset:0;z-index:8;background:#0d1417;display:flex;flex-direction:column;padding-top:var(--sat)}#run>div:first-child{display:flex;align-items:center;gap:12px;padding:7px 12px;background:#1c0813}#run button{height:44px;padding:0 18px;border-radius:99px;background:#3a1526;font-weight:700}#run b{font:400 21px Forum,serif;flex:1}
+#slot{flex:1;min-height:0}#slot>iframe{display:block;width:100%;height:100%;border:0;background:#000}
+</style>
+<section id="dos" aria-hidden="true"></section>
+<style>
+#cine{position:fixed;inset:0;z-index:6;background:radial-gradient(90% 55% at 50% 105%,#c23a2a,#5b1526 55%,#1c0813);overflow:auto;padding:calc(20px + var(--sat)) 0 calc(26px + var(--sab));display:flex;flex-direction:column;justify-content:center}
+#cine h2{font-size:clamp(46px,13vw,76px);padding:0 66px 0 20px}#cine>p{color:var(--dim);padding:6px 20px 20px;max-width:44ch}
+#reel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 60px;margin-bottom:-40px;scrollbar-width:none}#reel img.mini{object-fit:contain;object-position:50% 34%;padding:18px 0 60px;background:radial-gradient(80% 50% at 50% 45%,#ff9a56,#c23a2a 55%,#5b1526)}
+#reel button{flex:none;width:min(62vw,250px);aspect-ratio:9/14.5;border-radius:40px;overflow:hidden;position:relative;scroll-snap-align:center;background:#2b0f1a;text-align:left;box-shadow:0 16px 36px #0008}
+#reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#reel button::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#1c081300,#1c0813ee 78%)}
+#reel div{position:absolute;z-index:1;left:20px;right:16px;bottom:20px;line-height:1.2}#reel h3{font-size:29px}#reel span{color:#ffd0a0;font-weight:700}#reel .rd{position:absolute;z-index:1;left:auto;right:16px;top:16px;bottom:auto}
+#fp{position:fixed;inset:0;z-index:9;background:#000}#fp video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#fp .pill{position:absolute;right:14px;top:calc(12px + var(--sat));min-height:44px;font-size:16px}#fbar{position:absolute;left:18px;right:18px;bottom:calc(14px + var(--sab));height:5px;border-radius:9px;background:#fff3;overflow:hidden}#fbar i{display:block;height:100%;width:0;background:var(--ember);border-radius:9px}
+#fend{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#1c0813d9;text-align:center;padding:24px}#fend h2{font-size:clamp(44px,13vw,70px);margin-bottom:8px}#fend .pill{position:static;min-width:250px;min-height:52px}
+#fmsg{position:absolute;left:24px;right:24px;top:50%;text-align:center;pointer-events:none;color:var(--dim)}
+</style>
+<section id="cine" hidden><button class="x" id="cx" aria-label="Fechar filmes"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button><h2>Filmes</h2><p>A história por trás de cada batalha, antes de você entrar nela.</p><div id="reel"></div></section>
+<section id="fp" hidden><video id="fv" playsinline preload="none"></video><p id="fmsg" aria-live="polite">Carregando o filme</p><div id="fbar"><i></i></div><button class="pill ghost" id="fskip">Fechar</button><div id="fend" hidden><h2 id="fN"></h2><button class="pill" id="fgo">Entrar na batalha</button><button class="pill ghost" id="fre">Ver de novo</button><button class="pill ghost" id="fcl">Fechar</button></div></section>
+<section id="run" hidden><div><button id="quit">Voltar ao mapa</button><b id="rN"></b></div><div id="slot"></div></section>
+<div id="load"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#5a2030" stroke-width="5"/><circle id="lp" cx="50" cy="50" r="44" fill="none" stroke="#ff8f4f" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/><path d="M34 66L66 34M34 34l32 32M31 59l10 10M69 59L59 69" stroke="#fbeedd" stroke-width="4" stroke-linecap="round"/></svg><span>Abrindo o mundo</span></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

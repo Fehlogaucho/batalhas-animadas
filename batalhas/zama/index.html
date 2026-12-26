@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Batalha de Zama</title>
+<meta name="description" content="Jogo de batalha em tempo real, visto de cima, sobre a Batalha de Zama, em 202 a.C. A pessoa comanda Roma com Cipião, comanda Cartago com Aníbal ou assiste, dá ordens a tropas, elefantes e generais e decide o rumo entre as fases. Há filme de abertura narrado. Sem mudanças, a batalha segue a história; com elas, surgem fases e finais alternativos. Campo aberto em 3D renderizado, com elefantes de guerra, corredores, cavalaria númida e cansaço das tropas. Tocar numa tropa abre foto real de museu e explicação. Jogo de estratégia e tática em tempo real.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="acervo.css">
+<style>
+:root{color-scheme:dark;--night:#0d1316;--panel:#141d21;--line:#c9a25a55;--ink:#f6eedc;--dim:#c3bfae;--def:#e8536d;--att:#b48cf2;--gold:#efc566;--paper:#f3e6c8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:Forum,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;position:relative}
+#field{position:absolute;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+</style>
+</head>
+<body>
+<div id="load">Preparando a batalha<div><i id="ldb"></i></div></div>
+<div id="app">
+<style>
+header{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(#0b1114f2,#0b1114b0 62%,#0b111400);padding:calc(9px + env(safe-area-inset-top,0px)) 16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start;z-index:2}
+header b{display:block;font:400 27px/1 Forum,serif;font-variant-numeric:tabular-nums}
+header span{font-size:14px;color:var(--dim);display:block;white-space:nowrap}
+header .c{background:#141d21e6;border:1px solid var(--line);border-radius:22px;padding:7px 16px 6px}
+.bar{height:7px;background:#0008;margin-top:6px;border-radius:9px;overflow:hidden}.bar i{display:block;border-radius:9px;height:100%;width:100%}
+#dB{background:var(--def)}#aB{background:var(--att);margin-left:auto}
+.r{text-align:right}.c{text-align:center}
+#tools{position:absolute;right:12px;top:calc(96px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:9px;z-index:2}
+#tools button{width:46px;height:46px;background:#141d21e0;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800}
+#tools svg{width:20px;height:20px;fill:currentColor}
+#news{position:absolute;left:12px;top:calc(96px + env(safe-area-inset-top,0px));right:70px;text-align:left;pointer-events:none;z-index:2;padding:0}
+#news span{pointer-events:auto;display:inline-block;background:#141d21e6;border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:15px}
+footer{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#18242af5,#0f171bfa);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:11px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -8px 30px #0007}
+#ord{display:flex;gap:8px;padding:0 14px 9px;overflow-x:auto;align-items:center;scrollbar-width:none}
+#ord button{flex:none;min-height:44px;padding:0 17px;border-radius:24px;background:#27363c;border:1px solid #ffffff1c;font-weight:700}
+#ord button.on{background:var(--gold);color:#221906}
+#ord button:disabled{opacity:.4}
+#hint{padding:0 18px 8px;font-size:14px;color:var(--dim)}
+#cards{display:flex;gap:9px;overflow-x:auto;padding:3px 14px;scrollbar-width:none}
+.card{flex:none;width:178px;height:70px;text-align:left;background:linear-gradient(120deg,#33464d,#1c282d);border:1px solid #ffffff1c;border-radius:20px;padding:8px 10px 8px 60px;line-height:1.12;position:relative;overflow:hidden}
+.card em{position:absolute;left:0;bottom:5px;width:62px;height:62px;background:url(art/icons.webp) 0 0/1300% 100%}
+.card b{display:block;font-size:14px;font-weight:700;height:32px;overflow:hidden}
+.card small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card i{position:absolute;left:0;bottom:0;height:5px;background:var(--side)}
+.card.sel{border-color:var(--gold);background:linear-gradient(120deg,#7a5f28,#3b2f18);box-shadow:0 0 0 1px var(--gold)}.card.sel small{color:#f3e6c8}
+.card.out{opacity:.38}
+.gen{flex:none;width:78px;height:70px;text-align:center;font-size:13px;line-height:1.02;padding:0;position:relative}
+.gen img{width:46px;height:46px;display:block;margin:0 auto 2px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}.gen.sel{color:var(--gold)}.gen.sel img{box-shadow:0 0 0 3px #efc56688}.gen.out{opacity:.35;filter:grayscale(1)}
+</style>
+<header id="hud">
+<div><span>Roma</span><b id="dN">0</b><div class="bar"><i id="dB"></i></div></div>
+<div class="c"><b id="clk">08:00</b><span id="wav">Manhã</span></div>
+<div class="r"><span>Cartago</span><b id="aN">0</b><div class="bar"><i id="aB"></i></div></div>
+</header>
+<div id="field">
+<canvas id="cv" aria-label="Campo de batalha visto de cima"></canvas>
+<button id="news" aria-live="polite"><span hidden></span></button>
+<div id="tools">
+<button id="pause" aria-label="Pausar"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+<button id="speed" aria-label="Velocidade">1×</button>
+<button id="snd" aria-label="Som"><svg viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2zM13 6q4 4 0 8l1.500 1.500q5-5.500 0-11z"/></svg></button>
+<button id="film" aria-label="Câmera de cinema"><svg viewBox="0 0 20 20"><path d="M1 5h12v10H1zM14 9l5-4v10l-5-4z"/></svg></button>
+<button id="acvB" aria-label="Acervo: fotos reais e história"><svg viewBox="0 0 20 20"><path d="M2 3.500q4-1.500 7.300.6v13Q6 15.200 2 16.500zM18 3.500q-4-1.500-7.300.6v13q3.300-1.900 7.300-.6z"/></svg></button>
+</div>
+</div>
+<footer id="foot"><div id="hint"></div><div id="ord"></div><div id="cards"></div></footer>
+</div>
+
+<style>
+.over{position:fixed;inset:0;z-index:5;overflow:auto;background:linear-gradient(#0b111400 12%,#0b1114c9 46%,#0b1114f5 76%);display:flex;flex-direction:column}
+#start{background:#0d1417}#start>img{width:100%;height:max(39vh,250px);flex:none;object-fit:cover;object-position:50% 42%;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}#start>div{margin:-58px auto auto;padding-top:0}
+#phs,#end{background:#0d1417}
+.over>div{width:100%;max-width:640px;margin:auto auto 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));position:relative}
+.over h1{font-size:clamp(38px,11vw,54px);text-shadow:0 3px 18px #000}
+.over p{margin:10px 0 16px}
+.side{display:grid;gap:10px}
+.side button{min-height:60px;border-radius:22px;padding:9px 20px;text-align:left;color:#1d1608;line-height:1.2;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -10px 18px #0000001c,0 4px 14px #0006}
+.side b{display:block;font:400 24px/1.1 Forum,serif}
+.side .d{background:linear-gradient(#f0798d,#d9415d)}.side .a{background:linear-gradient(#cdb0fb,#9166d8)}.side .w{background:linear-gradient(#fbf2da,#e2cf9f)}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 16px}
+.set label{font-size:15px}.set output{float:right;font-weight:800}
+input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
+.over small{display:block;font-size:13px;color:var(--dim);margin-top:14px}
+#load{position:fixed;inset:0;z-index:9;background:#0d1316;display:grid;place-content:center;justify-items:center;gap:14px;font:400 26px Forum,serif}#load div{width:220px;height:8px;border-radius:9px;background:#27363c;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
+</style>
+<div class="over" id="start"><img src="art/title.jpg" alt="Elefantes de guerra avançam contra a linha romana"><div>
+<h1>Batalha de Zama</h1>
+<p>Outubro de 202 a.C., norte da África. Aníbal tem 80 elefantes e mais homens. Cipião tem mais cavalos e um plano. Se você não mudar nada, a batalha segue a história. Cada ordem ou escolha pode levar a outro fim.</p>
+<div class="set">
+<label for="nd">Roma <output id="ndo"></output><input type="range" id="nd" min="50" max="150" step="25" value="100"></label>
+<label for="na">Cartago <output id="nao"></output><input type="range" id="na" min="50" max="150" step="25" value="100"></label>
+</div>
+<div class="side">
+<button class="d" data-m="0"><b>Comandar Roma</b>Abra corredores e use a cavalaria com Cipião</button>
+<button class="a" data-m="1"><b>Comandar Cartago</b>Solte os elefantes e guarde os veteranos com Aníbal</button>
+<button class="w" data-m="2"><b>Assistir à batalha</b>Como Políbio contou, em 202 a.C.</button>
+</div>
+<button id="intro">Ver a abertura (1 min 20)</button>
+<small>Cada boneco vale cerca de 15 homens, e cada elefante vale 2. O relato principal é o de Políbio, e os números variam conforme a fonte. As falas e os retratos são inventados, assim como Décimo, Hanão e Vismaro.</small>
+</div></div>
+<style>
+.path{display:flex;flex-wrap:wrap;gap:5px 14px;margin:0 0 12px;font-size:14px;color:var(--dim)}.path b{color:var(--gold);font-weight:700}
+#phs>img,#end>img{width:100%;height:min(38vh,360px);flex:none;object-fit:cover;object-position:50% 45%;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
+#phs>div,#end>div{margin:-64px auto auto;padding-top:0}
+.rep{background:#1b272c;border:1px solid var(--line);border-radius:18px;padding:11px 16px;color:var(--dim);font-size:15px;margin:16px 0 0!important}
+.who{display:flex;gap:10px;margin:14px 0 0}.who>span{flex:1;max-width:130px;text-align:center;font-size:13px;line-height:1.15;color:var(--dim)}.who b{color:var(--ink);font-size:14px}.who img{display:block;margin:0 auto 6px;width:72px;height:72px;border-radius:50%;border:2px solid var(--gold)}
+#eC{display:grid;grid-template-columns:1.25fr 1fr 1fr;border-radius:18px;overflow:hidden;background:#1b272c;border:1px solid var(--line);margin:0 0 14px;font-size:15px}#eC>*{padding:9px 13px}#eC b{color:var(--gold)}#eC span:nth-child(6n+4),#eC span:nth-child(6n+5),#eC span:nth-child(6n+6){background:#ffffff0a}
+#phC button:first-child{background:linear-gradient(#fbf2da,#e2cf9f)}#phC button{background:linear-gradient(#f6d684,#dba63f)}
+</style>
+<style>
+#film0{position:fixed;inset:0;z-index:8;background:#05080a;display:grid;place-items:center}
+#film0 video{width:100%;height:100%;object-fit:contain}
+#film0 button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));min-height:46px;padding:0 22px;border-radius:24px;background:#141d21d9;border:1px solid var(--line);font-weight:700}
+#intro{width:100%;min-height:50px;border-radius:25px;border:1px solid var(--gold);color:var(--gold);font-weight:700;margin-top:12px}
+</style>
+<div id="film0" hidden><video id="fv" playsinline preload="none" poster="art/title.jpg" src="art/intro.mp4"></video><button id="skip">Pular</button></div>
+<div class="over" id="phs" hidden><img id="phI" alt=""><div><div id="phP" class="path"></div><h1 id="phT"></h1><div id="phW" class="who"></div><p id="phX"></p><div class="side" id="phC"></div><p id="phR" class="rep"></p><small id="phN"></small></div></div>
+<div class="over" id="end" hidden><img id="eI" alt=""><div><h1 id="eT"></h1><p id="eP"></p><div id="eC"></div><div id="eH" class="path"></div><div class="side"><button class="w" id="again"><b>Nova batalha</b>Escolher lado e tamanho dos exércitos</button></div></div></div>
+
+<script src="acervo-dados.js"></script>
+<script src="acervo.js"></script>
+<script id="sim">
+// ---------- Simulação (sem DOM) ----------
+// Lado 0 = Roma (norte, olha para o sul). Lado 1 = Cartago (sul, olha para o norte). Cada boneco vale 15 homens; cada elefante, 2.
+const W=1000,H=1000,ESC=15;
+const wadx=y=>962+16*Math.sin(y/90)+6*Math.sin(y/31),inWater=(x,y)=>Math.abs(x-wadx(y))<13;
+const MAX=9500,rnd=Math.random,R=(a,b)=>a+rnd()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const T={ // hp, ataque, velocidade, alcance, recarga, dano do tiro; cav = cavalaria, lan = lança, sh = escudo grande, jav = dardos, big = elefante
+ hast:{hp:2.4,atk:.92,sp:23,sh:1},prin:{hp:2.8,atk:1.05,sp:23,sh:1},tria:{hp:3.1,atk:1.1,sp:22,sh:1,lan:1},veli:{hp:1.2,atk:.42,sp:33,rg:78,cd:3.4,dm:1.1,jav:1,lt:1},
+ ital:{hp:3.1,atk:1.3,sp:49,cav:1},nrom:{hp:2.4,atk:.9,sp:57,cav:1,rg:66,cd:4.2,dm:.95,jav:1},
+ fund:{hp:1.2,atk:.4,sp:24,rg:190,cd:3.4,dm:.62},merc:{hp:2.3,atk:1,sp:25,sh:1},afri:{hp:2.1,atk:.85,sp:23,sh:1,lan:1},vete:{hp:3.1,atk:1.15,sp:23,sh:1},
+ ntiq:{hp:2.2,atk:.8,sp:56,cav:1,rg:62,cd:4.6,dm:.85,jav:1},ccar:{hp:2.7,atk:1.05,sp:49,cav:1},elef:{hp:46,atk:3,sp:34,big:1}};
+const DISC={hast:74,prin:82,tria:92,veli:62,ital:78,nrom:78,fund:56,merc:70,afri:60,vete:94,ntiq:64,ccar:62,elef:70};
+let S;
+const F=()=>new Float32Array(MAX),X=F(),Y=F(),SX=F(),SY=F(),OX=F(),OY=F(),HP=F(),CD=F(),MC=F(),HIT=F(),CH=F(),FE=F(),PX=F(),PY=F(),
+ U=new Int16Array(MAX),ST=new Uint8Array(MAX),PN=new Uint8Array(MAX),TG=new Int32Array(MAX),JT=new Int32Array(MAX);
+const GC=10,GW=W/GC,G=[new Int32Array(GW*GW),new Int32Array(GW*GW)],NX=new Int32Array(MAX);
+const cell=(x,y)=>clamp(y/GC|0,0,GW-1)*GW+clamp(x/GC|0,0,GW-1);
+const spc=t=>T[t].big?34:T[t].cav?9:6;
+function mkUnit(side,type,name,n,files){
+ const u={id:S.units.length,side,type,name,n0:n,n,cx:500,cy:500,s:S.N,e:S.N+n,ord:'line',ax:0,ay:0,bx:0,by:0,fx:0,fy:side?-1:1,tu:-1,et:-1,area:null,holdFire:false,broken:false,hx:500,hy:500,man:false,mor:DISC[type],el:0,ln:n,fled:0,rage:0,why:[],files,lane:false,wall:!!T[type].sh,karr:!!(T[type].cav&&T[type].jav||T[type].lt),ks:0,kt:0,kl:n,mel:0,flk:0,way:null,gx:500,at:-1,fat:0,sv:0,off:false};
+ S.units.push(u);for(let i=u.s;i<u.e;i++){U[i]=u.id;ST[i]=1;HP[i]=T[type].hp*R(.85,1.15);CD[i]=R(0,T[type].cd||1);MC[i]=R(0,1);TG[i]=JT[i]=-1;HIT[i]=CH[i]=FE[i]=PN[i]=0}S.N+=n;return u}
+function slots(u){
+ const t=T[u.type],cv=t.cav,sp=spc(u.type),dp=t.big?28:cv?10.5:5.7,dx=u.bx-u.ax,dy=u.by-u.ay,L=Math.hypot(dx,dy)||1,ln=u.lane&&u.ord=='line',GP=18,f0=ln?Math.max(6,Math.round((L+GP)/(6*sp+GP))*6):Math.max(t.big?2:4,Math.round(L/sp)),f=f0,ux=dx/L,uy=dy/L,g=ln?f/6:1;
+ let px=-uy,py=ux;if(px*u.fx+py*u.fy<0){px=-px;py=-py}u.fx=px;u.fy=py;const mx=(u.ax+u.bx)/2,my=(u.ay+u.by)/2;let k=0;u.gaps=ln?Array.from({length:g+1},(_,j)=>mx+(j-g/2)*(6*sp+GP)):null;
+ for(let i=u.s;i<u.e;i++){if(!ST[i])continue;const c=k%f,r=k/f|0,nr=ln?f:Math.min(f,u.n-r*f);k++;const o=(c-(nr-1)/2)*sp+(ln?((c/6|0)-(g-1)/2)*GP:r&1?1.5:0),a=ux*o-px*r*dp,b=uy*o-py*r*dp;OX[i]=a;OY[i]=b;SX[i]=clamp(mx+a,4,W-4);SY[i]=clamp(my+b,4,H-4)}}
+function setLine(u,ax,ay,bx,by,fx,fy){u.ax=ax;u.ay=ay;u.bx=bx;u.by=by;if(fx!==undefined){u.fx=fx;u.fy=fy}u.ord='line';u.tu=-1;u.way=null;slots(u)}
+const wid=u=>clamp(Math.hypot(u.bx-u.ax,u.by-u.ay),40,260)/2;
+function moveTo(u,x,y,face){const l=wid(u);let dx=0,dy=u.side?-1:1;if(face){const d=Math.hypot(face[0]-x,face[1]-y)||1;dx=(face[0]-x)/d;dy=(face[1]-y)/d}setLine(u,x+dy*l,y-dx*l,x-dy*l,y+dx*l,dx,dy)}
+function strike(u,e){u.ord='attack';u.tu=e.id;u.way=null}
+function assault(u,x){u.ord='assault';u.gx=clamp(x,20,W-20);u.tu=-1;u.et=-1;u.ks=0;u.kt=0;u.kl=u.n;u.way=null;const l=wid(u);u.ax=u.cx-l;u.bx=u.cx+l;u.ay=u.by=u.cy;u.fx=0;u.fy=u.side?-1:1;slots(u)}
+function march(u,way){const l=clamp(wid(u),30,48);u.ord='way';u.way=way.map(p=>[...p]);u.tu=-1;u.ax=u.cx-l;u.bx=u.cx+l;u.ay=u.by=u.cy;slots(u)}
+const place=(u,x,y,files,o={})=>{u.hx=x;u.hy=y;u.lane=!!o.lane;u.fx=0;u.fy=o.face||(u.side?-1:1);const L=files*spc(u.type)+(u.lane?(files/6-1)*18:0);u.ord='line';setLine(u,x-L/2,y,x+L/2,y,0,u.fy);if(!o.walk)for(let i=u.s;i<u.e;i++)if(ST[i]){X[i]=SX[i];Y[i]=SY[i]}u.cx=x;u.cy=y};
+function newBattle(mr,mc){
+ S={t:0,N:0,units:[],arrows:[],fires:[],fx:[],news:[],dead:[],ent:0,over:null,pt:0,ph:null,path:[],fate:true,me:2,shock:[0,0],lost:['',''],talk:[],ask:null,wait:false,fm:[1,1],flags:{},queue:['ele','cav','lin','vet','cer'],heroes:[],kills:[0,0],ek:0,heat:[500,450],aiT:0,snd:[],brk:[],gaps:[],trumps:2,trT:0,ev:{}};
+ const D=(t,nm,n,f)=>mkUnit(0,t,nm,Math.round(n*mr),f),A=(t,nm,n,f)=>mkUnit(1,t,nm,Math.round(n*mc),f);
+ for(let i=1;i<5;i++)D('hast',['Hastados aliados do oeste','Hastados da 1ª legião','Hastados da 2ª legião','Hastados aliados do leste'][i-1],145,18);
+ for(let i=1;i<5;i++)D('prin',['Príncipes aliados do oeste','Príncipes da 1ª legião','Príncipes da 2ª legião','Príncipes aliados do leste'][i-1],132,18);
+ for(let i=1;i<5;i++)D('tria',['Triários aliados do oeste','Triários da 1ª legião','Triários da 2ª legião','Triários aliados do leste'][i-1],66,12);
+ D('veli','Vélites do oeste',98,24);D('veli','Vélites do leste',98,24);
+ D('nrom','Númidas de Massinissa',92,10);D('nrom','Númidas da ponta',88,10);D('nrom','Númidas da reserva',86,10);D('ital','Cavaleiros de Lélio',56,8);D('ital','Cavaleiros aliados',54,8);
+ for(let i=1;i<5;i++)mkUnit(1,'elef',['Elefantes da esquerda','Elefantes do centro-oeste','Elefantes do centro-leste','Elefantes da direita'][i-1],10,5);
+ A('fund','Fundeiros baleares',100,34);A('fund','Atiradores mouros',98,34);
+ A('merc','Lígures',150,26);A('merc','Gauleses',150,26);A('merc','Iberos',150,26);A('merc','Mercenários de Magão',150,26);
+ for(let i=1;i<5;i++)A('afri',['Líbios do oeste','Cidadãos de Cartago','Milícia de Cartago','Líbios do leste'][i-1],172,28);
+ for(let i=1;i<5;i++)A('vete',['Veteranos da Trébia','Veteranos do Trasimeno','Veteranos de Canas','Veteranos do Brútio'][i-1],214,30);
+ A('ntiq','Númidas de Tiqueu',70,9);A('ntiq','Númidas do deserto',66,9);A('ccar','Cavaleiros de Cartago',68,9);A('ccar','Cavaleiros de Hanão',66,9);
+ const h=(id,side,name,role,un,ins)=>{const u=S.units.find(q=>q.name==un);S.heroes.push({id,side,name,role,uid:u.id,home:u.id,ins,x:0,y:0,hp:100,alive:true,out:false,man:false,k:S.heroes.length,t:0,rng:ins>18?155:100})};
+ h('cip',0,'Cipião','General romano','Triários da 1ª legião',22);h('mas',0,'Massinissa','Rei dos númidas aliados','Númidas de Massinissa',16);h('lel',0,'Lélio','Comandante da cavalaria italiana','Cavaleiros de Lélio',14);h('dec',0,'Décimo','Centurião dos hastados (inventado)','Hastados da 2ª legião',11);
+ h('ani',1,'Aníbal','General de Cartago','Veteranos de Canas',23);h('tiq',1,'Tiqueu','Chefe númida aliado','Númidas de Tiqueu',13);h('han',1,'Hanão','Capitão da cavalaria (inventado)','Cavaleiros de Hanão',11);h('vis',1,'Vismaro','Chefe dos mercenários (inventado)','Gauleses',12);
+ S.n0=[0,0];S.units.forEach(u=>{if(!T[u.type].big)S.n0[u.side]+=u.n});S.c=[...S.n0];deploy('ele');return S}
+function say(t,x,y){S.news.push({t,x,y})}
+const hero=id=>S.heroes.find(h=>h.id==id),talk=(id,t)=>{const h=hero(id);if(h&&h.alive&&!h.out)S.talk.push({h,t,d:4.500})},un=n=>S.units.find(u=>u.name==n),typ=(...t)=>S.units.filter(u=>t.includes(u.type)&&u.n),mel=s=>S.units.filter(u=>u.side==s&&u.n&&T[u.type].sh);
+const mul=u=>S.fm[u.side]*(.72+u.mor/200)*(u.hero?1.14:1)*(u.rage>0?1.25:1)*(1-u.fat*.0045);
+function kill(i){if(!ST[i])return;const u=S.units[U[i]];ST[i]=0;u.n--;if(T[u.type].big){S.ek++;S.dead.push(X[i],Y[i],4);S.snd.push('elef')}else{S.kills[1-u.side]++;S.dead.push(X[i],Y[i],u.side)}}
+function hurt(i,d){HP[i]-=d;HIT[i]=.15;if(T[S.units[U[i]].type].big)FE[i]+=d*.03;if(HP[i]<=0)kill(i)}
+function near(side,x,y,r){const g=G[side],c0=clamp((x-r)/GC|0,0,GW-1),c1=clamp((x+r)/GC|0,0,GW-1),r0=clamp((y-r)/GC|0,0,GW-1),r1=clamp((y+r)/GC|0,0,GW-1);let b=-1,bd=r*r;
+ for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++)for(let j=g[cy*GW+cx];j>=0;j=NX[j]){const dx=X[j]-x,dy=Y[j]-y,q=dx*dx+dy*dy;if(q<bd&&ST[j]){bd=q;b=j}}return b}
+function count(side,x,y,r){const g=G[side];let n=0;for(let cy=clamp((y-r)/GC|0,0,GW-1);cy<=clamp((y+r)/GC|0,0,GW-1);cy++)for(let cx=clamp((x-r)/GC|0,0,GW-1);cx<=clamp((x+r)/GC|0,0,GW-1);cx++)for(let j=g[cy*GW+cx];j>=0;j=NX[j])if(ST[j]&&(X[j]-x)**2+(Y[j]-y)**2<r*r)n++;return n}
+function pick(u){for(let k=0;k<12;k++){const i=u.s+(rnd()*(u.e-u.s)|0);if(ST[i])return i}return -1}
+const walled=(u,i)=>u.wall&&!u.broken&&(SX[i]-X[i])**2+(SY[i]-Y[i])**2<170;
+// alvo de uma tropa em ataque: a mais próxima do rumo escolhido
+function foe(u){let b=1e9,r=-1;for(const e of S.units){if(e.side==u.side||!e.n||e.broken||T[e.type].big&&!T[u.type].jav)continue;const d=Math.hypot((e.cx-u.gx)*1.2,e.cy-u.cy)+(T[u.type].cav&&!T[e.type].cav&&!S.flags.rear?160:0)+(!T[u.type].cav&&T[e.type].cav?90:0);if(d<b){b=d;r=e.id}}return r}
+function hitMan(i,e,u,mu){
+ const v=S.units[U[e]],t=T[u.type],tv=T[v.type],dx=X[i]-X[e],dy=Y[i]-Y[e],d=Math.hypot(dx,dy)||1,fr=(dx*v.fx+dy*v.fy)/d,w=walled(v,e),ch=CH[i];
+ let q=t.atk*R(.3,1.3)*mu;if(tv.big){hurt(e,q*(t.lan?1.5:1));u.mel++;return}
+ if(t.cav&&ch>.55){q*=1+1.8*ch;if(w&&fr>.1){q*=.45;if(tv.lan||v.type=='vete')hurt(i,R(.3,1.2)*S.fm[v.side])}S.snd.push('clash')}
+ CH[i]=0;if(w)q*=fr>.1?.68:1;if(fr<-.25){q*=1.55;v.flk++}
+ if(t.lan&&tv.cav)q*=1.3;hurt(e,q);u.mel++;v.mel++;S.heat[0]+=(X[i]-S.heat[0])*.004;S.heat[1]+=(Y[i]-S.heat[1])*.004;if(rnd()<.012)S.snd.push('clash')}
+// ---------- Elefantes ----------
+function panic(i,mode){if(PN[i])return;PN[i]=1;const x=X[i],y=Y[i];S.snd.push('elef');
+ if(mode=='tras'){PX[i]=x<500?R(40,190):R(810,930);PY[i]=H+30}
+ else if(y<470&&rnd()<.75){PX[i]=x;PY[i]=100}
+ else if(rnd()<.5){PX[i]=x<500?-30:W+30;PY[i]=y+R(-60,160)}else{PX[i]=x+R(-90,90);PY[i]=H+30}}
+function elephants(u,dt){const tick=S.tk,go=u.ord=='assault',e=u.ord=='attack'?S.units[u.tu]:null;
+ for(let i=u.s;i<u.e;i++){if(!ST[i])continue;let x=X[i],y=Y[i],gx=SX[i],gy=SY[i],sp=T.elef.sp;CD[i]-=dt;if(HIT[i]>0)HIT[i]-=dt;const pn=PN[i];let lane=false;
+  if(pn){gx=PX[i];gy=PY[i];sp*=1.2;if(gy<200){let b=26;for(const g of S.gaps)if(Math.abs(g-x)<b){b=Math.abs(g-x);gx=g;lane=true}}
+   if(x<6||x>W-6||y>H-8||y<205){if(y<205)kill(i);else{ST[i]=0;u.n--;u.fled++}continue}}
+  else if(go||e){if(e&&e.n){gx=e.cx+OX[i]*.7;gy=e.cy+OY[i]*.5}else if(e){gx=x;gy=y}else{gx=u.gx+OX[i];gy=y-60;if(S.gaps.length){let b=60;for(const g of S.gaps){const d=Math.abs(g-x);if(d<b){b=d;gx=g}}lane=b<60&&y<S.gapY+75;if(lane&&b>5&&y<S.gapY+14)gy=y-8}}
+   if(y<205){kill(i);continue}FE[i]+=dt*(y<S.gapY+90?.05:.004);if(FE[i]>1+(i%7)*.09)panic(i)}
+  // atropelar
+  if(CD[i]<=0){const r=lane?5.5:10.5;let n=0;for(const s of pn?[0,1]:[1-u.side]){for(let c1=-1;c1<2&&n<4;c1++)for(let c0=-1;c0<2&&n<4;c0++){const gxi=(x/GC|0)+c0,gyi=(y/GC|0)+c1;if(gxi<0||gyi<0||gxi>=GW||gyi>=GW)continue;for(let j=G[s][gyi*GW+gxi];j>=0&&n<4;j=NX[j]){if(j==i||!ST[j]||T[S.units[U[j]].type].big)continue;const dx=X[j]-x,dy=Y[j]-y,d=Math.hypot(dx,dy);if(d<r){n++;hurt(j,R(.7,3.4)*(pn?.8:1)*S.fm[1]);X[j]=clamp(X[j]+dx/(d||1)*5,4,W-4);Y[j]+=dy/(d||1)*4;if(s==0)S.units[U[j]].tr=6;else if(pn)S.units[U[j]].tr=6}}}}
+   if(n){CD[i]=.6;u.mel++;TG[i]=1;S.heat[0]+=(x-S.heat[0])*.05;S.heat[1]+=(y-S.heat[1])*.05}else{CD[i]=.2;TG[i]=-1}}
+  if(TG[i]==1)sp*=.55;const dx=gx-x,dy=gy-y,L=Math.hypot(dx,dy);if(L>1.5){const m=Math.min(L,sp*dt);x+=dx/L*m;y+=dy/L*m}
+  if(((tick+i)&1)==0)for(let j=u.s;j<u.e;j++)if(j!=i&&ST[j]){const ex=x-X[j],ey=y-Y[j],q=Math.hypot(ex,ey)+.05;if(q<17){x+=ex/q*(17-q)*.2;y+=ey/q*(17-q)*.2}}
+  X[i]=pn?x:clamp(x,10,W-10);Y[i]=pn?y:clamp(y,10,H-10)}}
+function trumpet(k=1){S.snd.push('horn');S.trT=2.2;let any=0;for(const u of S.units)if(u.type=='elef')for(let i=u.s;i<u.e;i++)if(ST[i]&&!PN[i]&&Y[i]<S.gapY+190){FE[i]+=R(.15,.62)*k;any=1}for(const u of S.units)if(u.side&&T[u.type].cav&&u.n)u.mor-=5;say(any?'As trombetas assustam os elefantes!':'Trombetas em toda a linha',500,360)}
+function leave(u){if(u.off||!u.n)return;u.sv=u.n;u.off=true;for(let i=u.s;i<u.e;i++){PN[i]=ST[i];ST[i]=0}u.n=0;for(const h of S.heroes)if(h.uid==u.id&&h.alive&&!h.out){h.out=true;h.away=true}}
+function enter(u){if(!u.off)return;let k=0;for(let i=u.s;i<u.e;i++){if(PN[i]){ST[i]=1;k++}PN[i]=0;TG[i]=JT[i]=-1}u.n=k;u.sv=0;u.off=false;u.broken=false;u.mor=Math.max(70,u.mor);u.fat=20;u.ln=u.n;u.el=0;for(const h of S.heroes)if(h.away&&(h.home==u.id||h.uid==u.id)){h.out=false;h.away=false;h.uid=u.id}}
+function step(dt){
+ if(S.over||S.wait)return;S.t+=dt;S.pt+=dt;const tick=S.tk=(S.tk|0)+1;
+ G[0].fill(-1);G[1].fill(-1);
+ for(const u of S.units){let sx=0,sy=0;for(let i=u.s;i<u.e;i++)if(ST[i]){const c=cell(X[i],Y[i]);NX[i]=G[u.side][c];G[u.side][c]=i;sx+=X[i];sy+=Y[i]}if(u.n){u.cx=sx/u.n;u.cy=sy/u.n}}
+ for(const u of S.units){
+  if(!u.n)continue;const t=T[u.type];if(u.tr>0)u.tr-=dt;
+  if((tick+u.id)%15==0){morale(u);u.fat=clamp(u.fat+(u.mel>3?(t.cav?.5:.62):u.ord=='line'?-.45:.06)*(S.fate?.8:1),0,100);u.mel*=.7;u.flk*=.7}if(t.big){elephants(u,dt);continue}
+  if(u.ord=='line'&&(tick+u.id*7)%90==0)slots(u);
+  if(u.ord=='attack'){const e=S.units[u.tu];if(!e||!e.n||e.broken&&!(t.cav&&S.flags.chase)){u.tu=-1;u.man?moveTo(u,u.cx,u.cy):(u.ord='line',home(u))}else if((!t.rg||t.jav)&&(tick+u.id)%20==0){const l=clamp(wid(u),40,75),d=Math.hypot(e.cx-u.cx,e.cy-u.cy)||1,a=(e.cx-u.cx)/d,b=(e.cy-u.cy)/d;if(d>16){u.ax=e.cx+b*l;u.ay=e.cy-a*l;u.bx=e.cx-b*l;u.by=e.cy+a*l;u.fx=a;u.fy=b}slots(u)}}
+  let gx0,gy0,brk=false,back=false;
+  if(u.ord=='assault'){
+   if((tick+u.id)%20==0||u.et<0||!S.units[u.et].n||S.units[u.et].broken)u.et=foe(u);
+   const e=S.units[u.et],dn=u.side?1:-1;if(!e){if(u.man||!t.cav){gx0=u.cx;gy0=u.cy}else{gx0=u.cx;gy0=u.side?u.cy:H+40}}else{gx0=e.cx;gy0=e.cy}
+   if(u.karr){u.kt+=dt;if(!u.ks){if(u.mel<4&&!(t.jav&&e&&Math.hypot(e.cx-u.cx,e.cy-u.cy)<115))u.kt=Math.min(u.kt,1);if(u.kt>(t.lt?5:8)||u.kl-u.n>u.n0*.13){u.ks=1;u.kt=0;u.kx=u.cx;u.ky=clamp(u.cy+dn*(t.lt?95:120),200,850);const l=wid(u);u.ax=u.cx-l;u.bx=u.cx+l;u.ay=u.by=u.cy;slots(u)}}else if(u.kt>(t.lt?4:6)){u.ks=0;u.kt=0;u.kl=u.n}}
+   if(u.ks){back=true;gx0=u.kx;gy0=u.ky}
+}else if(u.ord=='way'){const p=u.way[0];gx0=p[0];gy0=p[1];if(Math.hypot(p[0]-u.cx,p[1]-u.cy)<34){u.way.shift();if(!u.way.length){u.way=null;const e=S.units[foe({...u,gx:u.cx})];if(e)strike(u,e);else moveTo(u,u.cx,u.cy)}}}
+  const mu=mul(u);let tu=null;
+  if(t.rg&&!t.jav&&!u.broken){if(u.tu>=0&&S.units[u.tu].n)tu=S.units[u.tu];
+   if(!u.area&&(!tu||Math.hypot(tu.cx-u.cx,tu.cy-u.cy)>t.rg+30)){if((tick+u.id)%30==0||!S.units[u.at]?.n){let b=1e9;u.at=-1;for(const e of S.units)if(e.side!=u.side&&e.n){const d=Math.hypot(e.cx-u.cx,e.cy-u.cy)+(e.broken?90:0)+(T[e.type].big?60:0);if(d<b&&d<t.rg+35&&!T[e.type].big){b=d;u.at=e.id}}}tu=S.units[u.at]||null}}
+  const eng=u.broken?0:back?9:u.wall&&u.ord=='line'?11:u.ord=='way'?13:24,leash=u.ord=='line'?(u.wall?200:2000):1e9;
+  for(let i=u.s;i<u.e;i++){
+   if(!ST[i])continue;let x=X[i],y=Y[i];CD[i]-=dt;MC[i]-=dt;if(HIT[i]>0)HIT[i]-=dt;
+   if(((tick+i)&7)==0){TG[i]=eng?near(1-u.side,x,y,eng):-1;if(t.jav)JT[i]=u.broken?-1:near(1-u.side,x,y,t.rg)}
+   let gx,gy,sp=t.sp*(u.wall&&!u.broken?.72:1),e=TG[i];if(e>=0&&!ST[e])e=TG[i]=-1;
+   const skirm=t.jav&&(u.karr||t.lt)&&!back&&(u.ord=='assault'||u.ord=='attack');
+   if(e>=0&&!(skirm&&(X[e]-x)**2+(Y[e]-y)**2>80)){gx=X[e];gy=Y[e];const d=Math.hypot(gx-x,gy-y);
+    if(d<(T[S.units[U[e]].type].big?12:t.cav?9.5:8)){if(MC[i]<=0){MC[i]=R(1,1.7);hitMan(i,e,u,mu)}gx=x;gy=y}
+    if((SX[i]-x)**2+(SY[i]-y)**2>leash){gx=SX[i];gy=SY[i]}
+   }else if(u.broken){sp*=1.25;if(u.esc){gx=x<500?-20:W+20;gy=y+(u.side?30:-30)}else if(u.side){gx=x+(i%9-4)*3;gy=H+20}else{gx=y>190?clamp(x,300,700)+(i%9-4)*3:500;gy=-20}
+    if(y>H-8||y<30||x<7||x>W-7){ST[i]=0;u.n--;u.fled++;continue}
+   }else if(gx0!==undefined){
+    {gx=gx0+OX[i]*.9;gy=gy0+OY[i]*.8;if(u.ord=='assault'&&!back&&Math.abs(gx0-u.cx)>40)gx=x+(gx-x)*.6}
+    if(skirm&&JT[i]>=0&&ST[JT[i]]){const j=JT[i],d=Math.hypot(X[j]-x,Y[j]-y);if(d<(T[S.units[U[j]].type].big?34:46)){gx=x*2-X[j];gy=y*2-Y[j];sp*=.5}else{gx=x;gy=y}}
+   }else{gx=SX[i];gy=SY[i]}
+   // tiro
+   if(t.jav&&CD[i]<=0&&!u.broken&&!u.holdFire&&JT[i]>=0&&ST[JT[i]]){const j=JT[i];CD[i]=t.cd*R(.8,1.25);const d=Math.hypot(X[j]-x,Y[j]-y);S.arrows.push({x,y,tx:X[j]+R(-3,3),ty:Y[j]+R(-3,3),t:0,d:.3+d/170,s:u.side,dm:t.dm*mu*(T[S.units[U[j]].type].big?2.6:1),j:1})}
+   else if(t.rg&&!t.jav&&!u.broken&&CD[i]<=0&&e<0&&(gx-x)**2+(gy-y)**2<100){CD[i]=t.cd*R(.8,1.25);if(!u.holdFire){let ax,ay;
+     if(u.area){ax=u.area.x+R(-24,24);ay=u.area.y+R(-18,18)}else if(tu){const j=pick(tu);if(j>=0){ax=X[j]+R(-7,7);ay=Y[j]+R(-7,7)}}
+     if(ax!==undefined){const d=Math.hypot(ax-x,ay-y);if(d<t.rg*1.12)S.arrows.push({x,y,tx:ax,ty:ay,t:0,d:.5+d/190,s:u.side,dm:t.dm*mu});if(rnd()<.03)S.snd.push('bow')}}}
+   // passo e separação
+   if(inWater(x,y))sp*=.6;if(u.fat>50)sp*=.88;
+   const dx=gx-x,dy=gy-y,L=Math.hypot(dx,dy);if(L>1){const m=Math.min(L,sp*dt);x+=dx/L*m;y+=dy/L*m;if(t.cav)CH[i]=L>10&&!back?Math.min(1,CH[i]+dt*.75):CH[i]*.96}else if(t.cav)CH[i]*=.9;
+   if(((tick+i)&1)==0&&(L>2||e>=0)){const c=cell(x,y),q0=t.cav?46:22,r0=t.cav?6.8:4.7;let k=0;for(let j=G[u.side][c];j>=0&&k<9;j=NX[j],k++){if(j==i)continue;const ex=x-X[j],ey=y-Y[j],q=ex*ex+ey*ey;if(q<q0){const l=Math.sqrt(q)+.05,p=(r0-l)*.28;x+=ex/l*p+(q<.01?R(-.5,.5):0);y+=ey/l*p}}
+    if(t.cav&&e>=0&&!u.broken){const ex=x-X[e],ey=y-Y[e],q=Math.hypot(ex,ey)+.05;if(q<5.5){x+=ex/q*(5.500-q)*.5;y+=ey/q*(5.500-q)*.5}}}
+   X[i]=clamp(x,3,W-3);Y[i]=u.broken?y:clamp(y,8,H-3)}
+ }
+ let k=0;for(const a of S.arrows){a.t+=dt/a.d;if(a.t<1){S.arrows[k++]=a;continue}
+  const j=near(1-a.s,a.tx,a.ty,a.j?6.5:5);if(j>=0){const v=S.units[U[j]],cover=walled(v,j)?(a.j?.42:.36):T[v.type].sh?.7:1;if(rnd()<cover)hurt(j,a.dm*R(.5,1.4))}else if(rnd()<.25)S.dead.push(a.tx,a.ty,2)}S.arrows.length=k;
+ k=0;for(const f of S.fires){f.t-=dt;if(f.t<=0){S.dead.push(f.x,f.y,3);continue}S.fires[k++]=f}S.fires.length=k;
+ k=0;for(const f of S.fx){f.t+=dt;if(f.t<f.d)S.fx[k++]=f}S.fx.length=k;
+ if(S.trT>0)S.trT-=dt;
+ if(tick%15==0){S.c=[0,0];for(const u of S.units)if(!T[u.type].big)S.c[u.side]+=u.n+u.sv;S.gaps=[];S.gapY=0;for(const u of S.units)if(!u.side&&T[u.type].sh&&u.n&&!u.broken){if(u.ord=='line')S.gapY=Math.max(S.gapY,(u.ay+u.by)/2);if(u.type=='hast'&&u.lane&&u.gaps&&u.ord=='line')S.gaps.push(...u.gaps)}
+  if(S.ph=='aco'){let q=0;for(const u of S.units)if(u.side&&u.n&&!u.broken)for(let i=u.s;i<u.e;i++)if(ST[i]&&Y[i]<165)q++;S.ent=Math.max(S.ent,q)}}
+ heroes(dt);for(let q=0;q<2;q++)S.shock[q]=Math.max(0,S.shock[q]-dt/45);
+ if((S.aiT-=dt)<0){S.aiT=1.2;aiR();aiC()}
+ if(tick%15==0)phase()}
+function home(u){moveTo(u,u.hx,u.hy)}
+const threat=(u,r)=>{let b=r,v=null;for(const e of S.units)if(e.side!=u.side&&e.n&&!e.broken){const d=Math.hypot(e.cx-u.cx,e.cy-u.cy);if(d<b){b=d;v=e}}return v};
+// ---------- Capitães dos dois lados ----------
+function aiR(){for(const u of S.units){if(u.side||!u.n||u.broken||u.man||u.ord=='assault'||u.ord=='way')continue;const t=T[u.type];
+  if(u.type=='veli'){const e=threat(u,60);if(e&&S.t-(u.mv||-99)>6&&u.cy>S.gapY-20){u.mv=S.t;moveTo(u,u.cx,Math.max(230,S.gapY-150))}continue}
+  if(t.cav){const e=threat(u,110);if(e&&!T[e.type].big&&u.ord!='attack')strike(u,e);continue}
+  if(u.type!='hast'&&u.ord=='line'){const e=threat(u,58);if(e&&!T[e.type].big&&!S.gaps.length)strike(u,e);
+   if(!S.flags.wait&&S.t-(u.mv||-99)>10&&S.ph=='lin'){const g=S.units.find(q=>!q.side&&q.type==(u.type=='prin'?'hast':'prin')&&(q.broken||!q.n||q.mor<40)&&Math.abs(q.hx-u.hx)<110);const e2=threat(u,170);if(g&&e2){u.mv=S.t;strike(u,e2);if(!u.sd){u.sd=1;say(u.name+' entram na luta',u.cx,u.cy)}}}}
+  turnBackIf(u)}}
+function turnBackIf(u){if(u.ord=='line'&&u.flk>12&&S.t-(u.tn||-99)>9){const e=threat(u,60);if(e){u.tn=S.t;moveTo(u,u.cx,u.cy,[e.cx,e.cy]);say('Ataque pelas costas: '+u.name,u.cx,u.cy)}}}
+function aiC(){for(const u of S.units){if(!u.side||!u.n||u.broken||u.man||u.ord=='assault'||u.ord=='way'||T[u.type].big)continue;
+  if(u.type=='fund'){const e=threat(u,36);if(e&&S.t-(u.mv||-99)>9){u.mv=S.t;moveTo(u,u.cx,Math.min(860,u.cy+70))}continue}
+  if(T[u.type].cav){const e=threat(u,110);if(e&&u.ord!='attack')strike(u,e);continue}
+  const e=threat(u,u.type=='vete'?46:62);if(e&&u.ord!='attack'&&!(S.flags.stand&&u.type=='afri'))strike(u,e);turnBackIf(u)}}
+
+// ---------- Emoção das tropas ----------
+const MOOD=[[84,'Exaltados'],[66,'Confiantes'],[48,'Firmes'],[34,'Tensos'],[22,'Com medo'],[-99,'Em pânico']];
+const mood=u=>u.off?'Fora do campo':u.broken?'Em fuga':T[u.type].big?bigMood(u):u.rage>0?'Furiosos':MOOD.find(m=>u.mor>=m[0])[1];
+const bigMood=u=>{let f=0,n=0;for(let i=u.s;i<u.e;i++)if(ST[i]){n++;f+=PN[i]?1.6:FE[i]}f/=n||1;return f<.3?'Calmos':f<.65?'Agitados':f<1.1?'Assustados':'Descontrolados'};
+function morale(u){if(!u.n)return;if(T[u.type].big){let f=0;for(let i=u.s;i<u.e;i++)if(ST[i])f+=PN[i]?1.6:FE[i];u.mor=clamp(100-f/u.n*62,0,100);u.why=u.mor<45?['trombetas e dardos']:[];return}
+ const w=[],lost=Math.max(0,u.ln-u.n)/u.n0;u.ln=u.n;u.el=u.el*.9+lost;let t=DISC[u.type];
+ const a=Math.min(38,u.el*170);if(a>9)w.push('muitas baixas');t-=a+(1-u.n/u.n0)*34;
+ u.hero=null;let b=0;for(const h of S.heroes)if(h.alive&&!h.out&&h.side==u.side&&Math.hypot(h.x-u.cx,h.y-u.cy)<h.rng&&h.ins>b){b=h.ins;u.hero=h}
+ if(u.hero){t+=b;w.push(u.hero.name+' por perto')}
+ if(u.fat>52){t-=(u.fat-40)*.2;w.push('cansados')}else if(u.type=='vete'&&u.fat<15&&(S.ph=='vet'||S.ph=='con'))w.push('descansados');
+ const fo=count(1-u.side,u.cx,u.cy,42);if(fo>u.n*1.600&&fo>20){t-=10;w.push('em desvantagem')}
+ if(u.flk>9){t-=17;w.push('atacados pelas costas')}
+ if(u.tr>0){t-=20;w.push('pisoteados por elefantes')}
+ if(T[u.type].cav)for(const q of S.units)if(q.type=='elef'&&q.n){let c=0;for(let i=q.s;i<q.e;i++)if(ST[i]&&(X[i]-u.cx)**2+(Y[i]-u.cy)**2<8100)c++;if(c){t-=Math.min(26,6+c*4);w.push('cavalos com medo dos elefantes');break}}
+ if(u.wall&&u.ord=='line'&&u.n>u.n0*.5&&!u.lane)t+=5;
+ let f=0,e=0;for(const q of S.units)if(q.broken&&q.n&&Math.hypot(q.cx-u.cx,q.cy-u.cy)<125)q.side==u.side?f++:e++;
+ if(f){t-=Math.min(14,f*5);w.push('companheiros fugindo')}if(e&&!f){t+=8;w.push('inimigo recuando')}
+ if(S.shock[u.side]>.05){t-=26*S.shock[u.side];w.push('abalo por '+S.lost[u.side])}
+ if(u.rage>0)u.rage-=.5;u.why=w;u.mor=clamp(u.mor+(t-u.mor)*.075,0,100);
+ if(u.broken){if(u.hero&&u.n>u.n0*.2&&!S.flags.rout){u.mor+=2.2;if(u.mor>42){u.broken=false;u.esc=0;moveTo(u,u.cx,clamp(u.cy,215,880));say(u.hero.name+' reagrupa '+u.name,u.cx,u.cy)}}}
+ else if(S.fate&&!u.side)u.mor=Math.max(38,u.mor);
+ else if(S.fate&&u.side&&!S.brk.includes(u.type))u.mor=Math.max(32,u.mor);
+ else if(u.mor<21||u.n<u.n0*.12){u.broken=true;u.ord='flee';u.tu=-1;u.area=null;u.way=null;u.esc=u.side&&u.type=='merc'?1:0;say(u.name+': em fuga!',u.cx,u.cy)}}
+
+// ---------- Generais ----------
+function fall(h,why,hurtOnly){if(!h.alive||h.out)return;if(hurtOnly)h.out=true;else h.alive=false;h.away=false;S.lost[h.side]=(hurtOnly?'saída de ':'morte de ')+h.name;S.shock[h.side]=Math.min(1.500,S.shock[h.side]+(h.ins>18?1:.45));const u=S.units[h.uid];if(u&&!hurtOnly&&DISC[u.type]>88&&u.n)u.rage=18;say(why||h.name+' caiu em combate',h.x,h.y);S.heat=[h.x,h.y];S.flags[h.id+'Dead']=true}
+function heroes(dt){for(const h of S.heroes){if(!h.alive||h.out)continue;let u=S.units[h.uid];let gx=h.tx,gy=h.ty;if(u&&u.off&&h.uid>=0)continue;h.t+=dt;
+  if(u&&(!u.n||u.broken&&!h.man)&&h.uid>=0){const q=S.units.find(q=>q.side==h.side&&q.n&&!q.broken&&q.type==u.type)||mel(h.side).find(q=>!q.broken);if(q){h.uid=q.id;u=q}}
+  if(u&&h.uid>=0){const o=T[u.type].cav?9:16;gx=u.cx-u.fx*o;gy=u.cy-u.fy*o}
+  if(gx===undefined)continue;const d=Math.hypot(gx-h.x,gy-h.y),sl=inWater(h.x,h.y)?.4:1,m=Math.min(d,(u&&h.uid>=0?56:44)*sl*dt);if(d>3){h.x+=(gx-h.x)/d*m;h.y+=(gy-h.y)/d*m}
+  if((S.tk+h.k*3)%15==0){const n=count(1-h.side,h.x,h.y,11);if(n){const e=near(1-h.side,h.x,h.y,11);if(e>=0)hurt(e,R(1,3));if(!S.fate){h.hp-=n*R(.2,1.1)*(h.ins>18?.6:1);if(h.hp<=0)fall(h)}}else h.hp=Math.min(100,h.hp+.25)}}
+ for(const t of S.talk)t.d-=dt;S.talk=S.talk.filter(t=>t.d>0)}
+
+// ---------- Posições de cada fase ----------
+const XS=[257,419,581,743];
+const off=(...ty)=>S.units.forEach(u=>{if(ty.includes(u.type)){for(let i=u.s;i<u.e;i++)ST[i]=0;u.n=0;u.sv=0;u.off=false}});
+function deploy(id){const by=t=>S.units.filter(u=>u.type==t&&(u.n||t=='x')),put=(t,y,f,o)=>by(t).forEach(u=>place(u,XS[S.units.filter(q=>q.type==t).indexOf(u)],y,f,o)),fw=(u,f)=>Math.max(6,Math.round(f*Math.sqrt(u.n/u.n0))),cv=S.units.filter(u=>T[u.type].cav),N=un('Númidas de Massinissa'),N2=un('Númidas da ponta'),N3=un('Númidas da reserva'),L1=un('Cavaleiros de Lélio'),L2=un('Cavaleiros aliados'),Q1=un('Númidas de Tiqueu'),Q2=un('Númidas do deserto'),C1=un('Cavaleiros de Cartago'),C2=un('Cavaleiros de Hanão');
+ if(id=='ele'||id=='ala'||id=='par'||id=='cav'||id=='mar'){
+  put('hast',392,18,{lane:1});put('prin',330,18,{lane:1});put('tria',278,12,{lane:1});by('veli').forEach((u,k)=>place(u,k?640:360,id=='ele'||id=='par'?424:236,24));
+  put('elef',545,5);by('fund').forEach((u,k)=>place(u,k?640:360,598,34));put('merc',id=='cav'||id=='mar'?610:640,26);put('afri',700,28);put('vete',830,30);
+  if(!N.off&&N.n)place(N,84,400,10);if(!N2.off&&N2.n)place(N2,84,335,10);if(!N3.off&&N3.n)place(N3,84,272,10);if(!L1.off&&L1.n)place(L1,900,396,8);if(!L2.off&&L2.n)place(L2,900,325,8);
+  if(Q1.n)place(Q1,90,598,9);if(Q2.n)place(Q2,90,680,9);if(C1.n)place(C1,890,604,9);if(C2.n)place(C2,890,684,9)}
+ else if(id=='lin'){off('elef');put('hast',440,24);put('prin',384,24);put('tria',330,14);by('veli').forEach((u,k)=>place(u,k?800:200,300,18));put('merc',520,26);put('afri',604,28);put('vete',800,30);by('fund').forEach((u,k)=>place(u,k?900:100,600,14));
+  cv.forEach(u=>{if(u.n&&!u.side)place(u,u.type=='nrom'?70:930,290+40*(u.id%3),6);if(u.n&&u.side)place(u,u.type=='ntiq'?70:930,700+40*(u.id%2),6)})}
+ else if(id=='aco'){off('elef');const H_=S.units.filter(u=>!u.side&&T[u.type].sh&&u.n);H_.sort((a,b)=>b.mor-a.mor).forEach((u,k)=>{const r=k/5|0;place(u,500+((k%5)-2)*92,236-r*24,Math.max(8,Math.min(14,u.n/4|0)))});by('veli').forEach((u,k)=>place(u,k?760:240,215,12));put('vete',372,30);put('afri',440,24);put('merc',430,20);by('fund').forEach((u,k)=>place(u,k?860:140,420,14));cv.forEach(u=>{if(u.n)place(u,u.id%2?120:880,u.side?470:250,7)})}
+ else{ // linha contra linha
+  off('elef');const y=id=='cer'?462:455,O=[...by('tria').slice(0,2),...by('prin').slice(0,2),...by('hast'),...by('prin').slice(2),...by('tria').slice(2)];const wd=O.map(u=>fw(u,u.type=='tria'?10:14)*6+11),tot=wd.reduce((a,b)=>a+b,0);let x=500-tot/2;O.forEach((u,k)=>{place(u,x+wd[k]/2,y,(wd[k]-11)/6|0);x+=wd[k]});by('veli').forEach((u,k)=>place(u,k?740:260,405,18));
+  by('vete').forEach(u=>{const k=S.units.filter(q=>q.type=='vete').indexOf(u);place(u,212+k*192,id=='cer'?478:600,30)});by('merc').forEach((u,k)=>place(u,k%2?914:86,(id=='cer'?486:606)+(k>>1)*46,Math.min(14,fw(u,18))));by('afri').forEach((u,k)=>place(u,k%2?912:88,(id=='cer'?552:672)+(k>>1)*46,Math.min(15,fw(u,20))));by('fund').forEach((u,k)=>place(u,k?620:380,690,20));
+  cv.forEach(u=>{if(u.n)place(u,u.id%2?70:930,u.side?740:330,6)})}
+ for(const h of S.heroes)if(h.alive&&!h.out){h.man=false;let u=S.units[h.home];if(!u.n)u=S.units[h.uid>=0?h.uid:h.home];if(!u.n)u=S.units.find(q=>q.side==h.side&&q.n)||u;h.uid=u.id;h.x=u.hx;h.y=u.hy-u.fy*14}}
+
+// ---------- Fases ----------
+const PH={
+par:{h:'08:00',day:'Manhã',l:'A conversa',d:1,t:'A conversa entre os dois',c:'Outubro de 202 a.C., perto de Zama, no norte da África. Entre os dois exércitos, Aníbal e Cipião se encontram, cada um com um intérprete. Aníbal tem uns 45 anos e já viu a sorte virar. Cipião tem pouco mais de 30 e acha que vai vencer.',
+ real:'Aníbal ofereceu entregar a Sicília, a Sardenha e a Hispânia. Cipião queria mais do que isso, e os dois voltaram para os seus exércitos.',
+ o:[[['Recusar a paz','Ou Cartago se rende, ou a espada decide'],['Aceitar a paz','Voltar para Roma sem batalha. Encerra a história aqui',null,'paz']],
+    [['Oferecer as ilhas e a Hispânia','A proposta que Aníbal fez. Cipião recusa'],['Oferecer também a frota e prata','Muito mais do que Aníbal ofereceu. Cipião pode aceitar',null,'paz2']]]},
+ele:{h:'09:10',day:'Manhã',l:'Os elefantes',d:52,t:'Oitenta elefantes',c:'Aníbal abre a batalha com a sua arma mais assustadora: cerca de 80 elefantes à frente de três linhas de infantaria. Cipião não arruma os blocos em xadrez, como de costume. Ele os alinha um atrás do outro e deixa corredores, disfarçados por vélites.',
+ real:'As trombetas romanas assustaram parte dos animais, que se voltaram contra a cavalaria do próprio lado. Os outros correram pelos corredores e foram mortos atrás das linhas.',
+ o:[[['Abrir os corredores','Quem entra não encontra ninguém para pisar'],['Fechar os escudos','Uma parede só, sem corredores, na frente dos animais',()=>S.units.forEach(u=>{if(!u.side&&u.lane)place(u,u.hx,u.hy,u.type=='tria'?12:24)})],['Vélites bem à frente','Assustar os animais longe da linha. Os vélites correm mais risco',()=>{S.flags.vel=1;typ('veli').forEach(u=>place(u,u.hx,470,30))}]],
+    [['Carga geral','Todos os elefantes em frente, ao mesmo tempo'],['Elefantes nas pontas','Contra a cavalaria, não contra a infantaria. Abre uma fase nova',null,'ala'],['Mercenários logo atrás','Aproveitar cada buraco que os elefantes abrirem',()=>S.flags.fol=1]]]},
+ala:{h:'09:15',day:'Manhã',l:'Elefantes nas alas',d:62,alt:1,t:'Elefantes contra cavalos',c:'Isto não aconteceu em 202 a.C. Aníbal manda metade dos elefantes para cada ponta. Cavalos que nunca viram elefantes não suportam o cheiro nem o barulho. Sem Massinissa e Lélio, Cipião perde a sua maior vantagem.',o:[[['Salvar a cavalaria','Trombetas, dardos e espaço para recuar']],[['Atropelar as alas','Derrube a cavalaria antes que ela dê a volta']]]},
+cav:{h:'09:50',day:'Manhã',l:'As alas',d:58,t:'As alas de cavalaria',c:'A confusão dos elefantes deixou aberta a ala de Tiqueu. Massinissa e Lélio carregam ao mesmo tempo, um em cada ponta. Cipião tem mais cavaleiros do que Aníbal, algo raro nesta guerra.',
+ real:'As duas alas de Cartago fugiram, e os romanos foram atrás até sumir de vista. Alguns historiadores acham que Aníbal queria exatamente isso.',
+ o:[[['Perseguir até longe','Tirar os cavaleiros de Cartago da batalha'],['Bater e voltar logo','Atacar Aníbal pelas costas já, com os veteranos descansados. Abre uma fase nova',()=>S.flags.early=1],['Segurar nas pontas','A cavalaria não persegue e protege os flancos',()=>S.flags.keep=1]],
+    [['Fugir e levar os romanos para longe','Trocar a cavalaria por tempo'],['Lutar até o fim','Nenhum cavaleiro abandona o campo',()=>S.flags.fight=1],['Veteranos nas pontas','Dois blocos da terceira linha socorrem as alas',()=>{S.flags.vw=1;moveTo(un('Veteranos da Trébia'),130,650);moveTo(un('Veteranos do Brútio'),865,650)}]]]},
+mar:{h:'10:25',day:'Manhã',l:'O golpe cedo',d:64,alt:1,t:'O martelo cedo demais',c:'Isto não aconteceu em 202 a.C. A cavalaria romana voltou antes da hora e cai sobre a retaguarda de Aníbal. Só que os veteranos estão ali parados, descansados e esperando.',o:[[['Quebrar a terceira linha','Se funcionar, a batalha acaba cedo']],[['Meia-volta, veteranos','Receber os cavalos com escudos']]]},
+lin:{h:'11:00',day:'Fim da manhã',l:'As primeiras linhas',d:88,t:'Linha contra linha',c:'Agora é a infantaria. Lígures, gauleses, iberos e mouros avançam contra os hastados. Atrás deles, os cidadãos de Cartago e os líbios esperam parados. A terceira linha, os veteranos da Itália, fica quase 200 metros para trás.',
+ real:'Os mercenários lutaram bem, mas não receberam ajuda. Quando recuaram, a segunda linha baixou as lanças contra eles. Depois ela também cedeu, sob os hastados e os príncipes.',
+ o:[[['Hastados na frente','Os príncipes entram quando eles cansarem'],['Hastados e príncipes juntos','Mais força agora, mais cansaço depois',()=>S.flags.both=1],['Recuar devagar','Ceder terreno e cansar o inimigo',()=>{S.flags.slow=1;typ('hast').forEach(u=>{moveTo(u,u.cx,398);u.lane=false})}]],
+    [['Uma linha de cada vez','Cansar os romanos e guardar os veteranos'],['As duas linhas juntas','Os cidadãos de Cartago avançam com os mercenários',()=>S.flags.two=1],['Veteranos já','Gastar a reserva cedo para romper o centro',()=>S.flags.vet=1]]]},
+vet:{h:'12:40',day:'Meio-dia',l:'Os veteranos',d:66,t:'O campo coberto de corpos',c:'As duas primeiras linhas de Aníbal se desfizeram. Entre os exércitos, o chão está tão cheio de mortos que mal dá para marchar. Cipião toca a retirada dos hastados e refaz tudo em uma linha só. Do outro lado, os veteranos de Aníbal ainda não lutaram.',
+ real:'As duas linhas eram parecidas em número, ânimo e armas, e lutaram por muito tempo sem vencedor.',
+ o:[[['Uma linha só, mais larga','Hastados no centro, príncipes e triários nas pontas'],['Atacar sem parar','Aproveitar o embalo com os homens cansados. Abre uma fase nova',null,'con'],['Esperar a cavalaria','Ficar no lugar e ganhar tempo',()=>S.flags.wait=1]],
+    [['Esperar com os veteranos','Deixar os romanos virem, cansados'],['Atacar enquanto eles se arrumam','Os veteranos caem sobre uma linha desfeita. Abre uma fase nova',null,'con'],['Salvar o exército','Retirar os veteranos para Hadrumeto',null,'ret']]]},
+con:{h:'12:20',day:'Meio-dia',l:'O contra-ataque',d:70,alt:1,t:'O contra-ataque dos veteranos',c:'Isto não aconteceu em 202 a.C. Os hastados estão espalhados, perseguindo fugitivos entre os mortos, quando os veteranos de Aníbal avançam em ordem fechada.',o:[[['Segurar até os príncipes chegarem','Os hastados pagam pelo atraso']],[['Romper o centro','Antes que a cavalaria romana volte']]]},
+cer:{h:'14:10',day:'Tarde',l:'A volta da cavalaria',d:62,t:'Poeira no horizonte',c:'As duas linhas continuam presas uma à outra. Então aparece poeira atrás do exército de Aníbal. Massinissa e Lélio largaram a perseguição e estão voltando.',
+ real:'A cavalaria atacou pelas costas e a linha de Aníbal se desfez. Políbio fala em 20 mil mortos e quase outros tantos presos. Aníbal escapou com poucos cavaleiros.',
+ o:[[['Pelas costas de Aníbal','Bigorna na frente, martelo atrás'],['Pelas duas pontas','Fechar o cerco para ninguém escapar',()=>S.flags.ends=1]],
+    [['Aguentar no lugar','Romper Cipião antes que os cavalos cheguem'],['Virar as últimas filas','Dois blocos encaram a cavalaria',()=>S.flags.face=1],['Abrir caminho com Aníbal','Salvar o general e quem puder seguir',()=>S.flags.brk=1]]]},
+aco:{h:'15:00',day:'Tarde',l:'O acampamento',d:74,alt:1,t:'Escudos no portão',c:'Isto não aconteceu em 202 a.C. A linha romana se partiu e os sobreviventes recuaram até a paliçada. Se o portão cair, não há frota por perto nem outro exército romano na África.',o:[[['Todos no portão','Triários na frente, Cipião no meio'],['Cipião se salva','O general parte para a costa. A tropa sente o golpe',()=>{S.flags.esc=1;fall(hero('cip'),'Cipião deixa o campo',true)}]],[['Tomar o portão','Usar tudo o que restou'],['Oferecer passagem até o mar','Deixar Roma ir embora da África',()=>{S.shock[0]=1;S.lost[0]='oferta de passagem';S.flags.offer=1}]]]}};
+function rest(){for(const u of S.units){if(u.off||T[u.type].big)continue;const o=T[u.type],br=u.broken||u.n<u.n0*.3,back=Math.round(u.fled*(u.side?.4:.75)+(u.n0-u.n-u.fled)*.1);let q=0;
+  for(let i=u.s;i<u.e;i++){if(!ST[i]&&q<back){q++;ST[i]=1;u.n++;HP[i]=o.hp*.8;TG[i]=JT[i]=-1}if(ST[i])HP[i]=Math.min(o.hp,HP[i]+o.hp*.3)}
+  u.fled=0;u.broken=false;u.esc=0;u.ln=u.n;u.el=0;u.rage=0;u.flk=u.mel=u.tr=0;u.tn=0;u.ks=0;u.way=null;u.area=null;u.man=false;u.sd=0;u.fat*=.62;u.mor=clamp(u.mor+20,46,DISC[u.type]);u.karr=!!(o.cav&&o.jav||o.lt);u.wall=!!o.sh}
+ S.shock=[S.shock[0]*.4,S.shock[1]*.4];S.arrows=[];S.fires=[];S.brk=[];S.gaps=[]}
+function startPhase(id,c){const p=PH[id];S.ph=id;S.pt=0;S.wait=false;S.ask=null;S.done=0;S.ent=0;S.ev={};S.k0=[...S.kills];S.e0=S.ek;
+ const side=S.me==2?0:S.me,o=p.o[side][c]||p.o[side][0];if(c>0||p.alt)S.fate=false;S.path.push({id,c,alt:!!p.alt||c>0,n:o[0]});if(o[2])o[2]();
+ if(o[3]){if(PH[o[3]]){S.path.pop();S.queue=S.queue.filter(z=>z!=id&&!(o[3]=='ala'&&z=='cav'));deploy(o[3]);S.wait=true;S.ask={next:o[3],rep:null,skip:true}}else end(o[3]);return}
+ if(id=='par'){S.wait=true;S.ask={next:'ele',rep:null};return}
+ S.fm=S.fate?{ele:[1,.45],cav:[1.1,.25],lin:[.4,.08],vet:[.045,.022],cer:[.95,.07]}[id]:(m=>S.me==0?[.62*m,.29*m]:[.56*m,.34*m])({ele:1.4,ala:1.3,cav:1.5,mar:1.2,vet:.8,con:.95,cer:.95,aco:1}[id]||1);
+ S.flags.chase=0;S.flags.rear=0;S.flags.rout=0;if(id=='con')S.fm=S.me==1?[.4,.52]:[.55,.38];S.launch=2.5;say(p.t,500,430)}
+function launch(){const id=S.ph,go=(us,f)=>us.forEach((u,k)=>{if(!u.man&&!u.broken&&u.n)assault(u,f?f(u,k):u.cx)}),A=typ('elef'),M=typ('merc'),L=typ('afri'),Ve=typ('vete'),Ha=typ('hast'),Pr=typ('prin'),Tr=typ('tria'),RC=S.units.filter(u=>!u.side&&T[u.type].cav&&u.n),CC=S.units.filter(u=>u.side&&T[u.type].cav&&u.n),f=S.flags;
+ if(id=='ele'){go(A);typ('veli').forEach(u=>{if(!u.man)assault(u,u.cx)});if(f.fol)M.forEach(u=>{if(!u.man)moveTo(u,u.cx,545)});typ('fund').forEach(u=>{if(!u.man)moveTo(u,u.cx,565)});talk('ani','Soltem os elefantes!');talk('cip','Esperem. Deixem que entrem.')}
+ if(id=='ala'){A.forEach((u,k)=>{const e=k<2?un('Númidas de Massinissa'):un('Cavaleiros de Lélio');if(!u.man&&e.n)strike(u,e)});go(CC);talk('mas','Os cavalos não obedecem!');talk('han','Agora, atrás dos elefantes!')}
+ if(id=='cav'){go(RC);if(f.fight||S.me==0||S.me==2)go(CC);else CC.forEach(u=>{if(!u.man)strike(u,threat(u,900)||RC[0])});talk('mas','Meus cavaleiros, comigo!');talk('tiq','Massinissa! Hoje você paga!');talk('lel','Pela direita deles!')}
+ if(id=='mar'){f.rear=1;RC.forEach((u,k)=>{enter(u);const w=u.type=='nrom';place(u,w?250+k*70:700,w?935:925,9);for(let i=u.s;i<u.e;i++)if(ST[i])Y[i]=Math.min(Y[i],985)});S.units.filter(u=>!u.side&&T[u.type].cav&&u.off).forEach((u,k)=>{enter(u);place(u,240+k*120,925,10)});go(S.units.filter(u=>!u.side&&T[u.type].cav&&u.n));Ve.forEach(u=>{if(!u.man&&S.me!=1)moveTo(u,u.cx,u.cy,[u.cx,990])});talk('mas','Pelas costas! Agora!');talk('ani','Meia-volta. Escudos.')}
+ if(id=='lin'){f.stand=!f.two&&!S.ev.go;go(M);if(!f.slow)Ha.forEach(u=>{if(!u.man)assault(u,u.cx)});if(f.both)go(Pr);if(f.two)go(L);if(f.vet)go(Ve);talk('vis','Por Magão! Em frente!');talk('dec','Dardos! Agora as espadas!')}
+ if(id=='vet'){if(!f.wait)go(S.units.filter(u=>!u.side&&T[u.type].sh&&u.n));if(f.wait||S.me!=1||S.fate)go(Ve.concat(M,L));talk('cip','Passo a passo. Juntos.');talk('ani','Vocês cruzaram os Alpes. Fiquem firmes.')}
+ if(id=='con'){go(Ve);go(M.concat(L));Ha.forEach((u,k)=>{if(!u.man)moveTo(u,u.cx+R(-40,40),520)});talk('ani','Agora! Antes que fechem a linha!');talk('dec','Voltem! Voltem para a linha!')}
+ if(id=='cer'){go(S.units.filter(u=>!u.side&&T[u.type].sh&&u.n));go(Ve.concat(M,L));if(f.face)[Ve[0],Ve[Ve.length-1]].forEach(u=>{if(u&&!u.man)moveTo(u,u.cx,600,[u.cx,990])});if(f.brk){const u=un('Veteranos de Canas');const h=hero('ani');h.man=true;h.uid=-1;h.tx=h.x;h.ty=560;if(u.n&&!u.man)march(u,[[500,700],[470,850],[460,985]])}talk('ani','Aguentem! Eles também estão no limite!');talk('cip','Estão vindo. Segurem mais um pouco!')}
+ if(id=='aco'){go(Ve.concat(L,M));go(CC);talk('cip','Ninguém passa deste portão!');talk('ani','Cinquenta passos e a guerra acaba!')}}
+const heavy=s=>S.units.filter(u=>u.side==s&&T[u.type].sh),str=s=>{let n=0,m=0;for(const u of heavy(s)){m+=u.n0;if(!u.broken)n+=u.n*(.6+u.mor/250)*(1-u.fat*.003)*(T[u.type].hp/2.6)}return n};
+function phase(){const id=S.ph;if(!id||id=='par')return;const p=PH[id];if(S.launch&&S.pt>S.launch){S.launch=0;launch()}if(S.launch)return;const Fa=S.fate,f=S.flags,E=S.ev,el=typ('elef').reduce((a,u)=>a+u.n,0),RC=S.units.filter(u=>!u.side&&T[u.type].cav),CC=S.units.filter(u=>u.side&&T[u.type].cav),live=u=>u.n&&!u.broken;
+ const lost=heavy(0).filter(u=>!live(u)).length,vb=typ('vete').filter(live).length;let r=null;
+ if(lost>=7&&id!='aco'&&!Fa)return close('in');
+ if(id=='ele'||id=='ala'){
+  if(!E.t&&S.pt>(id=='ele'?5.5:9)&&S.me!=0){E.t=1;trumpet(id=='ele'?1:.7);if(id=='ele'&&!f.fol)talk('cip','Trombetas! Batam nos escudos!')}
+  if(!E.t&&S.me==0&&(Fa&&S.pt>5.5)){E.t=1;trumpet(1)}
+  if(id=='ele'&&E.t&&!E.w){E.w=1;const u=un('Elefantes da esquerda');if(Fa||rnd()<.6){let k=0;for(let i=u.s;i<u.e;i++)if(ST[i]&&k++<7)panic(i,'tras');say('Elefantes correm contra os númidas de Tiqueu!',150,560);talk('tiq','Tirem esses bichos daqui!')}}
+  if(id=='ele'&&f.fol&&!E.m&&S.pt>12){E.m=1;typ('merc').forEach(u=>{if(!u.man)assault(u,u.cx)})}
+  if(id=='ala'&&!E.v&&S.pt>6){E.v=1;typ('veli').forEach((u,k)=>{if(!u.man){const e=typ('elef')[k?2:0];if(e)strike(u,e)}})}
+  if(!S.done&&(!el||S.pt>p.d)){S.done=S.pt;if(el)S.units.forEach(u=>{if(T[u.type].big)for(let i=u.s;i<u.e;i++)if(ST[i])panic(i,'tras')});say(el?'Os últimos elefantes fogem':'Não há mais elefantes no campo',500,430);if(id=='ele')typ('merc').forEach(u=>{if(!u.man)moveTo(u,u.cx,610)})}
+  if(S.done&&S.pt-S.done>(el?7:3)){if(id=='ala'){f.nocav=RC.filter(live).length<2;if(!f.nocav)f.keep=0}r=id=='ala'?(f.nocav?'y':'x'):'held'}}
+ else if(id=='cav'){const fl=!f.fight&&!f.vw,cb=CC.filter(live).length,rb=RC.filter(live).length;
+  if(fl&&(Fa||S.me!=0)&&S.pt>19&&!E.f){E.f=1;S.brk=['ntiq','ccar'];CC.forEach(u=>{if(!u.man&&live(u)){u.broken=true;u.ord='flee';u.way=null}});say('A cavalaria de Cartago foge para o sul',500,640);talk('ani','Deixem que os persigam. Para bem longe.')}
+  if(!cb&&!E.c){E.c=S.pt;if(!f.keep&&!f.early){f.chase=1;RC.forEach(u=>{if(live(u)&&!u.man)march(u,[[u.cx<500?110:880,760],[u.cx<500?150:850,1010]])});say('Massinissa e Lélio perseguem os fugitivos',500,760)}else if(f.early)say('A cavalaria romana dá meia-volta',500,700)}
+  RC.forEach(u=>{if(E.c&&u.n&&u.cy>930&&!f.keep)leave(u)});
+  if(!rb&&!RC.some(u=>u.off)){f.nocav=1;r='y'}
+  else if(E.c&&(S.pt-E.c>17||!RC.some(u=>u.n&&!u.broken)||f.keep&&S.pt-E.c>5||f.early&&S.pt-E.c>6)){if(!f.keep)RC.forEach(u=>live(u)&&leave(u));r='held'}
+  else if(S.pt>p.d+22){f.keep=1;r='x'}}
+ else if(id=='mar'){const rb=RC.filter(live).length;if(!vb)r='vitR';else if(!rb||S.pt>p.d){f.nocav=rb<2;f.keep=rb>=2;r=vb<3?'x':'y'}}
+ else if(id=='lin'){const mb=typ('merc').filter(live).length,ab=typ('afri').filter(live).length;
+  if(Fa){if(S.pt>24)S.brk=['merc'];if(S.pt>26&&!E.b){E.b=1;typ('merc').forEach(u=>u.mor=Math.min(u.mor,30))}if(S.pt>62)S.brk=['merc','afri'];if(S.pt>64&&!E.b2){E.b2=1;typ('afri').forEach(u=>u.mor=Math.min(u.mor,28))}}
+  if(mb<=1&&!E.m){E.m=1;if(S.me==1&&!f.two){S.ask={mid:'mur'};S.wait=true}else mur(0)}
+  if(E.m&&!E.p&&S.pt>(E.mt||0)+9){E.p=1;if(!f.both){if(S.me==0){S.ask={mid:'pri'};S.wait=true}else pri(0)}}
+  if(!mb&&!ab&&!S.done){S.done=S.pt;say('As duas primeiras linhas de Aníbal se desfizeram',500,560);S.units.forEach(u=>{if(!u.side&&live(u)&&!u.man&&T[u.type].sh)moveTo(u,u.cx,Math.min(u.cy,520))})}
+  if(S.done&&S.pt-S.done>4)r='held';else if(!vb&&!mb&&!ab)r='vitR';else if(S.pt>p.d+20)r='x'}
+ else if(id=='vet'||id=='con'){if(!vb&&!typ('afri','merc').some(live))r='vitR';else if(id=='con'&&!E.p&&S.pt>13){E.p=1;typ('prin','tria').forEach(u=>{if(!u.man)assault(u,u.cx)});say('Príncipes e triários chegam para fechar a linha',500,430)}else if(S.pt>p.d)r='held'}
+ else if(id=='cer'){
+  if(!E.c&&S.pt>5){E.c=1;f.rear=1;let k=0;RC.forEach(u=>{if(u.off)enter(u);if(!u.n)return;const w=u.type=='nrom',x=f.ends?(w?40:960):w?250+k*90:690+(k%2)*90;place(u,x,f.ends?700+30*k:950-(k%2)*26,f.ends?6:10);k++;if(!u.man)assault(u,f.ends?x:u.cx)});if(k){say('A cavalaria volta pelas costas de Aníbal!',480,930);talk('mas','Por aqui! Eles estão de costas!');S.heat=[480,800]}}
+  if(Fa&&S.pt>26&&!E.b){E.b=1;S.brk=['vete','merc','afri'];S.units.forEach(u=>{if(u.side&&u.n)u.mor=Math.min(u.mor,33)})}
+  if(Fa&&S.pt>40&&!E.b2){E.b2=1;S.units.forEach(u=>{if(u.side&&live(u))u.mor=15})}
+  if(!E.g&&(vb<=1||f.brk&&S.pt>14)&&hero('ani').alive&&!hero('ani').out){E.g=1;const h=hero('ani');h.man=true;h.uid=-1;h.tx=430;h.ty=960;f.go=1;talk('ani','Quem puder, comigo.');say('Aníbal deixa a linha com poucos cavaleiros',h.x,h.y)}
+  if(f.go&&hero('ani').alive&&hero('ani').y>940&&!hero('ani').out){hero('ani').out=true;f.fug=1}
+  if(!vb&&!typ('afri','merc').some(live)&&(f.fug||!hero('ani').alive||S.pt>p.d))r='vitR';else if(f.fug&&f.brk)r='fug';else if(S.pt>p.d+14)r='x'}
+ else if(id=='aco'){if(S.ent>=26||lost>=heavy(0).length)r='in';else if(!vb&&!typ('afri','merc').some(live)||S.pt>p.d)r='held'}
+ if(r)close(r)}
+function mur(c){S.ev.mt=S.pt;S.flags.stand=0;const L=typ('afri'),M=typ('merc');if(c){S.fate=false;S.path.push({id:'mur1',alt:true,n:c==1?'Os mercenários passam pela segunda linha':'Todos avançam'})}
+ if(c==0){L.forEach(u=>{if(!u.man)assault(u,u.cx)});say('A segunda linha baixa as lanças: ninguém passa!',500,600);S.shock[1]+=.15;S.lost[1]='briga entre as linhas'}
+ else if(c==1){M.forEach(u=>{u.broken=false;u.esc=0;u.mor=46;u.fat*=.7;moveTo(u,u.cx<500?120:880,690)});L.forEach(u=>{u.mor-=8;if(!u.man)assault(u,u.cx)});say('Os mercenários se refazem atrás da linha',500,680)}
+ else{L.concat(typ('vete')).forEach(u=>{if(!u.man)assault(u,u.cx)});talk('ani','Tudo ou nada. Em frente!')}}
+function pri(c){if(c){S.fate=false;S.path.push({id:'pri1',alt:true,n:c==1?'Príncipes e triários juntos':'Troca de linhas'})}const P_=typ('prin'),H_=typ('hast');
+ if(c==2){H_.forEach(u=>{if(!u.man){moveTo(u,u.cx,330);u.fat*=.6}});P_.forEach(u=>{if(!u.man){moveTo(u,u.cx,455)}});say('Os hastados passam para trás, os príncipes assumem',500,440);return}
+ P_.forEach(u=>{if(!u.man)assault(u,u.cx)});say('Os príncipes entram na luta',500,430);if(c==1)typ('tria').forEach(u=>{if(!u.man)assault(u,u.cx)})}
+function close(r){const id=S.ph,f=S.flags,l=S.path[S.path.length-1];l.r=r;const rep={id,r,k:[S.kills[0]-S.k0[0],S.kills[1]-S.k0[1]],e:S.ek-S.e0};S.queue=S.queue.filter(z=>z!=id);
+ if(id=='aco')return end(r=='in'?'cart':'mir');if(r=='in')return ask('aco',rep);if(r=='fug')return end('fug');if(r=='vitR')return end(S.fate?'zama':id=='mar'?'cedo':id=='con'?'con':'zama');
+ if(id=='ala')S.queue=S.queue.filter(z=>z!='ele'&&z!='cav');if(id=='cav'&&f.early&&!f.nocav)return ask('mar',rep);if(id=='con'||id=='vet')S.queue=S.queue.filter(z=>z!='vet'&&z!='con');
+ if(f.nocav||f.keep&&id!='vet'&&id!='con')if(f.nocav)S.queue=S.queue.filter(z=>z!='cer');
+ S.queue.length?ask(S.queue[0],rep):fim()}
+function fim(){const a=str(0),b=str(1);if(S.fate)return end('zama');end(a>b*1.25?'zama':b>a*1.25?'cartV':'emp')}
+function ask(next,rep,skip){rest();if(next=='cer')for(const h of S.heroes)if(h.away){h.out=false}deploy(next);if(next=='cer')for(const h of S.heroes)if(h.away){h.x=h.id=='mas'?400:640;h.y=985}S.wait=true;S.ask={next,rep,skip}}
+function end(k){const f=S.flags,cd=f.cipDead,ad=f.aniDead;let t,p,s=0;
+ if(k=='paz'){t='A paz de Zama';p='Cipião aceita as ilhas e a Hispânia. Os exércitos se separam sem lutar. Aníbal volta para casa invicto na África, e Roma vai se perguntar por muito tempo se ganhou ou perdeu.'}
+ else if(k=='paz2'){t='Aníbal entrega a frota';p='Prata, navios e províncias no lugar de homens. Cipião aceita: é quase tudo o que ele pediria depois de vencer. Cartago perde o império e guarda o seu exército.';s=1}
+ else if(k=='ret'){t='O exército salvo';p='Aníbal marcha para Hadrumeto com os veteranos inteiros. Roma ficou com o campo, mas não com a guerra. A paz que vem agora será bem mais cara para Cipião.';s=1}
+ else if(k=='cedo'){t='A batalha acaba cedo';p='Cercados antes do meio-dia, os veteranos de Aníbal cedem. O golpe que em Canas foi dele, agora é de Cipião.'}
+ else if(k=='con'){t='O contra-ataque quebrou';p='Os príncipes e os triários chegaram a tempo. Os últimos veteranos da Itália ficam no campo, e Cartago não tem mais quem a defenda.'}
+ else if(k=='fug'){t='Aníbal abre caminho';p='O general rompe o cerco e escapa com parte dos veteranos. A batalha está perdida, mas Cartago ainda tem com quem negociar.';s=1}
+ else if(k=='zama'){if(S.fate){t='Zama, como em 202 a.C.';p='Sem mudanças suas, tudo seguiu o relato de Políbio. Cartago perdeu a frota, as províncias e o direito de fazer guerra sem licença. Cipião voltou para Roma com um novo nome: Africano.'}
+  else{t=cd?'Uma vitória sem Cipião':ad?'Aníbal cai em Zama':'Vitória de Roma';p=cd?'A linha de Aníbal cedeu, mas Roma enterra o general que a trouxe até aqui.':ad?'Aníbal morre no campo, com os homens que cruzaram os Alpes com ele. Cartago se rende em poucos dias.':'O resultado lembra o de 202 a.C., por outro caminho. Cartago vai ter que aceitar a paz de Roma.'}}
+ else if(k=='emp'){t='A noite cai em Zama';p='Ninguém venceu. Os dois exércitos acendem fogueiras à vista um do outro, sem forças para outro dia. Desta vez, a conversa entre os dois generais pode terminar diferente.';s=S.me==1?1:0}
+ else if(k=='mir'){t='O portão aguentou';p='A linha caiu, mas a paliçada não. Os restos do exército romano chegam à costa. Roma vai ter que mandar outro.'}
+ else if(k=='cartV'){t='Vitória de Aníbal';p='Sem cavalaria para salvá-lo, Cipião recua para a costa. Dezesseis anos depois dos Alpes, Aníbal vence de novo, agora em casa.';s=1}
+ else{t=f.esc?'Cipião foge para o mar':'O acampamento caiu';p=(cd?'Cipião morre entre os triários. ':'')+'Roma perde o seu único exército na África. Cartago respira, e o Mediterrâneo segue com dois donos.';s=1}
+ S.over={side:s,t,p}}
+
+</script>
+
+<script>
+{
+// ---------- Tela, comandos e som ----------
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d',{alpha:false}),TS=2.6;
+const mk=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e};
+const land=mk(W*TS,H*TS),lc=land.getContext('2d');
+let selH=null;let mode=2,sel=[],multi=false,aim=null,cam={x:500,y:440,z:1},film=true,play=true,speed=1,vw=1,vh=1,dpr=1,drag=null,last=0,acc=0,focus=null,snd=true,ac=null,demo=true,shake=0,newsT=0,newsP=null;
+// arte renderizada
+const IM={},SRC={land:'land.jpg',torch:'torch.jpg',sheet:'sheet.webp',icons:'icons.webp',puff:'puff.webp',fire:'fire.webp',ele:'ele.webp',title:'title.jpg'};for(const k of['cip','lel','mas','dec','ani','tiq','han','vis'])SRC[k]='b_'+k+'.jpg';
+let ok=0;const nI=Object.keys(SRC).length,loadAll=Promise.all(Object.entries(SRC).map(([k,f])=>new Promise(z=>{const i=new Image;IM[k]=i;i.onload=i.onerror=()=>{$('ldb').style.width=++ok/nI*100+'%';z()};i.src='art/'+f})));
+function paintLand(){lc.setTransform(TS,0,0,TS,0,0);lc.drawImage(IM.land,0,0,W,H)}
+const CL=72,ROW={hast:0,prin:1,tria:2,veli:3,ital:4,nrom:5,fund:6,merc:7,afri:8,vete:9,ntiq:10,ccar:11,gcip:12,glel:13,gmas:14,gani:15,gtiq:16,ghan:17},ICO={...ROW,elef:12},DR=18,HROW={cip:'gcip',lel:'glel',mas:'gmas',dec:'hast',ani:'gani',tiq:'gtiq',han:'ghan',vis:'merc'};
+let dust=[],lastDust=0;
+const FD=new Uint8Array(MAX),FW=new Uint8Array(MAX),FX=new Float32Array(MAX),FY=new Float32Array(MAX),BK=new Int32Array(1100),BN=new Int32Array(MAX);
+let sheetT=null,tp=-9;// luz do dia: hora -> cor
+const DAY=[[0,96,116,172],[330,100,120,176],[420,226,196,190],[520,236,238,246],[720,255,252,244],[900,255,246,226],[1000,255,226,192],[1060,244,196,166],[1120,150,132,164],[1170,96,116,172],[1440,96,116,172]];
+const gradeAt=m=>{m=clamp(m,0,1439);let k=0;while(DAY[k+1][0]<=m)k++;const a=DAY[k],b=DAY[k+1],q=(m-a[0])/(b[0]-a[0]);return[1,2,3].map(i=>a[i]+(b[i]-a[i])*q)};
+let eleT=null;const mulT=(im,c0,q)=>{const e=c0||mk(im.width,im.height),g=e.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,im.width,im.height);g.drawImage(im,0,0);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${q.map(v=>v|0)})`;g.fillRect(0,0,im.width,im.height);g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);return e};
+function tint(p){if(Math.abs(p-tp)<9&&sheetT)return;tp=p;const q=gradeAt(p).map(v=>Math.min(255,v*.55+112));sheetT=mulT(IM.sheet,sheetT,q);eleT=mulT(IM.ele,eleT,q)}
+let dS;function deadS(){if(!dS){dS=mk(56*CL,CL);const g=dS.getContext('2d');g.drawImage(IM.sheet,0,-DR*CL);g.globalCompositeOperation='multiply';g.fillStyle='#8f7d6c';g.fillRect(0,0,56*CL,CL);g.globalCompositeOperation='destination-in';g.drawImage(IM.sheet,0,-DR*CL)}return dS}
+function sprite(g,sh,row,d,f,x,y,q){g.drawImage(sh,(d*7+f)*CL,row*CL,CL,CL,x-q/2,y-q*.78,q,q)}
+const bigS=(g,d,f,x,y,q)=>g.drawImage(eleT,f*144,d*144,144,144,x-q/2,y-q*.66,q,q);
+// soldados
+const glow=(a,b)=>{const e=mk(128,128),g=e.getContext('2d'),q=g.createRadialGradient(64,64,2,64,64,64);q.addColorStop(0,a);q.addColorStop(.3,b);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,128,128);return e};
+const gl=glow('#ffe6a8ee','#ff8a3055');
+
+function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2.5,devicePixelRatio||1);vw=r.width||1;vh=r.height||1;cv.width=vw*dpr;cv.height=vh*dpr;clampCam()}
+const minZ=()=>Math.max(vw/W,(vh-(mode==2||demo?0:$('foot').offsetHeight)-60)/H);
+function clampCam(){cam.z=clamp(cam.z,minZ(),4);const a=vw/2/cam.z,b=vh/2/cam.z;cam.x=clamp(cam.x,a,W-a);const pt=70/cam.z,pb=(mode==2||demo?0:$('foot').offsetHeight)/cam.z;cam.y=clamp(cam.y,b-pt,Math.max(b-pt,H-b+pb))}
+const toW=(px,py)=>[cam.x+(px-vw/2)/cam.z,cam.y+(py-vh/2)/cam.z];
+function stamp(){lc.setTransform(TS,0,0,TS,0,0);const d=S.dead;for(let i=0;i<d.length;i+=3){const x=d[i],y=d[i+1],s=d[i+2];
+  if(s==2){lc.strokeStyle='#d8cfae66';lc.lineWidth=.5;lc.beginPath();lc.moveTo(x,y);lc.lineTo(x+1,y-3);lc.stroke()}
+  else if(s==4){lc.fillStyle='#4a100c44';lc.beginPath();lc.ellipse(x,y,13,8,0,0,7);lc.fill();lc.drawImage(IM.ele,((x*7|0)%7)*144,8*144,144,144,x-24,y-26,48,48)}
+  else if(s==3){const q=lc.createRadialGradient(x,y,2,x,y,36);q.addColorStop(0,'#0f0d0aee');q.addColorStop(1,'#0000');lc.fillStyle=q;lc.fillRect(x-36,y-30,72,60)}
+else{const g=lc;g.fillStyle='#4a100c55';g.beginPath();g.ellipse(x+1,y+1,R(2,4.500),R(1.500,2.600),0,0,7);g.fill();g.drawImage(deadS(),((R(0,28)|0)+(s?28:0))*CL,0,CL,CL,x-8,y-8,16.500,16.500)}}d.length=0}
+function flag(u,own){const x=u.cx,y=u.cy-4,k=1/cam.z,s=sel.includes(u);c.save();c.translate(x,y);c.scale(k,k);c.fillStyle='#0008';c.fillRect(-1,-26,3,27);c.fillStyle='#e8dcc0';c.fillRect(-1,-27,2,27);c.fillStyle=u.broken?'#8a8a80':u.side?'#a67cf0':'#e0566f';const wv=Math.sin(performance.now()/260+u.id)*1.600;c.beginPath();c.moveTo(1,-28);c.bezierCurveTo(8,-31+wv,14,-25-wv,23,-28);c.quadraticCurveTo(19,-21,23,-15);c.bezierCurveTo(14,-12-wv,8,-17+wv,1,-14);c.fill();if(s){c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+ c.lineCap='round';c.lineWidth=4;c.strokeStyle='#000a';c.beginPath();c.moveTo(4,-9);c.lineTo(20,-9);c.stroke();c.lineWidth=2.600;c.strokeStyle=mc(u);c.beginPath();c.moveTo(4,-9);c.lineTo(4+16*u.mor/100,-9);c.stroke();c.lineCap='butt';
+ c.fillStyle='#14191a';const t=T[u.type];if(t.big){c.beginPath();c.ellipse(10,-22,5.500,4,0,0,7);c.fill();c.beginPath();c.arc(15.500,-23.500,2.800,0,7);c.fill();c.fillRect(6,-20,2,5);c.fillRect(11,-20,2,5);c.lineWidth=1.600;c.strokeStyle='#14191a';c.beginPath();c.moveTo(17.500,-23);c.quadraticCurveTo(20,-20,18.500,-16);c.stroke()}else if(t.cav){c.beginPath();c.moveTo(5,-16.500);c.lineTo(6.500,-22);c.lineTo(11,-26);c.lineTo(12.500,-23);c.lineTo(15,-21);c.lineTo(13.500,-19.500);c.lineTo(10.500,-20);c.lineTo(12,-16.500);c.fill()}else if(t.rg&&!t.jav){c.lineWidth=1.600;c.strokeStyle='#14191a';c.beginPath();c.arc(5,-20.5,4.500,-1.3,1.3);c.moveTo(4,-20.5);c.lineTo(13,-20.5);c.stroke()}else{c.fillRect(7,-25,2,9);c.fillRect(4.500,-19,7,1.600)}c.restore()}
+function draw(){
+ const z=cam.z*dpr,ox=cv.width/2-(cam.x+R(-shake,shake))*z,oy=cv.height/2-(cam.y+R(-shake,shake))*z,x0=cam.x-vw/2/cam.z-8,x1=cam.x+vw/2/cam.z+8,y0=cam.y-vh/2/cam.z-8,y1=cam.y+vh/2/cam.z+8;
+ if(S.dead.length)stamp();
+ c.setTransform(z,0,0,z,ox,oy);c.fillStyle='#10181a';c.fillRect(x0,y0,x1-x0,y1-y0);c.drawImage(land,0,0,W,H);
+ const p=clock(),gq=gradeAt(p),dk=clamp((205-gq[0])/110,0,1);tint(p);c.globalCompositeOperation='multiply';c.fillStyle=`rgb(${gq.map(v=>v|0)})`;c.fillRect(x0,y0,x1-x0,y1-y0);
+ c.globalCompositeOperation='lighter';const fl=performance.now()/90;c.globalAlpha=(.1+dk*.9)*(.74+.07*Math.sin(fl*.7)+.05*Math.sin(fl*1.900));c.drawImage(IM.torch,0,0,W,H);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ // formação escolhida
+ for(const u of sel){c.fillStyle='#ffe08a77';c.beginPath();for(let i=u.s;i<u.e;i++)if(ST[i]){c.moveTo(X[i]+3.4,Y[i]);c.ellipse(X[i],Y[i],3.4,2.300,0,0,7)}c.fill();if(u.ord=='line'){c.fillStyle='#f0c96a99';for(let i=u.s;i<u.e;i+=2)if(ST[i]&&Math.abs(SX[i]-X[i])+Math.abs(SY[i]-Y[i])>12)c.fillRect(SX[i]-1,SY[i]-1,2,2)}if(u.area){c.strokeStyle='#f0c96a';c.lineWidth=1.500/cam.z;c.beginPath();c.ellipse(u.area.x,u.area.y,27,21,0,0,7);c.stroke()}if(u.tu>=0&&S.units[u.tu].n){const e=S.units[u.tu];c.strokeStyle='#f0c96a';c.lineWidth=1.500/cam.z;c.beginPath();c.arc(e.cx,e.cy,24,0,7);c.moveTo(u.cx,u.cy);c.lineTo(e.cx,e.cy);c.stroke()}}
+ // tropas, ordenadas de trás para a frente
+ BK.fill(-1);for(const u of S.units){if(!u.n)continue;
+  for(let i=u.s;i<u.e;i++){if(!ST[i])continue;const x=X[i],y=Y[i];if(x<x0||x>x1||y<y0||y>y1+9)continue;const b=y|0;BN[i]=BK[b];BK[b]=i}}
+ const wf=(performance.now()/130)|0;for(let b=0;b<1100;b++)for(let i=BK[b];i>=0;i=BN[i]){const u=S.units[U[i]],t=T[u.type],x=X[i],y=Y[i];if(t.big){const dx=x-FX[i],dy=y-FY[i],m=dx*dx+dy*dy;if(m>.35){if(m<900)FD[i]=Math.round(Math.atan2(dx,dy)/.7854)&7;FX[i]=x;FY[i]=y;FW[i]=16;if(rnd()<.16)dust.push([x+R(-7,7),y+2,0,R(8,15)])}else if(FW[i])FW[i]--;else FD[i]=Math.round(Math.atan2(u.fx,u.fy)/.7854)&7;bigS(c,FD[i],TG[i]==1?5+(wf+i>>2&1):FW[i]?1+((wf>>1)+i&3):0,x+(PN[i]?Math.sin(wf+i)*.8:0),y,50);if(HIT[i]>0){c.fillStyle='#c8201acc';c.beginPath();c.arc(x+(i%7-3),y-10,1.700,0,7);c.fill()}continue}const dx=x-FX[i],dy=y-FY[i],m=dx*dx+dy*dy;let f=0;
+  if(m>.5){if(m<900)FD[i]=Math.round(Math.atan2(dx,dy)/.7854)&7;FX[i]=x;FY[i]=y;FW[i]=14;if(t.cav&&rnd()<.035)dust.push([x+R(-4,4),y+1,0,R(5,10)])}else if(FW[i])FW[i]--;
+  const e=TG[i];if(e>=0&&ST[e]&&(X[e]-x)**2+(Y[e]-y)**2<150){FD[i]=Math.round(Math.atan2(X[e]-x,Y[e]-y)/.7854)&7;f=MC[i]>.95?6:MC[i]<.45?5:0}
+  else if(FW[i])f=1+(wf+i&3);else{FD[i]=Math.round(Math.atan2(u.fx,u.fy)/.7854)&7;if(t.rg&&!t.jav)f=CD[i]<.7?5:CD[i]>t.cd*.78?6:0;else if(t.jav&&JT[i]>=0)f=CD[i]<.6?5:CD[i]>t.cd*.8?6:0}
+  sprite(c,sheetT,ROW[u.type],FD[i],f,x,y,t.cav?26:18);if(HIT[i]>0){c.fillStyle='#c8201acc';c.beginPath();c.arc(x+(i%5-2),y-4-(i%3),1.300,0,7);c.fill()}}
+ for(const h of S.heroes)if(h.alive&&!h.out){const dx=h.x-(h.fx??h.x),dy=h.y-(h.fy??h.y);if(dx*dx+dy*dy>.3){h.fd=Math.round(Math.atan2(dx,dy)/.7854)&7;h.fw=16}h.fx=h.x;h.fy=h.y;if(h.fw)h.fw--;const g=c.createRadialGradient(h.x,h.y,1,h.x,h.y,15);g.addColorStop(0,'#ffd976aa');g.addColorStop(1,'#ffd97600');c.fillStyle=g;c.beginPath();c.ellipse(h.x,h.y,15,10,0,0,7);c.fill();sprite(c,sheetT,ROW[HROW[h.id]],h.fw?h.fd:h.side?4:0,h.fw?1+(wf&3):0,h.x,h.y,'dec vis'.includes(h.id)?23:32)}
+ if(dust.length>170)dust.splice(0,dust.length-170);{const dT=play&&!S.wait?.016*speed:0;let k=0;for(const d of dust){d[2]+=dT;if(d[2]<1.500){const q=d[2]/1.500,r=d[3]*(.5+q);c.globalAlpha=(1-q)*.5;c.drawImage(IM.puff,((d[0]|0)&3)*128,0,128,128,d[0]-r,d[1]-r-q*7,r*2,r*2);dust[k++]=d}}dust.length=k;c.globalAlpha=1}
+ if(S.trT>0){const q=1-S.trT/2.200;c.lineWidth=2/cam.z;c.strokeStyle=`rgba(255,226,150,${(1-q)*.8})`;for(const g of[330,500,670])for(const o of[0,.25]){c.beginPath();c.arc(g,S.gapY||380,(q+o)*150,.35,2.79);c.stroke()}}
+ // projéteis
+ for(let pass=0;pass<2;pass++){c.strokeStyle=pass?'#d9fff2':'#ffe9c2';c.lineWidth=Math.max(.6,1/cam.z);c.beginPath();for(const a of S.arrows){if(a.s!=pass)continue;const h=q=>a.y+(a.ty-a.y)*q-Math.sin(q*Math.PI)*(a.j?12:42),x=a.x+(a.tx-a.x)*a.t,q=Math.max(0,a.t-.045/a.d*1.4);c.moveTo(a.x+(a.tx-a.x)*q,h(q));c.lineTo(x,h(a.t))}c.stroke()}
+ // fogo e fumaça
+ c.globalCompositeOperation='lighter';for(const f of S.fires)for(let q=0;q<12;q++){const a=q*2.4+fl*.05,r=f.r*(q%4)/4,s=R(13,24)*Math.min(1,f.t/2);const X_=f.x+Math.cos(a)*r,Y_=f.y+Math.sin(a)*r*.7;c.globalAlpha=.35;c.drawImage(gl,X_-s,Y_-s,s*2,s*2);c.globalAlpha=1;c.drawImage(IM.fire,((fl*.9+q*3)&7)*96,0,96,128,X_-s*.6,Y_-s*1.350,s*1.200,s*1.600)}
+ for(const f of S.fx){const q=f.t/f.d;if(q<.22){const r=f.r*2.4*(1-q*2);c.drawImage(gl,f.x-r,f.y-r,r*2,r*2)}}c.globalCompositeOperation='source-over';
+ for(const f of S.fx){const q=f.t/f.d;c.globalAlpha=(1-q)*.8;for(let k=0;k<5;k++){const r=f.r*(.35+q*.8),a=k*1.300+f.x;c.drawImage(IM.puff,((k+(f.x|0))&3)*128,0,128,128,f.x+Math.cos(a)*f.r*q*.8-r,f.y+Math.sin(a)*f.r*q*.5-r-(f.k=='muz'?q*18:0),r*2,r*2)}if(f.k=='hit'&&q<.6){c.fillStyle='#4a4033';for(let k=0;k<12;k++){const a=k*2.4+f.x,l=f.r*q*2.200*(.5+(k%4)/4);c.beginPath();c.arc(f.x+Math.cos(a)*l,f.y+Math.sin(a)*l*.5-Math.sin(q*5.200)*f.r*.8,1+k%3*.5,0,7);c.fill()}}}c.globalAlpha=1;
+ if(!demo&&!(mode==2))for(const u of S.units)if(u.n)flag(u);
+ if(!demo)people();
+ if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
+const clock=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
+const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
+const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
+const TB=400;function people(){const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
+ for(const h of S.heroes){if(!h.alive||h.out)continue;let ox=0,px=h.x*cam.z,py=h.y*cam.z;for(let q=0;q<5;q++){const o=put.find(o=>Math.abs(o[0]-px-ox)<46&&Math.abs(o[1]-py)<44);if(!o)break;ox=o[0]+47-px}put.push([px+ox,py]);c.save();c.translate(h.x,h.y);c.strokeStyle=selH==h?'#fff':'#f0c96a';c.lineWidth=1.600*k;if(selH==h){c.setLineDash([4*k,4*k]);c.beginPath();c.arc(0,0,h.rng,0,7);c.stroke();c.setLineDash([])}
+  c.scale(k,k);c.translate(0,-15*cam.z);const r=h.id=='cip'||h.id=='ani'?25:20;c.fillStyle='#f0c96a';c.beginPath();c.moveTo(-5,-12);c.lineTo(5,-12);c.lineTo(0,-4);c.fill();c.translate(ox,0);c.drawImage(FACE[h.id],-r,-12-r*2,r*2,r*2);if(h.hp<99){c.lineCap='round';c.lineWidth=5;c.strokeStyle='#000b';c.beginPath();c.moveTo(-15,-14);c.lineTo(15,-14);c.stroke();c.lineWidth=3;c.strokeStyle='#ff7a66';c.beginPath();c.moveTo(-15,-14);c.lineTo(-15+30*h.hp/100,-14);c.stroke();c.lineCap='butt'}
+  c.font='700 13px "Alegreya Sans",sans-serif';c.lineWidth=3.500;c.strokeStyle='#10181acc';let ny=-16-r*2;while(nm.some(o=>Math.abs(o[0]-px-ox)<100&&Math.abs(o[1]-py-ny)<13))ny-=14;nm.push([px+ox,py+ny]);c.strokeText(h.name,0,ny);c.fillStyle='#fff3d2';c.fillText(h.name,0,ny);c.restore()}
+ const said=new Set();for(const t of S.talk){if(said.has(t.h)||t.h.out||!t.h.alive)continue;said.add(t.h);c.save();c.font='700 14px "Alegreya Sans",sans-serif';const w=c.measureText(t.t).width+18,py=Math.max(150,(t.h.y-cam.y)*cam.z+vh/2-88-15*cam.z),px=clamp((t.h.x-cam.x)*cam.z+vw/2,w/2+6,vw-w/2-(py<TB?68:6));c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f1ead9';c.beginPath();c.roundRect?c.roundRect(px-w/2,py-24,w,27,13):c.rect(px-w/2,py-24,w,26);c.fill();c.fillStyle='#182325';c.fillText(t.t,px,py-6);c.restore()}}
+// som
+let nb;function audio(){if(ac||!snd)return;try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{}}
+const SN={fire:[600,1.800,.3],bow:[2600,.18,.05],clash:[4200,.09,.06],wood:[700,.3,.2]};let sc=0;
+function noise(k){if(!ac||!snd||demo||sc>5)return;sc++;if(k=='horn'||k=='elef'){const t=ac.currentTime;for(const q of k=='horn'?[0,.32,.64]:[0]){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';l.type='lowpass';l.frequency.value=k=='horn'?1500:2300;const f=k=='horn'?(q>.6?392:294):R(330,470),d=k=='horn'?(q>.6?.9:.26):.8;if(k=='elef'){o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f*1.600,t+.22);o.frequency.exponentialRampToValueAtTime(f*.8,t+d)}else o.frequency.setValueAtTime(f,t+q);g.gain.setValueAtTime(.0001,t+q);g.gain.exponentialRampToValueAtTime(k=='horn'?.09:.06,t+q+.05);g.gain.exponentialRampToValueAtTime(.0001,t+q+d);o.connect(l).connect(g).connect(ac.destination);o.start(t+q);o.stop(t+q+d+.05)}return}const[f,d,v]=SN[k],s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;l.type=f>2000?'bandpass':'lowpass';l.frequency.value=f*R(.85,1.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(l).connect(g).connect(ac.destination);s.start(t,R(0,.3));s.stop(t+d)}
+
+// ---------- painel ----------
+const mine=()=>S.units.filter(u=>u.side==mode),fmt=n=>(n*ESC).toLocaleString('pt-BR');
+function cards(){$('cards').style.setProperty('--side',mode?'var(--att)':'var(--def)');$('cards').innerHTML=mode==2?'':S.heroes.filter(h=>h.side==mode).map(h=>`<button class="gen" id="h${h.k}" data-h="${h.k}"><img src="${URL_[h.id]}" alt="">${h.name}</button>`).join('')+mine().map(u=>`<button class="card" id="u${u.id}" data-u="${u.id}"><em style="background-position:${ICO[u.type]/12*100}% 0"></em><b>${u.name}</b><small></small><i></i></button>`).join('');hud()}
+function hud(){const n=S.c;$('dN').textContent=fmt(n[0]);$('aN').textContent=fmt(n[1]);$('dB').style.width=n[0]/S.n0[0]*100+'%';$('aB').style.width=n[1]/S.n0[1]*100+'%';
+ const m=clock()|0;$('clk').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('wav').textContent=S.ent?`${S.ent*ESC} no portão`:S.ph?PH[S.ph].l:'Manhã';
+ if(mode<2&&!demo){for(const h of S.heroes){const e=$('h'+h.k);if(e)e.className='gen'+(selH==h?' sel':'')+(!h.alive||h.out?' out':'')}
+  if(selH&&!aim)$('hint').textContent=`${selH.name}, ${selH.role[0].toLowerCase()+selH.role.slice(1)}. ${!selH.alive?'Caiu em combate.':selH.out?'Fora da batalha.':'Toque no chão para mover ou numa tropa para acompanhar.'}`;
+  else if(sel.length==1&&!aim){const u=sel[0];$('hint').textContent=`${mood(u)}${u.why.length?': '+u.why.slice(0,3).join(', '):''}. ${u.man?'Sob suas ordens.':'Seguindo o capitão.'}`}}
+ if(mode<2&&!demo)for(const u of mine()){const e=$('u'+u.id);if(!e)continue;const g=T[u.type].big;e.className='card'+(sel.includes(u)?' sel':'')+(!u.n||u.broken?' out':'');e.children[2].textContent=u.off?'fora do campo':!u.n?(g?'fora da batalha':'perdidos'):(g?u.n*2:fmt(u.n))+' · '+mood(u);e.children[3].style.width=u.n/u.n0*100+'%';e.children[3].style.background=mc(u)}}
+function orders(){const o=$('ord'),h=$('hint');$('foot').hidden=mode==2||demo;if(mode==2)return;
+ const bw=sel.some(u=>T[u.type].rg&&!T[u.type].jav),jv=sel.some(u=>T[u.type].jav),sh=sel.filter(u=>T[u.type].sh),cv=sel.filter(u=>T[u.type].cav||T[u.type].lt),hf=sel.length&&sel.every(u=>u.holdFire),b=[];
+ if(selH)b.push(['none','Soltar']);if(!sel.length){if(mode==0&&S.trumps>0&&!selH)b.push(['trump','Tocar trombetas ('+S.trumps+')']);b.push(['all','Selecionar todos'])}
+ else{b.push(['none','Soltar']);if(sel.length==1)b.push(['ficha','Foto e história']);b.push(['multi','Juntar unidades',multi]);if(sh.length){b.push(['wall','Muro de escudos',sh.every(u=>u.wall)]);b.push(['lane','Corredores',sh.every(u=>u.lane)])}if(cv.length)b.push(['karr','Bater e recuar',cv.every(u=>u.karr)]);b.push(['go','Avançar']);if(bw)b.push(['area','Mirar numa área',aim=='area']);if(bw||jv)b.push(['hold',hf?'Liberar tiro':'Segurar tiro',hf]);if(bw)b.push(['free','Tiro livre']);if(sel.some(u=>u.man))b.push(['cap','Devolver ao capitão'])}
+ o.innerHTML=b.map(([k,t,on])=>`<button data-o="${k}" class="${on?'on':k=='ficha'?'sab':''}">${t}</button>`).join('');
+ h.textContent=aim=='area'?'Toque onde as flechas devem cair.':!sel.length?'Toque numa unidade sua para comandar, ou no inimigo para ver a foto e a história.':'Toque no chão para mover ou num inimigo para atacar. Arraste para abrir a linha.'}
+function touch(us){S.fate=false;us.forEach(u=>{u.man=true;u.res=false})}
+function choose(u,add){aim=null;selH=null;if(!u.n||u.broken)return;if(add)sel=sel.includes(u)?sel.filter(v=>v!=u):[...sel,u];else sel=sel.length==1&&sel[0]==u?[]:[u];orders();hud()}
+$('cards').onclick=e=>{const g=e.target.closest('[data-h]');if(g){pickH(S.heroes[g.dataset.h]);return}const b=e.target.closest('[data-u]');if(!b)return;const u=S.units[b.dataset.u];if(!multi&&sel.length==1&&sel[0]==u||!u.n){ficha(u);return}choose(u,multi&&sel.length);if(sel.includes(u))focus=[u.cx,u.cy]};
+function pickH(h){sel=[];aim=null;selH=selH==h?null:h;if(selH&&h.alive&&!h.out)focus=[h.x,h.y];orders();hud()}
+$('ord').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k)return;if(k=='ficha'){ficha(sel[0]);return}
+ if(k=='trump'){S.trumps--;S.fate=false;trumpet(1);orders();return}if(k=='all'){selH=null;sel=mine().filter(u=>u.n&&!u.broken);multi=true}if(k=='cap')sel.forEach(u=>{u.man=false;u.area=null;u.tu=-1;if(S.pt>3&&(T[u.type].cav||T[u.type].big||u.ord!='line'))assault(u,u.cx);else home(u)});if(k=='none'){selH=null;sel=[];multi=false;aim=null}if(k=='multi')multi=!multi;if(k=='area')aim=aim=='area'?null:'area';if(k=='wall'){const q=sel.filter(u=>T[u.type].sh),v=!q.every(u=>u.wall);q.forEach(u=>u.wall=v)}if(k=='lane'){const q=sel.filter(u=>T[u.type].sh),v=!q.every(u=>u.lane);q.forEach(u=>{u.lane=v;const f=v?(T[u.type].hp>3?12:18):Math.max(8,Math.min(30,u.files+6)),L=f*6+(v?(f/6-1)*18:0);setLine(u,u.cx-L/2,u.cy,u.cx+L/2,u.cy,0,u.side?-1:1)})}if(k=='karr'){const q=sel.filter(u=>T[u.type].cav||T[u.type].lt),v=!q.every(u=>u.karr);q.forEach(u=>{u.karr=v;u.ks=0;u.kt=0;u.kl=u.n})}if(k=='go')sel.forEach(u=>assault(u,u.cx));
+ if('hold free wall lane karr go'.includes(k))touch(sel);if(k=='hold'){const v=!sel.every(u=>u.holdFire);sel.forEach(u=>u.holdFire=v)}if(k=='free'){sel.forEach(u=>{u.area=null;u.tu=-1;u.holdFire=false});aim=null}
+ orders();hud()};
+// ---------- acervo: foto real e história de cada tropa ----------
+let wasP=true;Acervo.init({lados:["Lado romano", "Lado de Cartago", "Lugares e armas"],abrir:()=>{wasP=play;play=false},fechar:()=>{play=wasP;last=performance.now()},icone:k=>{const i=ICO[k];return i===undefined?null:{backgroundImage:'url(art/icons.webp)',backgroundSize:'1300% 100%',backgroundPosition:i/12*100+'% 0'}}});
+$('acvB').onclick=()=>Acervo.todos();
+const ficha=u=>Acervo.abrir(u.type);
+function under(x,y,r){let hit=null,b=26;const us=S.units.filter(u=>u.n);for(const u of us){const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}if(!hit){let q=r*r;for(const u of us)for(let i=u.s;i<u.e;i++)if(ST[i]){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=u}}}return hit}
+function olhar(x,y){const u=under(x,y,Math.max(14,20/cam.z));if(u){ficha(u);return true}return false}
+let holdT=0,held=false;const hold=f=>{clearTimeout(holdT);held=false;holdT=setTimeout(()=>{held=true;drag=null;f()},480)},unhold=()=>clearTimeout(holdT);
+function tap(px,py){if(demo)return;const[x,y]=toW(px,py);if(mode==2){olhar(x,y);return}
+ if(aim=='area'&&sel.length){sel.forEach(u=>{if(T[u.type].rg&&!T[u.type].jav){u.area={x,y};u.tu=-1;u.holdFire=false}});aim=null;orders();return}
+ const hh=S.heroes.find(h=>h.alive&&!h.out&&h.side==mode&&Math.hypot((h.x-x)*cam.z,(h.y-y)*cam.z-32-15*cam.z)<24);if(hh&&!sel.length&&!selH){pickH(hh);return}
+ let hit=null,b=26;for(const u of S.units){if(!u.n)continue;const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}
+ if(!hit){let q=(sel.length?6:14)**2;for(let i=0;i<S.N;i++)if(ST[i]&&(sel.length?S.units[U[i]].side!=mode:1)){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=S.units[U[i]]}}}
+ if(selH){const h=selH;if(h.alive&&!h.out){S.fate=false;h.man=true;if(hit&&hit.side==mode)h.uid=hit.id;else{h.uid=-1;h.tx=clamp(x,10,W-10);h.ty=y}S.fx.push({k:'o',x,y,t:0,d:.35,r:7})}return}
+ if(hit&&hit.side==mode){if(!multi&&sel.length==1&&sel[0]==hit){ficha(hit);return}choose(hit,multi&&sel.length);return}if(!sel.length){olhar(x,y);return}
+ touch(sel);let mx=0,my=0;sel.forEach(u=>{mx+=u.cx/sel.length;my+=u.cy/sel.length});
+ for(const u of sel){const dx=sel.length>1?u.cx-mx:0,dy=sel.length>1?u.cy-my:0,bow=T[u.type].rg&&!T[u.type].jav;if(hit){u.area=null;u.holdFire=false;if(bow)u.tu=hit.id;else strike(u,hit)}
+  else{if(bow)u.fw=1;moveTo(u,clamp(x+dx,20,W-20),clamp(y+dy,20,H-10),Math.hypot(x-u.cx,y-u.cy)>140&&T[u.type].cav||T[u.type].big?[x*2-u.cx,y*2-u.cy]:null)}}
+ S.fx.push({k:'o',x,y,t:0,d:.35,r:7});orders()}
+function line(a,b){touch(sel);if(a[0]>b[0])[a,b]=[b,a];const us=[...sel],n=us.length;us.sort((p,q)=>p.cx-q.cx).forEach((u,i)=>{const f=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],p=f((i+.04)/n),q=f((i+.96)/n);setLine(u,...p,...q)})}
+// toque e mouse
+const pt=new Map();let pin=null;
+cv.onpointerdown=e=>{hold(()=>{const r=cv.getBoundingClientRect(),q=pt.get(e.pointerId);if(!demo&&q&&pt.size==1)olhar(...toW(...q))});cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);film=false;focus=null;if(pt.size==2){unhold();drag=null;const[a,b]=[...pt.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}else if(pt.size==1)drag={p,s:p,mv:false,pan:e.button>0||!sel.length||aim}};
+cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);
+ if(pt.size==2&&pin){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];cam.x-=(m[0]-pin.m[0])/cam.z;cam.y-=(m[1]-pin.m[1])/cam.z;zoom(d/pin.d,m);pin={d,m}}
+ else if(drag){if(!drag.mv&&Math.hypot(p[0]-drag.s[0],p[1]-drag.s[1])<9)return;drag.mv=true;unhold();if(drag.pan){cam.x-=(p[0]-drag.p[0])/cam.z;cam.y-=(p[1]-drag.p[1])/cam.z;clampCam()}else drag.line=[toW(...drag.s),toW(...p)];drag.p=p}};
+cv.onpointerup=e=>{unhold();pt.delete(e.pointerId);if(pin){if(!pt.size)pin=null;drag=null;return}if(!drag)return;const d=drag;drag=null;if(!d.mv)tap(...d.p);else if(d.line)line(...d.line)};
+cv.onpointercancel=e=>{unhold();pt.delete(e.pointerId);drag=pin=null};cv.oncontextmenu=e=>e.preventDefault();
+function zoom(f,m){const a=toW(...m);cam.z=clamp(cam.z*f,minZ(),4);const b=toW(...m);cam.x+=a[0]-b[0];cam.y+=a[1]-b[1];clampCam()}
+cv.addEventListener('wheel',e=>{e.preventDefault();film=false;const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),[e.clientX-r.left,e.clientY-r.top])},{passive:false});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('film0').hidden){endFilm();return}if(demo||e.target.tagName=='INPUT')return;const k=e.key,v=50/cam.z;if(k==' '){e.preventDefault();$('pause').click()}if(k=='Escape'){sel=[];aim=null;orders();hud()}if(k=='ArrowLeft'||k=='a')cam.x-=v;if(k=='ArrowRight'||k=='d')cam.x+=v;if(k=='ArrowUp'||k=='w')cam.y-=v;if(k=='ArrowDown'||k=='s')cam.y+=v;if(/^Arrow|^[wasd]$/.test(k))film=false;clampCam()});
+const IC=[$('pause').innerHTML,'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>'];
+$('pause').onclick=()=>{play=!play;$('pause').innerHTML=IC[play?0:1];$('pause').ariaLabel=play?'Pausar':'Continuar'};
+$('speed').onclick=()=>{speed=speed==1?2:speed==2?4:speed==4?.5:1;$('speed').textContent=(speed==.5?'½':speed)+'×'};
+$('snd').onclick=()=>{snd=!snd;$('snd').style.opacity=snd?1:.4;audio()};
+$('film').onclick=()=>{film=!film};
+$('news').onclick=()=>{if(newsP)focus=newsP};
+// menu
+function vals(){const d=$('nd').value/100,a=$('na').value/100;$('ndo').textContent=(Math.round(29200*d/100)*100).toLocaleString('pt-BR');$('nao').textContent=(Math.round(39500*a/100)*100).toLocaleString('pt-BR');return[d,a]}
+$('nd').oninput=$('na').oninput=vals;
+let after=null;const fv=$('fv'),seen=()=>{try{return localStorage.getItem('zama_intro')}catch{return null}};
+function endFilm(){if($('film0').hidden)return;fv.pause();$('film0').hidden=true;try{localStorage.setItem('zama_intro','1')}catch{}const f=after;after=null;f&&f()}
+function playFilm(f){after=f;$('film0').hidden=false;try{fv.currentTime=0}catch{}const p=fv.play();p&&p.catch(()=>{fv.controls=true})}
+fv.onended=endFilm;fv.onerror=endFilm;$('skip').onclick=endFilm;$('intro').onclick=()=>playFilm(null);fv.onclick=()=>fv.paused?fv.play():fv.pause();
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!seen()){playFilm(()=>begin(b));return}begin(b)});
+function begin(b){const[d,a]=vals();mode=+b.dataset.m;demo=false;dica=mode==2?3:0;newBattle(d,a);S.me=mode;selH=null;dust=[];paintLand();sel=[];aim=null;multi=false;speed=1;$('speed').textContent='1×';play=true;$('pause').innerHTML=IC[0];film=mode==2;$('start').hidden=true;$('tools').hidden=false;audio();cards();orders();size();cam.z=Math.max(minZ()*1.150,1);cam.x=500;cam.y=mode==1?640:430;clampCam();S.wait=true;S.ask={next:'par'}}
+const chips=()=>S.path.map(q=>`<span>${q.alt?'<b>':''}${PH[q.id]?.t||q.n}${q.alt?PH[q.id]&&!PH[q.id].alt?': '+q.n:'':''}${q.alt?'</b>':''}</span>`).join('');
+const cast={par:['cip','ani','mas'],ele:['ani','cip','dec'],ala:['ani','mas','lel'],cav:['mas','lel','tiq','han'],mar:['mas','ani','lel'],lin:['vis','dec','cip'],vet:['ani','cip','dec'],con:['ani','dec','cip'],cer:['mas','lel','ani','cip'],aco:['cip','ani','dec']};
+const res=(q,f)=>({par:'',ele:q.e?`${q.e*2} elefantes ficaram no campo`:'os elefantes não deram conta',ala:f.nocav?'a cavalaria romana foi desfeita':'a cavalaria romana resistiu',cav:q.r=='held'?'as alas de Cartago fugiram':f.nocav?'a cavalaria romana foi desfeita':'nenhuma ala cedeu de vez',mar:q.r=='x'?'os veteranos sofreram, mas ficaram de pé':'os veteranos rechaçaram os cavalos',lin:'as duas primeiras linhas de Aníbal '+(q.r=='held'?'se desfizeram':'ainda resistem'),vet:'nenhuma linha cedeu',con:'a linha romana aguentou o choque'}[q.id]||'')
+function showAsk(){const a=S.ask,side=mode==2?0:mode;let P,opts;sel=[];selH=null;aim=null;orders();
+ const who=l=>$('phW').innerHTML=l.map(k=>hero(k)).filter(h=>h.alive&&!h.out).map(h=>`<span><img src="${URL_[h.id]}" alt=""><span><b>${h.name}</b><br>${h.role}</span></span>`).join('');
+ $('phP').innerHTML=chips();$('phR').hidden=true;
+ if(a.mid=='mur'){$('phT').textContent='Os mercenários estão recuando';$('phX').textContent='Os homens de Magão não aguentam mais e correm para a segunda linha. Se passarem, podem desorganizar os cidadãos de Cartago. Se não passarem, vão lutar contra os dois lados.';who(['vis','ani']);opts=[['Baixar as lanças','Ninguém passa pela segunda linha'],['Deixar passar','Eles se refazem atrás, mas a segunda linha se abala'],['Todos em frente','Segunda linha e veteranos entram agora']]}
+ else if(a.mid){$('phT').textContent='Os hastados estão cansados';$('phX').textContent='A primeira linha de Cartago cedeu, mas a segunda entrou com homens descansados. Décimo manda avisar que os hastados não seguram por muito tempo.';who(['dec','cip']);opts=[['Mandar os príncipes','A segunda linha entra ao lado dos hastados'],['Príncipes e triários juntos','Força total agora, sem nenhuma reserva'],['Trocar as linhas','Os hastados passam para trás e descansam']]}
+ else{P=PH[a.next];const q=a.rep;if(q){const pr=PH[q.id];$('phR').hidden=false;$('phR').textContent=`${pr.t}: ${q.r=='in'?'a linha romana se partiu':res(q,S.flags)}. Baixas, entre mortos e feridos: ${fmt(q.k[1])} romanos e ${fmt(q.k[0])} de Cartago.${pr.real?' Na história: '+pr.real:''}`}
+  $('phT').textContent=P.t;$('phX').textContent=P.c;if(a.next=='ele'&&S.path.length==1&&!q){$('phR').hidden=false;$('phR').textContent='Na história: '+PH.par.real}who(cast[a.next]);opts=a.skip?[P.o[side][0]]:mode==2?[['Continuar','Seguir a história']]:P.o[side].filter(o=>!(a.next=='vet'&&S.flags.nocav&&/^Esperar a cav/.test(o[0])))}
+ const alt=P?.alt;$('phC').innerHTML=opts.map((o,i)=>`<button data-c="${a.mid||mode==2||a.skip?i:P.o[side].indexOf(o)}"><b>${o[0]}</b>${o[1]}${i==0&&!alt&&mode<2&&!a.skip?'. Como na história':''}</button>`).join('');
+ $('phN').textContent=alt?'Fase fora da história real, aberta pelas mudanças na batalha.':S.fate?'Até aqui, tudo seguiu a história.':'A batalha já se desviou da história.';$('phI').src='art/'+(a.mid?'lin':a.next)+'.jpg';$('phs').hidden=false;$('phs').scrollTop=0;focus=a.mid?[500,500]:[500,mode==1?620:440]}
+$('phC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=S.ask,k=+b.dataset.c;$('phs').hidden=true;S.wait=false;S.ask=null;if(a.mid=='mur')mur(k);else if(a.mid)pri(k);else startPhase(a.next,k);if(!play)$('pause').click();film=mode==2;focus=null;orders();hud()};
+$('again').onclick=()=>{$('end').hidden=true;$('start').hidden=false;idle()};
+let dica=0;function idle(){demo=true;mode=2;sel=[];film=true;speed=1;play=true;selH=null;newBattle(1,1);S.me=2;S.wait=true;dust=[];S.news=[];$('foot').hidden=true;$('tools').hidden=true;$('news').firstElementChild.hidden=true;size();hud()}
+let hT=0;
+function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=Math.min(.1,(t-last)/1000||0);last=t;
+ if(play&&!S.over&&!S.wait){acc+=dt*speed;const t0=performance.now();while(acc>=1/30){step(1/30);acc-=1/30;if(performance.now()-t0>26){acc=0;break}}}
+ sc=0;for(const k of S.snd){if(k=='BOOM')shake=3;if(k=='elef')shake=Math.max(shake,.9);noise(k)}S.snd.length=0;shake*=.88;if(shake<.05||matchMedia('(prefers-reduced-motion:reduce)').matches)shake=0;
+ if(film&&play){const q=t/9000,tx=clamp(S.heat[0],150,850)+Math.sin(q)*60,ty=clamp(S.heat[1]+25,130,880),tz=Math.max(minZ()*1.02,demo?.85:1.55+Math.sin(q*.7)*.55);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
+ if(focus){cam.x+=(focus[0]-cam.x)*.14;cam.y+=(focus[1]-cam.y)*.14;const a=cam.x,b=cam.y;clampCam();if(Math.hypot(focus[0]-cam.x,focus[1]-cam.y)<3||a!=cam.x||b!=cam.y)focus=null}
+ if(dica>0&&!S.wait&&(dica-=dt)<=0)S.news.push({t:'Toque em qualquer tropa para ver a foto real e a história'});if(S.news.length&&!demo){const n=S.news.pop();S.news.length=0;const e=$('news').firstElementChild;e.textContent=n.t;e.hidden=false;newsT=t+4200;newsP=n.x?[n.x,n.y]:null}if(newsT&&t>newsT){$('news').firstElementChild.hidden=true;newsT=0}
+ if(t-hT>250){hT=t;const l=sel.length;sel=sel.filter(u=>u.n&&!u.broken);if(l!=sel.length)orders();hud()}
+ draw();
+ if(S.ask&&$('phs').hidden)showAsk();
+ if(S.over){if(demo)idle();else if($('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eI').src='art/'+(S.ph=='par'?'par':S.over.t.startsWith('O exército')?'vet':S.over.side?'con':S.ph=='aco'?'aco':'cer')+'.jpg';$('end').scrollTop=0;$('eT').textContent=S.over.t;$('eP').textContent=S.over.p;$('eC').innerHTML=S.ph=='par'||!k[0]?'':[['','<b>Nesta batalha</b>','<b>Em 202 a.C.</b>'],['Roma',fmt(S.n0[0]-S.c[0])+' fora de combate','1.500 mortos e muitos feridos'],['Cartago',fmt(S.n0[1]-S.c[1])+' fora de combate','20 mil mortos e quase 20 mil presos'],['Elefantes',S.ek*2+' caídos','ao menos 11 capturados']].map(l=>l.map(x=>`<span>${x}</span>`).join('')).join('');$('eC').hidden=!$('eC').innerHTML;$('eH').innerHTML=chips();$('end').hidden=false}}}
+vals();loadAll.then(()=>{idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
+}
+</script>
+</body>
+</html>
