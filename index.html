@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Batalhas Animadas</title>
+<title>E Se Você Comandasse? Grandes batalhas da humanidade</title>
 <meta name="description" content="Menu inicial e seleção de batalhas de um jogo de estratégia histórico. Um globo 3D em relevo se desenrola em mapa-múndi, com miniaturas de cada batalha, territórios da época e um disco do tempo que vai de 1274 a.C. a 1944. A pessoa gira o disco ou toca no mapa, vê o filme de abertura, lê o dossiê e entra nas batalhas prontas. Tela de título, mapa de campanha, linha do tempo interativa.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -35,8 +35,8 @@ h1,h2,h3{font-family:Forum,Georgia,serif;font-weight:400;line-height:1;margin:0;
 body.map #army{transform:translateY(140%);opacity:0}body.map #sky{filter:brightness(.62) saturate(.9)}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(42px + var(--sat)) 20px calc(26px + var(--sab));pointer-events:none;transition:opacity .7s,transform .9s}
 body.map #menu{opacity:0;transform:scale(1.12);visibility:hidden;transition:opacity .6s,transform .9s,visibility 0s .7s}
-#menu h1{font-size:clamp(54px,16.500vw,112px);line-height:.86;text-shadow:0 2px 0 #7a1c1c,0 6px 30px #1c0813cc,0 0 60px #1c081399}
-#menu p{margin-top:14px;font-size:18px;text-shadow:0 1px 10px #1c0813,0 0 4px #1c0813}
+#menu h1{font-size:clamp(44px,15vw,112px);line-height:.86;text-shadow:0 2px 0 #7a1c1c,0 6px 30px #1c0813cc,0 0 60px #1c081399}
+#menu p{margin-top:14px;font-size:20px;text-shadow:0 1px 10px #1c0813,0 0 4px #1c0813}
 #menu nav{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:min(370px,100%);pointer-events:auto}#menu nav .pill{width:100%;padding:0 10px;font-size:16px}#menu nav .pill:first-child{grid-column:1/-1}#menu nav .pill:first-child{min-height:60px;font:400 27px Forum,serif}
 @media(min-width:900px){#menu nav{width:auto;grid-template-columns:auto auto auto}#menu nav .pill,#menu nav .pill:first-child{grid-column:auto;width:auto;min-height:60px;padding:0 30px}}
 #load{position:fixed;inset:0;z-index:20;background:#1c0813;display:grid;place-content:center;justify-items:center;gap:20px;font:400 26px Forum,serif;transition:opacity .9s}
@@ -64,7 +64,7 @@ body:not(.map) .pin{pointer-events:none}
 <div id="army" aria-hidden="true"><div id="aB"></div><div id="aF"></div></div>
 <canvas id="emb" aria-hidden="true"></canvas>
 <section id="menu">
-<header><h1>Batalhas<br>Animadas</h1><p>Mude uma ordem. Mude a história.</p></header>
+<header><h1>E Se Você<br>Comandasse?</h1><p>Grandes batalhas da humanidade</p></header>
 <nav><button class="pill" id="go">Escolher batalha</button><button class="pill ghost" id="tour">Viajar pelo tempo</button><button class="pill ghost" id="films">Filmes</button></nav>
 </section>
 

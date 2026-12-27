@@ -1,4 +1,6 @@
-# Batalhas Animadas
+# E Se Você Comandasse?
+
+*Grandes batalhas da humanidade*
 
 Jogo de batalhas históricas em tempo real, direto no navegador. O menu é um globo que se abre em mapa-múndi, com um disco do tempo de 1274 a.C. a 1944.
 
