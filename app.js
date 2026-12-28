@@ -71,7 +71,7 @@ const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z
 const act=b=>b.st==='pronta'?`<button class="pill" data-run>Entrar na batalha</button>`:`<span class="st">${b.st==='criando'?'Em criação':'Batalha futura'}</span>`;
 let swT;
 // comandante principal de cada lado: o código é o do retrato em art/c_<batalha>_<código>.webp
-const DUELO={salamina:['tem','xer'],gaugamela:['ale','dar'],canas:['var','ann'],zama:['cip','ani'],poitiers732:['car','abd'],constantinopla:['con','meh'],sekigahara:['iey','ish'],guararapes:['bar','bri']};
+const DUELO={salamina:['tem','xer'],gaugamela:['ale','dar'],canas:['var','ann'],zama:['cip','ani'],poitiers732:['car','abd'],constantinopla:['con','meh'],sekigahara:['iey','ish'],guararapes:['bar','bri'],tuiuti:['oso','dia']};
 const duelo=b=>(DUELO[b.id]||[]).map(k=>{const c=C.find(c=>c.r[b.id]?.[2]===k);return c?`<button data-c="${c.id}" aria-label="${c.n}" title="${c.n}"><img src="art/c_${b.id}_${k}.webp" alt=""></button>`:''}).join('');
 // o nome encolhe só quando não cabe
 function cabe(){const h=$('pN');h.style.fontSize='';let z=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&z>28)h.style.fontSize=(z-=3)+'px'}
