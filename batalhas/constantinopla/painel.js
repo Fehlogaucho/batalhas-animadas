@@ -15,28 +15,62 @@ function dizer(t){if(!voz||!fala)return;const u=new SpeechSynthesisUtterance(t);
 const calar=()=>{if(fala)speechSynthesis.cancel()};
 
 // ---------- narração ----------
+// cada aviso tem o título (t), o que está acontecendo (d, tirado do estado da batalha) e, nos grandes momentos, "Na história" (r, de historia.js)
+const HI=typeof HIST=='object'?HIST:{},largo=matchMedia('(min-width:700px) and (min-height:561px)');let ditos=new Set(),desde=0;
+const FS=/^(Cavalaria|Falange|Milícia|Guarda|Guarnição|Infantaria|Escolta|Segunda|Grande)\b/,MS=/^(Esquadrão|Terço)\b/,FP=/^(Espadas|Tropas)\b/,ESP={'Cálcis e Erétria':'Os navios de Cálcis e Erétria','Sicião e Epidauro':'Os navios de Sicião e Epidauro','Ilhas e aliados':'Os navios das ilhas e aliados','Eólios e Helesponto':'Os navios eólios e do Helesponto'};
+// nome da tropa com artigo: t texto, s singular, f feminino
+function suj(u,g){if(ESP[u.name])return{t:ESP[u.name]};const n=u.name.replace(/, .*$| \d+$/g,''),b=n[0].toLowerCase()+n.slice(1);if(g&&n!=u.name&&!/^(Nêustria|Borgonha)/.test(n)){if(n=='Austrásia')return{t:'Esse grupo da Austrásia',s:1};if(/^(Terço|Segunda)/.test(n))return{t:`Essa parte d${n[0]=='T'?'o':'a'} ${b}`,s:1,f:1};return{t:'Esse grupo de '+b,s:1}}if(/^(Nêustria|Austrásia|Borgonha)/.test(n))return{t:'Os homens da '+n};if(FS.test(n))return{t:'A '+b,s:1,f:1};if(MS.test(n))return{t:'O '+b,s:1};if(FP.test(n))return{t:'As '+b,f:1};return{t:'Os '+b}}
+const conc=(q,p)=>p.replace(/o$/,(q.f?'a':'o')+(q.s?'':'s'));
+function perdas(u,q){const p=1-u.n/(u.n0||1),v=q.s?'perdeu':'perderam',T0=typeof T=='object'&&T[u.type]||{};if(p<.02)return'';if(u.n0<=20&&cx.titulo!='Salamina')return`${q.t} já ${v} ${p<.35?'uma parte da força':p<.65?'perto da metade da força':'quase toda a força'}`;
+ const k=T0.foot?5:1,a=cx.fmt((u.n0-u.n)*k),b=cx.fmt(u.n0*k);return`${q.t} já ${v} ${a} dos ${b} ${cx.titulo=='Salamina'&&!T0.foot?'navios':'homens'}`}
+// o motivo que mais pesa no ânimo da tropa, em frase
+function motivo(u,q){const w=u.why||[],h=u.hero,tem=x=>w.some(y=>y.includes(x)),L=S0?.lost?.[u.side];
+ if(tem('pelas costas'))return'O ataque vem pelas costas.';if(tem('flanco'))return'O ataque vem pelo lado.';if(tem('cercados'))return'O inimigo está por todos os lados.';if(tem('espremidos'))return'Falta espaço até para levantar o escudo.';if(tem('remos batendo'))return'O canal está tão cheio que os remos batem uns nos outros.';if(tem('ondas'))return'As ondas pegam os navios de lado.';if(tem('pisoteados'))return'Os elefantes estão pisoteando a tropa.';if(tem('elefantes'))return'Os cavalos têm medo dos elefantes.';if(tem('brecha'))return'Há uma brecha aberta na muralha.';if(tem('acampamento'))return'O acampamento está em chamas.';if(tem('atolados'))return'O alagado atrasa cada passo.';if(tem('surpresa'))return'O ataque pegou a tropa de surpresa.';if(tem('escuro'))return'No escuro, ninguém sabe quem é quem.';if(tem('sede'))return'A sede e o calor pesam.';
+ if(tem('abalo')&&L)return`A perda de ${L} abalou os homens.`;if(tem('fugindo'))return'Há companheiros fugindo ali perto.';
+ if(h)return h.id=='xer'?'O rei está olhando, e ninguém quer recuar.':`${h.name} está por perto e segura o ânimo.`;
+ if(tem('desvantagem'))return'O inimigo tem mais gente nesse ponto.';if(tem('muro de escudos')||tem('quadrado'))return'Os escudos continuam juntos.';if(tem('alto do morro'))return'Lutar do alto ajuda.';if(tem('recuando'))return'O inimigo começa a recuar.';return''}
+const canso=(u,q)=>{const f=u.st!==undefined&&!(typeof T=='object'&&T[u.type]?.foot)?u.st:u.fat!==undefined?100-u.fat:99;return f<=40?conc(q,'exausto'):f<=(u.fat!==undefined?48:70)?conc(q,'cansado'):''};
+const animo=(u,q)=>u.mor>=66?conc(q,'confiante').replace(/e$/,q.s?'e':'es'):u.mor>=48?(q.s?'firme':'firmes'):u.mor>=34?conc(q,'tenso'):'com medo';
+function estado(u){const q=suj(u,1),p=perdas(u,q),c=canso(u,q),v=q.s?'está':'estão';return p?p+(c?` e ${v} ${c}.`:'.'):`${q.t} ainda ${v} quase sem perdas${c?', mas '+c:''}.`}
+const dez=f=>f>=.95?'quase todos':f<.1?'menos de 1 em cada 10':`${Math.floor(f*10)} de cada 10`;
+function detalhe(e,S){const O=u=>u&&!cx.oculta?.(u),u=O(e.u)&&e.u.n0?e.u:null;
+ if(e.k=='fase'){const f=[0,1].map(s=>Math.round(S.c[s]/(S.n0[s]||1)*100));if(Math.min(...f)>=99||!f.every(isFinite))return'';const l=cx.lados.map(x=>x.replace(/^(Os|As) /,'').replace(/ est(á|ão)$/,''));return`Força que resta: ${l[0]} ${Math.min(100,f[0])}%, ${l[1]} ${Math.min(100,f[1])}%.`}
+ if(e.m!==undefined){const f=S.c[e.m]/(S.n0[e.m]||1),o=S.c[1-e.m]/(S.n0[1-e.m]||1),c=cx.titulo=='Salamina'?'navios':'soldados';return`Continuam na luta ${dez(f)} ${c}. Do outro lado, ${dez(o)}.`}
+ if(e.h){const h=e.h,T1=S.units[h.uid];if(h.alive&&!h.out)return'Mesmo assim, continua no comando.';if(h.out){const m=e.hs>1;return(m?'Não morreram, mas estão':'Não morreu, mas está')+' fora do campo.'+(S.lost[h.side]==h.name&&S.shock[h.side]>.05?` O ânimo ${h.side==S.me?'da sua tropa':'daquele lado'} cai por um tempo.`:'')}return T1?.rage>0&&O(T1)?`O ânimo daquele lado cai, mas ${suj(T1).t.replace(/^./,x=>x.toLowerCase())} ${suj(T1).s?'ficou':'ficaram'} com raiva e ${suj(T1).s?'vai':'vão'} lutar com mais força.`:`O ânimo ${h.side==S.me?'da sua tropa':'daquele lado'} cai por um tempo. As outras tropas podem fugir mais fácil.`}
+ if(e.k=='fuga'){if(e.g.length>1||!u){const m=S.units.filter(q=>q.side==e.l&&q.n0&&!q.off&&!cx.oculta?.(q)),n=m.filter(q=>q.n>0&&!q.broken).length;return e.l<0||!m.length?'':n?`Desse lado, ${n} de ${m.length} tropas ainda ${n>1?'lutam':'luta'}.`:'Desse lado, nenhuma tropa continua lutando.'}
+  const q=suj(u,1),p=perdas(u,q).replace(' já ',' '),w=motivo({...u,hero:null},q);return[p?p+' antes de recuar.':'',w].filter(Boolean).join(' ')}
+ if(/reagrupa/.test(e.t)&&u)return`A tropa parou de fugir e volta com ${Math.round(u.n/u.n0*100)}% da força.`;
+ if(u){const q=suj(u),b=O(e.b)&&e.b.n>0?e.b:null;let w=motivo(u,q);if(!w&&b){const z=suj(b);w=`Do outro lado, ${z.t[0].toLowerCase()+z.t.slice(1)} ${z.s?'está':'estão'} ${animo(b,z)}.`}return estado(u)+(w?' '+w:'')}
+ return''}
+function historia(e,S){let k,t;if(e.k=='fase')t=HI.f?.[k=S.ph];else if(e.m!==undefined)t=HI.m?.[e.m],k='m'+e.m;else{for(const x in HI.x||{})if(e.t.includes(x)){t=HI.x[x];k='x'+x}if(!t&&e.h)t=HI.h?.[e.h.id],k='h'+e.h.id}
+ if(!t||ditos.has(k))return'';ditos.add(k);return t}
+// quem saiu da batalha neste aviso
+const heroi=(S,t)=>{const c=S.heroes.filter(h=>t.includes(h.name)||t.includes(h.name.split(' ')[0]+' ')&&!/^(Van|Fernandes)/.test(h.name));return c.filter(h=>(!h.alive||h.out)&&!ditos.has('q'+h.id))};
 const RUN=/^(.+?):? (em fuga|em retirada|recuam)( para o Recife)?!?$/;
 // 'Babilônios, centro' vira 'Babilônios (centro)' para não se misturar com a lista
 const nome=n=>n.replace(/, (.+)$/,' ($1)'),nomes=l=>l.length==1?l[0]:l.length<4?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l.slice(0,2).join(', ')+` e mais ${l.length-2}`;
-function entra(n){const S=cx.est().S,m=n.t.match(RUN),u=S.units.find(u=>u.name&&n.t.includes(u.name)),e={t:n.t,p:n.x?[n.x,n.y]:null,l:u?u.side:-1,k:'luta',v:2};
+function entra(n){const S=cx.est().S,m=n.t.match(RUN),u=S.units.find(u=>u.name&&n.t.includes(u.name)),e={t:n.t,p:n.x?[n.x,n.y]:null,l:u?u.side:-1,k:'luta',v:2,u,q0:performance.now()};
+ const hs=/^Toque/.test(n.t)||u&&RUN.test(n.t)||/reagrupa/.test(n.t)?[]:heroi(S,n.t),he=hs[0];
  if(/^Toque/.test(n.t)){e.k='dica';e.v=1}else if(n.t==cx.fase()){e.k='fase';e.v=4;e.l=-1;fila=fila.filter(q=>q.v>2)}
  else if(m){e.k='fuga';e.g=[nome(m[1])];e.w=m[2]=='em fuga'?'em fuga!':m[2];e.t=e.g[0]+' '+e.w;const q=fila.find(q=>q.g&&q.l==e.l);if(q){if(!q.g.includes(e.g[0]))q.g.push(e.g[0]);q.t=nomes(q.g)+' '+q.w;q.p=e.p;return}}
- else if(/caiu|morre|morto|morte|capturad|ferido/i.test(n.t)){e.k='queda';e.v=3}
+ else if(he||/caiu|morre|morto|morte|capturad|ferido/i.test(n.t)){e.k='queda';e.v=3;if(he){e.h=he;e.hs=hs.length;e.l=he.side;for(const h of hs)ditos.add('q'+h.id)}else{const f=S.heroes.find(h=>h.alive&&!h.out&&n.t.startsWith(h.name));if(f&&/ferido/.test(n.t)){e.h=f;e.l=f.side}}}
  if(e.t==atual?.t||fila.some(q=>q.t==e.t))return;fila.push(e);if(fila.length>4){let i=0;fila.forEach((q,j)=>{if(q.v<fila[i].v)i=j});fila.splice(i,1)}}
 const vivo=u=>u.n>0&&!u.off&&!u.broken&&!cx.oculta?.(u);
 // sem acontecimento novo, o narrador comenta as baixas e o combate mais duro
 function comenta(S){const L=[.5,.25,.1],W=['menos de metade','menos de um quarto','menos de um décimo'];
- for(const s of[0,1]){const f=S.c[s]/(S.n0[s]||1);let i=-1;L.forEach((v,j)=>{if(f<v&&marco[s]>v)i=j});if(i>=0){marco[s]=L[i];return{t:`${cx.lados[s]} com ${W[i]} da força`,p:null,l:s,k:'queda',v:1}}}
+ for(const s of[0,1]){const f=S.c[s]/(S.n0[s]||1);let i=-1;L.forEach((v,j)=>{if(f<v&&marco[s]>v)i=j});if(i>=0){marco[s]=L[i];return{t:`${cx.lados[s]} com ${W[i]} da força`,p:null,l:s,k:'queda',v:1,m:s}}}
  let a=null,q=0;for(const u of S.units){const o=amo?.get(u.id);if(!vivo(u)||!o)continue;const d=(o-u.n)/u.n0;if(d>q){q=d;a=u}}amo=new Map(S.units.map(u=>[u.id,u.n]));if(!a||q<.03)return null;
  let b=null,d=130;for(const u of S.units)if(u.side!=a.side&&vivo(u)){const e=Math.hypot(u.cx-a.cx,u.cy-a.cy);if(e<d){d=e;b=u}}
- return{t:q>.16||!b?`Baixas pesadas: ${nome(a.name)}`:`Combate duro: ${nome(a.name)} contra ${nome(b.name)}`,p:[a.cx,a.cy],l:a.side,k:'luta',v:1}}
-function mostra(e,t){atual=e;nar.className=e.k+(e.l>=0?' l'+e.l:'');void nar.offsetWidth;nar.classList.add('novo');nar.innerHTML=IC[e.k];nar.append(el('span','',e.t));
- ate=t+Math.max(2600,e.t.length*70);if(e.k!='dica'){cron.push({...e,h:$('clk').textContent});if(cron.length>60)cron.shift();dizer(e.t)}}
+ return{t:q>.16||!b?`Baixas pesadas: ${nome(a.name)}`:`Combate duro: ${nome(a.name)} contra ${nome(b.name)}`,p:[a.cx,a.cy],l:a.side,k:'luta',v:1,u:a,b}}
+function mostra(e,t){const S=cx.est().S;atual=e;desde=t;let d='',r='';try{d=detalhe(e,S);r=historia(e,S)}catch(x){console.warn(x)}e.d=d;e.r=r;const cl=e.k+(e.l>=0?' l'+e.l:'');nar.className=cl;void nar.offsetWidth;nar.classList.add('novo');nar.innerHTML=IC[e.k];
+ const c=el('span','cp');c.append(el('span','ti',e.t));if(d)c.append(el('span','de',d));if(r){const h=el('span','hi');h.append(el('b','','Na história: '),r);c.append(h)}nar.append(c);if(d||r){nar.classList.add('tem');nar.insertAdjacentHTML('beforeend',sv('M6 9l6 6 6-6'))}
+ const x=d.length+r.length;ate=t+(largo.matches||voz?Math.min(13000,Math.max(3000,e.t.length*70+x*48)):Math.max(3200,e.t.length*70));if(e.k!='dica'){cron.push({...e,u:0,b:0,h:$('clk').textContent});if(cron.length>60)cron.shift();dizer([e.t,d,r&&'Na história: '+r].filter(Boolean).join('. ').replace(/([.!?])\./g,'$1'))}}
 function tick(t){const E=cx.est(),S=E.S;if(t-mt>120&&!E.demo){mt=t;pinta(S);if(!$('foot').hidden&&t-ct>240){ct=t;if($('cards').querySelector('.tb'))cartas(S)}}const an=E.play+'|'+E.speed+'|'+E.demo;if(an!=nI){nI=an;document.body.classList.toggle('jogo',!E.demo);const p=$('pzB');p.innerHTML=E.play?IC.pausa:IC.segue;p.ariaLabel=E.play?'Pausar':'Continuar';for(const b of $('vlB').children)b.setAttribute('aria-pressed',+b.dataset.v==E.speed)}
  hud.classList.toggle('pausada',!E.play&&!E.demo);const fora=!!(E.demo||S.wait||S.over);if($('opB').hidden!=fora){$('opB').hidden=$('pzB').hidden=$('vlB').hidden=fora}
- if(S!=S0){S0=S;fila=[];cron=[];marco=[1,1];amo=null;atual=null;prox=0;calar();nar.className='velho';nar.innerHTML=IC.fase;nar.append(el('span','','A batalha vai começar'))}
+ if(S!=S0){S0=S;ditos=new Set();fila=[];cron=[];marco=[1,1];amo=null;atual=null;prox=0;calar();nar.className='velho';nar.innerHTML=IC.fase;nar.append(el('span','','A batalha vai começar'))}
  if(E.demo){S.news.length=0;return}for(const n of S.news)entra(n);S.news.length=0;if(S.wait||S.over||!E.play||box)return;
- if(t<ate||voz&&fala&&speechSynthesis.speaking&&t<ate+4000)return;
+ if(t<ate||voz&&fala&&speechSynthesis.speaking&&t<ate+6000){if(!(fila.some(q=>q.v>2)&&(atual?.v||0)<3&&t>desde+3000))return}
+ fila=fila.filter(q=>q.v>2||performance.now()-q.q0<15000||!q.q0);
  if(!fila.length&&t>prox){prox=t+6000;const e=comenta(S);if(e&&e.t!=atual?.t)fila.push(e)}
  if(fila.length){let i=0;fila.forEach((q,j)=>{if(q.v>fila[i].v)i=j});mostra(fila.splice(i,1)[0],t);prox=t+6000}else if(atual&&t>ate+2500)nar.classList.add('velho')}
 
@@ -90,7 +124,7 @@ function abre(){if(box)return fecha(abriuTocando);const E=cx.est();abriuTocando=
  c.append(el('h2','','Opções de batalha'),x,vai,fica,vl,liga('Som',()=>cx.est().snd,cx.som),liga('Câmera automática',()=>cx.est().film,cx.camera));
  if(fala)c.append(liga('Narração em voz alta',()=>voz,()=>{voz=!voz;try{localStorage.setItem('batalhas_voz',voz?'1':'0')}catch{}voz?dizer('Narração ligada'):calar()}));
  const ac=el('button','ln');ac.append(el('span','','Fotos e história das tropas'));ac.insertAdjacentHTML('beforeend',sv('M9 5l7 7-7 7'));ac.onclick=()=>{fecha(abriuTocando);cx.acervo()};c.append(ac,el('h3','','Crônica da batalha'));
- if(!cron.length)c.append(el('p','nada','Os acontecimentos aparecem aqui.'));else{const o=el('ol');for(const e of[...cron].reverse()){const l=el('li',e.k),b=el('button');b.append(el('time','',e.h),el('span','',e.t));if(e.p)b.onclick=()=>{fecha(abriuTocando);cx.ir(e.p)};else b.disabled=true;l.append(b);o.append(l)}c.append(o)}
+ if(!cron.length)c.append(el('p','nada','Os acontecimentos aparecem aqui.'));else{const o=el('ol');for(const e of[...cron].reverse()){const l=el('li',e.k),b=el('button');const tx=el('span','',e.t);if(e.d)tx.append(el('small','',e.d));if(e.r){const z=el('small','hi');z.append(el('b','','Na história: '),e.r);tx.append(z)}b.append(el('time','',e.h),tx);if(e.p)b.onclick=()=>{fecha(abriuTocando);cx.ir(e.p)};else b.disabled=true;l.append(b);o.append(l)}c.append(o)}
  box.append(c);document.body.append(box);$('opB').setAttribute('aria-expanded','true');vai.focus({preventScroll:true})}
 addEventListener('keydown',e=>{if(!box)return;e.stopImmediatePropagation();if(e.key=='Escape')fecha(abriuTocando);if(e.key=='Tab'){const q=[...box.querySelectorAll('button:not(:disabled)')],i=q.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();q[q.length-1].focus()}else if(!e.shiftKey&&i==q.length-1){e.preventDefault();q[0].focus()}}},true);
 
@@ -98,7 +132,7 @@ function init(c){cx=c;hud=$('hud');const b=el('nav');b.id='barra';const s=el('bu
  const vl=el('div');vl.id='vlB';vl.hidden=true;vl.setAttribute('role','group');vl.setAttribute('aria-label','Velocidade');for(const v of[.5,1,2,4]){const q=el('button','',(v==.5?'½':v)+'×');q.dataset.v=v;q.onclick=()=>{for(let k=0;k<4&&cx.est().speed!=v;k++)cx.veloc()};vl.append(q)}
  const pz=bot('pzB',IC.pausa,'Pausar',()=>cx.pausar());pz.hidden=true;
  const o=el('button');o.innerHTML=IC.opc;o.append(el('span','','Opções'));o.ariaLabel='Opções de batalha';o.id='opB';o.hidden=true;o.setAttribute('aria-haspopup','dialog');o.setAttribute('aria-expanded','false');o.onclick=abre;b.append(s,el('strong','',c.titulo),vl,pz,o);document.body.append(b);
- nar=el('button');nar.id='narra';nar.setAttribute('aria-live','polite');nar.onclick=()=>{if(atual?.p)cx.ir(atual.p)};$('field').append(nar);monta();
+ nar=el('button');nar.id='narra';nar.setAttribute('aria-live','polite');nar.onclick=()=>{if(!largo.matches&&nar.classList.contains('tem')&&!nar.classList.contains('ab')){nar.classList.add('ab');ate=Math.max(ate,performance.now()+Math.max(4000,((atual.d||'').length+(atual.r||'').length)*55));return}if(atual?.p)cx.ir(atual.p)};$('field').append(nar);monta();
  const k=hud.querySelector('.c'),p=el('span','','Pausada');p.id='pz';k.append(p);k.setAttribute('role','button');k.tabIndex=0;k.ariaLabel='Relógio: toque para pausar ou continuar';k.onclick=()=>{if(!cx.est().demo)cx.pausar()};k.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();k.click()}};
  // dentro do menu do jogo: a barra do menu some e o botão de voltar passa para cá
  if(parent!==self){addEventListener('message',e=>{if(e.source==parent&&e.origin==location.origin&&e.data=='painel:ok')s.hidden=false});s.onclick=()=>{calar();parent.postMessage('painel:sair',location.origin)};parent.postMessage('painel:pronto',location.origin)}
