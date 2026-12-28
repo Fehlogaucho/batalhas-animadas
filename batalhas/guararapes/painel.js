@@ -66,8 +66,8 @@ function agrupa(){const S=cx.est().S,c=$('cards'),gs=[...c.querySelectorAll('.ge
  if(S!=S1){S1=S;dono=new Map();esc=new Map()}
  for(const h of lado)if(h.uid>=0&&$('u'+h.uid)&&!dono.has(h.uid))dono.set(h.uid,h.k);
  for(const e of cs){const u=S.units[e.dataset.u];if(dono.has(u.id))continue;let m=null,d=1e9;for(const h of lado){const q=Math.hypot(h.x-u.cx,h.y-u.cy);if(q<d){d=q;m=h}}dono.set(u.id,m?m.k:-1)}
- const fr=document.createDocumentFragment();for(const h of lado){const g=el('div','gp'),t=el('button','tb'),l=el('div','ls'),b=$('h'+h.k),im=b.querySelector('img');t.dataset.g=h.k;t.append(el('b','',h.name),el('i'));t.title='Selecionar toda a tropa de '+h.name;b.textContent='';b.append(im,el('span','cv'));b.title=h.name+', '+h.role;b.ariaLabel=h.name;l.append(b);
-  for(const e of cs){const u=S.units[e.dataset.u];if(dono.get(u.id)!=h.k)continue;e.title=u.name;e.append(el('span','mt'),el('span','nv'),el('span','pd'));l.append(e)}g.append(t,l);fr.append(g)}
+ const fr=document.createDocumentFragment();for(const h of lado){const g=el('div','gp'),t=el('button','tb'),l=el('div','ls'),b=$('h'+h.k),im=b.querySelector('img');t.dataset.g=h.k;t.append(el('b','',h.name),el('i'));t.title='Selecionar toda a tropa de '+h.name;b.textContent='';b.append(im,el('span','cv'));b.title=h.name+', '+h.role;b.ariaLabel=h.name;
+  for(const e of cs){const u=S.units[e.dataset.u];if(dono.get(u.id)!=h.k)continue;e.title=u.name;e.append(el('span','mt'),el('span','nv'),el('span','pd'));l.append(e)}g.append(b,t,l);fr.append(g)}
  c.replaceChildren(fr);c.scrollLeft=larg;ct=0}
 function conta(u){const e=$('u'+u.id),t=e?.querySelector('small')?.textContent||'',n=parseInt(t.replace(/[.\s\u00a0]/g,''));if(u.n>0&&n>0)esc.set(u.id,n/u.n);const k=esc.get(u.id)||1;return[u.n*k,Math.max(0,u.n0-u.n)*k]}
 const poe=(e,t)=>{if(e&&e.textContent!=t)e.textContent=t};
