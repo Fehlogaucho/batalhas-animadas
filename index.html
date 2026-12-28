@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>E Se Você Comandasse? Grandes batalhas da humanidade</title>
-<meta name="description" content="Menu inicial e seleção de batalhas de um jogo de estratégia histórico. Um globo 3D em relevo se desenrola em mapa-múndi, com a batalha escolhida em destaque e as outras em medalhões ligados ao lugar por um fio, territórios da época e um disco do tempo que vai de 1274 a.C. a 1944. A pessoa gira o disco ou toca no mapa, vê o filme de abertura, lê o dossiê e entra nas batalhas prontas. Dá para escolher pela jornada, por comandante (com busca e biografia de cada um) ou por idade histórica, e há configurações de som, gráficos e movimento. Tela de título, mapa de campanha, linha do tempo interativa.">
+<meta name="description" content="Menu inicial e seleção de batalhas de um jogo de estratégia histórico. Na abertura, uma carga de cavalaria avança diante de um globo 3D, com título em letras de metal e um estandarte vermelho que marca a opção escolhida. O globo em relevo se desenrola em mapa-múndi, com a batalha escolhida em destaque e as outras em medalhões ligados ao lugar por um fio, territórios da época e um disco do tempo que vai de 1274 a.C. a 1944. A pessoa gira o disco ou toca no mapa, vê o filme de abertura, lê o dossiê e entra nas batalhas prontas. Dá para escolher pela jornada, por comandante (com busca e biografia de cada um) ou por idade histórica, e há configurações de som, gráficos e movimento. Tela de título, mapa de campanha, linha do tempo interativa.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Cinzel+Decorative:wght@900&family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--wine:#1c0813;--ember:#ff8f4f;--bone:#fbeedd;--dim:#dcbfb1;--red:#ff5b3d;--vio:#a78bff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -21,27 +21,37 @@ h1,h2,h3{font-family:Forum,Georgia,serif;font-weight:400;line-height:1;margin:0;
 </head>
 <body>
 <style>
-#sky{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 78%,#ff9a56 0,#d8452f 24%,#7d1c2e 50%,#35102255 76%,#0000 100%),linear-gradient(#16060f,#3a1020);transition:filter 1.6s}
-#sky::before{content:"";position:absolute;inset:0 0 45%;background:radial-gradient(1.2px 1.2px at 12% 22%,#fff,#0000),radial-gradient(1.5px 1.5px at 78% 12%,#ffe2c4,#0000),radial-gradient(1px 1px at 38% 9%,#fff,#0000),radial-gradient(1px 1px at 62% 31%,#fff,#0000),radial-gradient(1.4px 1.4px at 91% 42%,#ffd9b0,#0000),radial-gradient(1px 1px at 25% 47%,#fff,#0000);background-size:260px 230px;opacity:.75}
+#sky,#fum,#sombra{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{--x:71%;background:radial-gradient(70% 62% at var(--x) 74%,#ffb061 0,#ee6430 22%,#a32a2a 46%,#4a1322 72%,#12050b 100%);transition:filter 1.6s}
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#army{position:fixed;inset:auto 0 calc(96px + var(--sab));height:min(44vh,360px);pointer-events:none;transition:transform 1.5s cubic-bezier(.6,0,.3,1),opacity 1.1s}
-#army div{position:absolute;inset:0 -6%;background:center bottom/auto 100% no-repeat;will-change:transform}
-#aB{background-image:url(art/back.webp)!important;bottom:26%!important;filter:brightness(1.12)}
-#aF{background-image:url(art/front.webp)!important}
-#army::before{content:"";position:absolute;inset:40% 0 -110px;background:linear-gradient(#7d1c2e00,#5c1523 40%,#1c0813)}
-#army::after{content:"";position:absolute;inset:66% 0 -110px;background:linear-gradient(#1c081300,#1c0813 50%)}
-@media(min-width:900px){#army{height:50vh;bottom:84px}#army div{background-size:cover;background-position:center top}}
+#tropa{position:fixed;right:-10px;bottom:-2vh;height:88vh;aspect-ratio:972/668;pointer-events:none;will-change:transform;transition:opacity .9s}
+#tropa img{position:absolute;inset:0;width:100%;height:100%;transform-origin:47% 70%;animation:avanca 16s ease-in-out infinite alternate}@keyframes avanca{to{transform:scale(1.06) translateY(1.2%)}}
+#chao,#fum,#sombra{transition:opacity .9s}#chao{position:fixed;inset:auto 0 0;height:34vh;background:linear-gradient(#2a0d1200,#2a0d14 45%,#12050b);pointer-events:none}
+#sombra{background:linear-gradient(90deg,#12050bf2 0,#12050bd0 24%,#12050b66 42%,#0000 60%),linear-gradient(#12050b99,#0000 22%,#0000 74%,#12050be0)}
+@media(max-width:899px){#sky{--x:50%}#tropa{right:auto;left:50%;height:auto;width:max(106vw,560px);margin-left:calc(max(106vw,560px)*-.47);bottom:auto;top:30vh}
+#chao{height:calc(340px + var(--sab));background:linear-gradient(#2a0d1200,#220a11 34%,#12050b)}#sombra{background:linear-gradient(#12050bd9,#12050b66 20%,#0000 38%,#0000 54%,#12050bd0 78%,#12050b)}}
 #emb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-body.map #army{transform:translateY(140%);opacity:0}body.map #sky{filter:brightness(.62) saturate(.9)}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(42px + var(--sat)) 20px calc(26px + var(--sab));pointer-events:none;transition:opacity .7s,transform .9s}
-body.map #menu{opacity:0;transform:scale(1.12);visibility:hidden;transition:opacity .6s,transform .9s,visibility 0s .7s}
-#menu h1{font-size:clamp(44px,15vw,112px);line-height:.86;text-shadow:0 2px 0 #7a1c1c,0 6px 30px #1c0813cc,0 0 60px #1c081399}
-#menu p{margin-top:14px;font-size:20px;text-shadow:0 1px 10px #1c0813,0 0 4px #1c0813}
-#menu nav{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:min(370px,100%);pointer-events:auto}#menu nav .pill{width:100%;padding:0 10px;font-size:16px}#menu nav .pill:first-child{grid-column:1/-1}#menu nav .pill:first-child{min-height:60px;font:400 27px Forum,serif}
-@media(min-width:900px){#menu nav{width:min(640px,100%)}}
-.clara{background:#fbeedd;color:#7a1c1c;box-shadow:0 8px 26px #0007}
-#tour:has(+[hidden]){grid-column:1/-1}
-#engr{position:absolute;right:14px;top:calc(12px + var(--sat));width:50px;height:50px;border-radius:50%;background:#2b0f1acc;display:grid;place-items:center;pointer-events:auto}#engr svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.map #tropa,body.map #chao,body.map #fum,body.map #sombra{opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s}body.map #tropa img{animation-play-state:paused}body.map #sky{filter:brightness(.62) saturate(.9)}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,4.4vh,46px);padding:calc(20px + var(--sat)) 0 calc(20px + var(--sab)) clamp(30px,4.6vw,96px);pointer-events:none;transition:opacity .7s}
+body.map #menu{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .7s}
+#menu h1{font:900 clamp(56px,min(5.5vw,11.5vh),116px)/.92 "Cinzel Decorative",Cinzel,Forum,Georgia,serif;color:#eab565;background:linear-gradient(#fff3cf 8%,#f3c069 38%,#b06a28 62%,#f6cd80 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:url(#forja);width:max-content;max-width:100%;padding:.12em .1em .1em 0;margin-left:-.04em}
+#menu h1 small{display:block;font-size:.6em;margin-bottom:.06em;letter-spacing:.02em}
+#lema{display:flex;align-items:center;gap:14px;font:600 clamp(15px,1.25vw,21px)/1.2 Cinzel,Forum,serif;color:#ffdca4;text-shadow:0 1px 8px #12050b,0 0 3px #12050b;margin-top:10px}
+#lema svg{flex:none;width:clamp(60px,9vw,150px);height:14px}
+#menu nav{position:relative;width:min(470px,100% - 30px);display:grid}
+#menu nav button{position:relative;z-index:1;display:grid;grid-template-columns:46px 1fr;align-items:center;column-gap:12px;height:56px;padding:0 60px 0 14px;text-align:left;pointer-events:auto;transition:height .32s cubic-bezier(.3,1.2,.5,1),padding .32s}
+#menu nav button svg{width:30px;height:30px;justify-self:center;fill:none;stroke:url(#ouro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transition:.3s}
+#menu nav b{display:block;font:600 clamp(20px,1.55vw,27px)/1.1 Cinzel,Forum,serif;color:#ecc48c;text-shadow:0 1px 3px #12050b,0 0 12px #12050b;transition:color .2s,font-size .3s;white-space:nowrap}
+#menu nav span span{display:block;height:0;overflow:hidden;opacity:0;font-size:16px;color:#ffe0bd;transition:.3s;white-space:nowrap}
+#menu nav button.on{height:92px}#menu nav button.on b{color:#fff6e4;font-weight:800;font-size:clamp(24px,1.95vw,33px);text-shadow:0 2px 2px #3a0508,0 0 16px #3a0508}#menu nav button.on span span{height:22px;opacity:1}#menu nav button.on svg{opacity:1;width:36px;height:36px;stroke:#ffe9bb}
+#menu nav button:active b{transform:translateX(5px)}#menu nav button:focus{outline:0}#menu nav button:focus-visible b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+#flam{position:absolute;left:-18px;top:5px;width:calc(100% + 40px);height:80px;overflow:visible;pointer-events:none;transition:transform .32s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(0 10px 14px #000a)}
+#cantos{position:absolute;right:20px;top:calc(18px + var(--sat));display:flex;gap:10px}#cantos button{height:46px;min-width:46px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#ffdca4;font-weight:700;text-shadow:0 0 6px #12050b,0 0 6px #12050b}#cantos svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 4px #12050b)}
+#cantos .idi{background:none;box-shadow:none;padding:0 6px;color:#ffdca4;text-shadow:0 0 6px #12050b,0 0 6px #12050b}#cantos .idi select{max-width:170px}#cantos button{pointer-events:auto}
+@media(max-width:899px){#menu{justify-content:space-between;align-items:center;padding:calc(58px + var(--sat)) 14px calc(16px + var(--sab))}
+#menu header{text-align:center}#menu h1{font-size:min(11.2vw,84px);margin:auto;padding-right:0}#lema{justify-content:center;font-size:clamp(13px,3.6vw,19px);margin-top:6px;gap:10px;white-space:nowrap}#lema svg{width:clamp(28px,8vw,90px)}
+#menu nav{width:min(430px,100% - 24px)}#menu nav button{height:46px;padding-right:44px}#menu nav button.on{height:84px}#flam{height:74px}#menu nav b{font-size:20px}#menu nav button.on b{font-size:min(25px,5.700vw)}#cantos{top:calc(6px + var(--sat));right:8px}}
+@media(max-height:640px){#menu nav button{height:42px}#menu nav button.on{height:78px}#flam{height:68px}}
 #load{position:fixed;inset:0;z-index:20;background:#1c0813;display:grid;place-content:center;justify-items:center;gap:20px;font:400 26px Forum,serif;transition:opacity .9s}
 #load svg{width:112px;height:112px}
 </style>
@@ -68,12 +78,32 @@ body .pin.off{opacity:0;pointer-events:none}
 </style>
 <div id="vig"></div><canvas id="ln" aria-hidden="true"></canvas>
 <div id="pins"><div id="hero"><img alt="" draggable="false"><button id="heroB" aria-label="Ver dossiê"></button></div></div>
-<div id="army" aria-hidden="true"><div id="aB"></div><div id="aF"></div></div>
+<div id="chao" aria-hidden="true"></div><div id="tropa" aria-hidden="true"><img src="art/cavalaria.webp" alt=""></div><canvas id="fum" aria-hidden="true"></canvas><div id="sombra"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="forja" x="-4%" y="-12%" width="108%" height="130%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/>
+<feSpecularLighting in="b" surfaceScale="5" specularConstant="1.05" specularExponent="22" lighting-color="#fff0c8" result="s"><feDistantLight azimuth="235" elevation="38"/></feSpecularLighting>
+<feComposite in="s" in2="SourceAlpha" operator="in" result="s1"/>
+<feDiffuseLighting in="b" surfaceScale="4" diffuseConstant="1.15" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+<feComposite in="d" in2="SourceAlpha" operator="in" result="d1"/><feBlend in="d1" in2="SourceGraphic" mode="multiply" result="m"/>
+<feComposite in="m" in2="s1" operator="arithmetic" k2="1" k3=".75" result="metal"/>
+<feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="o"/><feFlood flood-color="#2a0a08"/><feComposite in2="o" operator="in" result="borda"/>
+<feOffset in="borda" dy="4" result="fundo"/><feGaussianBlur in="fundo" stdDeviation="7" result="sombra"/>
+<feMerge><feMergeNode in="sombra"/><feMergeNode in="fundo"/><feMergeNode in="borda"/><feMergeNode in="metal"/></feMerge></filter>
+<linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".5" stop-color="#e0a04e"/><stop offset="1" stop-color="#9c5a22"/></linearGradient>
+<linearGradient id="pano" x1="0" x2="1"><stop offset="0" stop-color="#6e0f14"/><stop offset=".25" stop-color="#c0261f"/><stop offset=".8" stop-color="#8f1519"/><stop offset="1" stop-color="#5c0c12"/></linearGradient>
+<linearGradient id="dobra" gradientUnits="userSpaceOnUse" x1="0" x2="130" spreadMethod="repeat"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".35" stop-color="#ffb070" stop-opacity=".22"/><stop offset=".6" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient></defs></svg>
 <canvas id="emb" aria-hidden="true"></canvas>
 <section id="menu">
-<header><h1>E Se Você<br>Comandasse?</h1><p>Grandes batalhas da humanidade</p></header>
-<nav><button class="pill" id="go">Jornada</button><button class="pill clara" data-abrir="gente">Por comandante</button><button class="pill clara" data-abrir="idades">Por idade</button><button class="pill ghost" id="tour">Viajar pelo tempo</button><button class="pill ghost" id="films">Filmes</button></nav>
-<button id="engr" data-abrir="config" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
+<header><h1><small>E Se Você</small>Comandasse?</h1>
+<p id="lema"><svg viewBox="0 0 150 14" preserveAspectRatio="none"><path d="M150 7H12L0 7l12-2.500H150z" fill="url(#ouro)"/></svg>Grandes batalhas da humanidade<svg viewBox="0 0 150 14" preserveAspectRatio="none"><path d="M0 7h138l12 0-12-2.500H0z" fill="url(#ouro)"/></svg></p></header>
+<nav aria-label="Menu principal"><svg id="flam" aria-hidden="true"><path id="p1" fill="url(#pano)"/><path id="p2" fill="url(#dobra)"/><path id="p3" fill="none" stroke="#f0bf6e" stroke-width="2.200"/><path id="p4" fill="none" stroke="#f0bf6e88" stroke-width="1"/><rect id="ha" x="0" width="7" rx="3" fill="url(#ouro)" stroke="#2a0a08"/><path id="po" fill="url(#ouro)" stroke="#2a0a08"/></svg>
+<button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 14M19 4L5 18M4 15l5 5M20 15l-5 5M3 21l2.500-2.500M21 21l-2.500-2.500"/></svg><span><b>Jornada</b><span>Siga a história no mapa</span></span></button>
+<button data-abrir="gente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11a7 7 0 0114 0v10l-5-2v-5l2.500-2H7.500L10 14v5zM12 4V2M8 3.500q4-3 8 0"/></svg><span><b>Por comandante</b><span>Escolha quem você quer ser</span></span></button>
+<button data-abrir="idades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 18h12M8 18V8M12 18V8M16 18V8M6 8h12M4 5h16l-2 3H6z"/></svg><span><b>Por idade</b><span>Da Antiguidade ao século 20</span></span></button>
+<button id="tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 3.500 6 5 9 1.500-3 5-4 5-9M7 21c0-5 3.500-6 5-9 1.500 3 5 4 5 9M10 19h4"/></svg><span><b>Viajar pelo tempo</b><span>A história passa sozinha</span></span></button>
+<button id="films"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l8 3v6c0 5-3.500 8-8 10-4.500-2-8-5-8-10v-6zM10 8.500l5 3.500-5 3.500z"/></svg><span><b>Filmes</b><span>A história de cada batalha</span></span></button></nav>
+<div id="cantos"><button id="engr" data-abrir="config" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div>
 </section>
 
 <style>
