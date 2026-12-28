@@ -31,7 +31,7 @@ function ficha(id,b,de){const c=C.find(x=>x.id===id);b=c.r[b]?b:ult(c);if(de)deF
  <div class="corpo">${c.inv?'<p class="aviso">Personagem inventado para o jogo</p>':''}
  <h3>${c.inv?'Quem é':'Nascimento'}</h3><p>${c.nasc}</p><h3>${c.inv?'O que representa':'Crescimento'}</h3><p>${c.cres}</p>
  ${c.m.length?`<h3>Marcos da vida</h3><ol class="vida">${c.m.map(([q,t])=>`<li><b>${q}</b>${t}</li>`).join('')}</ol>`:''}
- ${bs.map(k=>`<section class="lutou ${lado(c,k)}"><h3>${c.inv?'Na batalha':'Como foi parar'} ${/^(canas|salamina|constantinopla|gaugamela|zama|guararapes|poitiers732|sekigahara|tuiuti)$/.test(k)?'em '+nb(bat(k)):nb(bat(k))}</h3><p class="fn">${c.r[k][1]} · ${bat(k)[lado(c,k)]}</p><p>${c.como[k]}</p><div class="vai"><button class="pill" data-joga="${k}">Entrar na batalha</button><button class="pill ghost" data-mapa="${k}">Ver no mapa</button></div></section>`).join('')}
+ ${bs.map(k=>`<section class="lutou ${lado(c,k)}"><h3>${c.inv?'Na batalha':'Como foi parar'} ${/^(canas|salamina|constantinopla|gaugamela|zama|guararapes|poitiers732|sekigahara|tuiuti|waterloo)$/.test(k)?'em '+nb(bat(k)):nb(bat(k))}</h3><p class="fn">${c.r[k][1]} · ${bat(k)[lado(c,k)]}</p><p>${c.como[k]}</p><div class="vai"><button class="pill" data-joga="${k}">Entrar na batalha</button><button class="pill ghost" data-mapa="${k}">Ver no mapa</button></div></section>`).join('')}
  ${c.fim?`<h3>Depois</h3><p>${c.fim}</p>`:''}
  <p class="nota">O retrato é uma interpretação do jogo. ${c.inv?'':'Fontes antigas divergem, e datas com "c." são aproximadas.'}</p></div></article>`;
  A.abriu();B.hidden=false;B.querySelector('article').scrollTop=0;B.querySelector('article').focus({preventScroll:true});A.snd.hit()}
