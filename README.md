@@ -29,7 +29,11 @@ O filme de cada batalha fica em `batalhas/<id>/art/intro.mp4`. Os botões de fil
 
 ## Painel da batalha
 
-`painel.js` e `painel.css` são iguais em todas as batalhas: barra do topo, narração no cabeçalho, menu "Opções de batalha" e crônica. Cada batalha chama `Painel.init` com o título, os nomes dos lados e as funções de pausa, som, câmera e velocidade, e `Painel.tick` a cada quadro. Mudou um, copie para as outras pastas.
+`painel.js` e `painel.css` são iguais em todas as batalhas. Mudou um, copie para as outras pastas.
+
+- **Tela larga (700 px ou mais):** ilhas soltas sobre o campo. Em cima, placar, velocidade, pausa e opções. Embaixo, o escolhido, as cartas por comandante, as ordens numeradas e o mapa pequeno.
+- **Celular em pé:** faixa fina em cima, campo no meio e comando embaixo.
+- Cada batalha chama `Painel.init` (título, lados e funções de pausa, câmera, zoom e seleção) e `Painel.tick` a cada quadro. A câmera usa `Painel.folga` e `Painel.desvio` para o campo não terminar atrás dos menus.
 
 ## Nova batalha
 

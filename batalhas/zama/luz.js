@@ -63,7 +63,7 @@ const mat2 M1=mat2(.8,.6,-.6,.8),M2=mat2(.28,.96,-.96,.28);
 float solo(vec2 p,float veg,float det){float h=texture(uNoise,M1*p/43.).r*.8+texture(uNoise,M2*p/13.).a*.55;if(det>.01){vec2 q=M2*p;h+=det*(texture(uNoise,vec2(q.x/9.,q.y/31.)).a*(.3+veg*.6)+texture(uNoise,M1*p/7.7+.4).a*.35);}return h;}
 float onda(vec2 p){float w=uT*.05;return textureLod(uNoise,vec2(p.x/150.,p.y/92.)+vec2(w,w*.4)*.5,1.6).r*.62+textureLod(uNoise,M1*vec2(p.x/74.,p.y/50.)+vec2(-w*.9,w*.7),1.2).a*.38+textureLod(uNoise,M2*p/31.+vec2(w,-w*.8),.8).a*.10;}
 void main(){vec2 px=vec2(vUv.x,1.-vUv.y)*uRes,wp=uCam.xy+px*uCam.z,uv=wp/uWH,sc=vUv;
- if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(.004,.007,.008,1.);if(uCamada>.5)o=vec4(0);return;}
+ if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){vec2 e=max(-uv,uv-1.);float f=max(e.x,e.y);vec3 q=pow(textureLod(uLand,clamp(abs(1.-abs(1.-uv)),0.,1.),2.).rgb,vec3(2.2));o=vec4(mix(q*.16,vec3(.004,.007,.008),smoothstep(0.,.55,f)),1.);if(uCamada>.5)o=vec4(0);return;}
  float det=smoothstep(1.2,5.,uCam.w);vec4 top=vec4(0);vec2 u2=uv;
  if(uCamada>.5){vec2 sw=vec2(sin(uT*1.3+wp.x*.05+wp.y*.03),cos(uT*1.1+wp.x*.04))*.55/uWH;u2=uv+sw;top=texture(uTop,u2);if(top.a<.01){o=vec4(0);return;}}
  vec3 s=uCamada>.5?top.rgb/top.a:texture(uLand,uv).rgb;
