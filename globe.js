@@ -11,7 +11,7 @@ void main(){vec2 a=position.xy;vec2 s=sign(a),q=pow(abs(a),vec2(1.75));float lo=
 L=vec2(F.x+lo,la);float h=texture2D(wx,vec2(fract((L.x+180.)/360.),(la+90.)/180.)).r;vec3 n=nr(lo,la);
 vec3 p=rx(sp(lo,la)-sp(0.,F.y)+n*h*H);N=rx(n);vec4 m=viewMatrix*vec4(p,1.);V=-m.xyz;K=length(vec2(lo*cos(la*D),la-F.y));gl_Position=projectionMatrix*m;}`;
 const fs=`precision highp float;varying vec2 L;varying vec3 N;varying vec3 V;varying float K;
-uniform float C,tm,mixT,wash,fogA,fogB,sun,pOn,cl;uniform sampler2D w,wx,eu,eux,pt,ptx,tA,tB,cloud;uniform vec4 rE,rP;uniform float eOn;
+uniform float C,tm,mixT,wash,fogA,fogB,sun,pOn,cl;uniform sampler2D w,wx,eu,eux,pt,ptx,tA,tB,cloud;uniform vec4 rE,rP;uniform vec2 spot;uniform float gr;uniform float eOn;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 float inr(vec2 u){vec2 d=min(u,1.-u);return smoothstep(0.,.045,min(d.x,d.y));}
@@ -29,7 +29,10 @@ float o=1.-land;float n1=ns(l*1.7+vec2(tm*.12,tm*.05)),n2=ns(l*4.3-vec2(tm*.2,-t
 float wv=sin((sd*15.+n1*2.6)+tm*1.1);float foam=smoothstep(.72,1.,wv)*smoothstep(-.75,-.04,sd)*o;
 c+=o*fine*(foam*vec3(.5,.62,.56)*.55+pow(ns(l*vec2(5.,11.)+vec2(tm*.35,n1*3.)),6.)*n1*vec3(.34,.42,.36)*.9);
 c*=1.-o*.12*n2;
-// territórios da época
+// noite de campanha: terra em bronze, mar escuro, luz sobre a batalha escolhida
+float l0=dot(c,vec3(.3,.55,.15));vec3 night=mix(vec3(l0)*vec3(.62,.80,1.05)*vec3(.62),mix(vec3(l0),c,.38)*vec3(1.12,.88,.66),land);
+vec2 sd2=vec2(mod(l.x-spot.x+540.,360.)-180.,l.y-spot.y)*vec2(cos(l.y*.01745),1.2);float hot=exp(-dot(sd2,sd2)/170.);
+c=mix(c,night*(.62+hot*.95)+hot*land*vec3(.10,.045,.01),gr);
 vec2 f=mix(texture2D(tA,u).rg,texture2D(tB,u).rg,mixT);vec2 q=(f-.5)*5.6;
 vec2 inn=smoothstep(-.06,.06,q)*land;vec2 edge=exp(-abs(q-.1)*7.)*land;
 float ht=.82+.18*step(.5,fract((l.x+l.y*1.3)*1.5));
@@ -38,7 +41,7 @@ c=mix(c,ca*(.30+lu*1.25),inn.x*.62*wash*ht);c+=edge.x*wash*vec3(1.,.55,.3)*.75;
 c=mix(c,cb*(.36+lu*1.35),inn.y*.60*wash*ht*(1.-inn.x));c+=edge.y*wash*vec3(.62,.5,1.)*.65;
 // nuvens e sombra
 vec2 cu=vec2(fract(u.x+tm*.0009),u.y);float cd=texture2D(cloud,cu).r,cs=texture2D(cloud,cu+vec2(.004,-.005)).r;
-float ca2=cl*mix(smoothstep(24.,60.,K),1.,smoothstep(.4,.9,C));c*=1.-cs*.42*ca2;c=mix(c,vec3(1.,.93,.86),smoothstep(.12,.85,cd)*.9*ca2);
+float ca2=cl*mix(smoothstep(mix(24.,15.,gr),mix(60.,42.,gr),K),1.,smoothstep(.4,.9,C));c*=1.-cs*.42*ca2;c=mix(c,mix(vec3(1.,.93,.86),vec3(.62,.55,.58),gr),smoothstep(.12,.85,cd)*mix(.9,.62,gr)*ca2);
 // luz do globo
 vec3 n=normalize(N);float g=smoothstep(.35,.95,C);float dl=dot(n,normalize(vec3(-.55,.62,.62)));
 float day=smoothstep(-.25,.75,dl);c*=mix(1.,mix(.10,1.12,day),g*sun);c=mix(c,c*vec3(1.12,.86,.74),g*(1.-day)*.5);
@@ -51,7 +54,7 @@ export function makeGlobe(cv,onTex){
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,1,900),ld=new T.TextureLoader(),aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
  const px=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);px.needsUpdate=true;
  const tex=(f,wrap)=>new Promise(k=>ld.load('tex/'+f+'.webp',t=>{t.colorSpace=T.NoColorSpace;t.anisotropy=aniso;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;if(wrap)t.wrapS=T.RepeatWrapping;onTex?.(f);k(t)},undefined,()=>{onTex?.(f);k(px)}));
- const U={C:{value:1},F:{value:new T.Vector2(20,22)},H:{value:3},tm:{value:0},mixT:{value:0},wash:{value:0},fogA:{value:100},fogB:{value:200},sun:{value:1},pOn:{value:0},eOn:{value:0},cl:{value:1},rE:{value:new T.Vector4(...PATCH.eu)},rP:{value:new T.Vector4(0,0,1,1)}};
+ const U={C:{value:1},F:{value:new T.Vector2(20,22)},H:{value:3},tm:{value:0},mixT:{value:0},wash:{value:0},fogA:{value:100},fogB:{value:200},sun:{value:1},pOn:{value:0},eOn:{value:0},cl:{value:1},gr:{value:0},spot:{value:new T.Vector2(0,47)},rE:{value:new T.Vector4(...PATCH.eu)},rP:{value:new T.Vector4(0,0,1,1)}};
  for(const k of['w','wx','eu','eux','pt','ptx','tA','tB','cloud'])U[k]={value:px};
  const NX=innerWidth<700?300:420,NY=innerWidth<700?220:300,g=new T.PlaneGeometry(2,2,NX,NY);
  const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:fs,transparent:true}));m.frustumCulled=false;sc.add(m);

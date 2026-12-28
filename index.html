@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>E Se Você Comandasse? Grandes batalhas da humanidade</title>
-<meta name="description" content="Menu inicial e seleção de batalhas de um jogo de estratégia histórico. Um globo 3D em relevo se desenrola em mapa-múndi, com miniaturas de cada batalha, territórios da época e um disco do tempo que vai de 1274 a.C. a 1944. A pessoa gira o disco ou toca no mapa, vê o filme de abertura, lê o dossiê e entra nas batalhas prontas. Dá para escolher pela jornada, por comandante (com busca e biografia de cada um) ou por idade histórica, e há configurações de som, gráficos e movimento. Tela de título, mapa de campanha, linha do tempo interativa.">
+<meta name="description" content="Menu inicial e seleção de batalhas de um jogo de estratégia histórico. Um globo 3D em relevo se desenrola em mapa-múndi, com a batalha escolhida em destaque e as outras em medalhões ligados ao lugar por um fio, territórios da época e um disco do tempo que vai de 1274 a.C. a 1944. A pessoa gira o disco ou toca no mapa, vê o filme de abertura, lê o dossiê e entra nas batalhas prontas. Dá para escolher pela jornada, por comandante (com busca e biografia de cada um) ou por idade histórica, e há configurações de som, gráficos e movimento. Tela de título, mapa de campanha, linha do tempo interativa.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -48,22 +48,26 @@ body.map #menu{opacity:0;transform:scale(1.12);visibility:hidden;transition:opac
 <div id="sky"></div>
 <canvas id="gl" aria-label="Mapa-múndi em relevo. Arraste para mover e use dois dedos para aproximar."></canvas>
 <style>
-#pins{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s}body.map #pins{opacity:1}
-.pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;padding:0;will-change:transform}
-body:not(.map) .pin{pointer-events:none}
-.pin img{position:absolute;width:172px;height:172px;left:-86px;top:-117px;transform:scale(.36);transform-origin:50% 68%;transition:transform .6s cubic-bezier(.3,1.5,.5,1),filter .5s;filter:drop-shadow(0 5px 5px #1008) saturate(.72) brightness(.88)}
-.pin.near img{transform:scale(.46);filter:drop-shadow(0 6px 6px #100a)}
-.pin.on img{transform:scale(var(--s,1));filter:drop-shadow(0 12px 12px #100b)}
-.pin span{position:absolute;left:-60px;width:120px;top:17px;text-align:center;font-size:14px;font-weight:800;text-shadow:0 0 4px #1c0813,0 0 4px #1c0813,0 1px 6px #1c0813;transition:opacity .4s;opacity:var(--lb,1)}
-.pin.on span{opacity:0}
-.pin i{position:absolute;left:-60px;top:-40px;width:120px;height:80px;border-radius:50%;opacity:0;border:2px solid #ffd9a8;pointer-events:none}
-.pin.on i{animation:ring 2.8s ease-out infinite}
-@keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-.pin b{position:absolute;left:-24px;top:-34px;width:48px;height:48px;border-radius:50%}
-.pin.on b{left:-70px;top:-90px;width:140px;height:130px}
-.pin.ok::after{content:"";position:absolute;left:12px;top:-32px;width:12px;height:12px;border-radius:50%;background:#7dffb2;box-shadow:0 0 0 3px #1c0813,0 0 14px #7dffb2}.pin.on.ok::after{opacity:0}
+#pins{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#pins,#ln,#vig{opacity:0;transition:opacity .8s}body.map #pins,body.map #ln,body.map #vig{opacity:1}
+#ln,#vig{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#vig{background:radial-gradient(75% 80% at 58% 45%,#0000 45%,#14060dcc 100%),linear-gradient(#0000 62%,#14060de6 92%)}
+#hero{position:absolute;left:0;top:0;width:var(--w);height:var(--w);pointer-events:none;will-change:transform;z-index:2;--w:340px}
+#hero img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 9px 10px #0009);transform-origin:50% 72%}
+#hero.in img{animation:pousa .75s cubic-bezier(.2,1.2,.4,1)}@keyframes pousa{0%{transform:translateY(-70px) scale(.7);opacity:0}60%{opacity:1}}
+#hero button{position:absolute;inset:22% 12% 14%;border-radius:50%}body.map #hero button{pointer-events:auto}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;height:var(--h);padding:0;text-align:left;--h:54px;will-change:transform;transition:opacity .3s}body.map .pin{pointer-events:auto}
+.pin.r{flex-direction:row-reverse;text-align:right}
+.pin img{flex:none;width:var(--h);height:var(--h);border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ffc99a,0 0 0 5px #14060d99,0 8px 18px #000a;transition:transform .25s,box-shadow .25s}
+.pin span{font:700 16px/1.1 "Alegreya Sans",sans-serif;white-space:nowrap;text-shadow:0 0 5px #14060d,0 0 5px #14060d,0 1px 9px #14060d}.pin small{display:block;font-size:14px;font-weight:500;color:var(--dim);margin-top:2px}
+.pin.f{--h:32px;gap:7px}.pin.f img{box-shadow:0 0 0 1.5px #b99a8c88,0 0 0 4px #14060d88;filter:saturate(.35) brightness(.75);background:#3a1a20}.pin.f span{font-size:14px;font-weight:500;color:#cdb3a7}.pin.f small{display:none}
+.pin:hover img{transform:scale(1.14);box-shadow:0 0 0 3px #fff,0 0 0 6px #14060d99,0 0 26px #ff8f4f}
+body .pin.off{opacity:0;pointer-events:none}
+@media(max-width:899px){#vig{background:linear-gradient(#14060d66,#0000 20%,#0000 42%,#14060df2 68%)}#hero{--w:215px}.pin{--h:40px;gap:7px}.pin span{font-size:14px}.pin small{font-size:13px}.pin.f{--h:24px}.pin.f span{display:none}}
+@media(max-height:700px){#hero{--w:min(270px,38vh)}}
 </style>
-<div id="pins"></div>
+<div id="vig"></div><canvas id="ln" aria-hidden="true"></canvas>
+<div id="pins"><div id="hero"><img alt="" draggable="false"><button id="heroB" aria-label="Ver dossiê"></button></div></div>
 <div id="army" aria-hidden="true"><div id="aB"></div><div id="aF"></div></div>
 <canvas id="emb" aria-hidden="true"></canvas>
 <section id="menu">
@@ -74,22 +78,25 @@ body:not(.map) .pin{pointer-events:none}
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s .5s,visibility 0s 1.3s}body.map #hud{opacity:1;visibility:visible;transition:opacity .9s .9s}
-#hud::after{content:"";position:absolute;inset:auto 0 0;height:min(430px,58%);background:linear-gradient(#1c081300,#1c0813d9 46%,#1c0813);z-index:-1}
 #top{position:absolute;left:14px;right:14px;top:calc(12px + var(--sat));display:flex;gap:9px}
 #top button{pointer-events:auto;height:46px;min-width:46px;border-radius:99px;background:#2b0f1ae0;box-shadow:inset 0 0 0 1.5px #ffcfae40,0 6px 18px #0006;display:grid;place-items:center;font-weight:700;padding:0 13px}
 #top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#top .sp{flex:1}#top button[aria-pressed=true]{background:#fbeedd;color:#2a0a14}
 #filtro{position:absolute;left:0;top:58px;display:flex;border-radius:99px;background:#fbeedd;color:#7a1c1c;box-shadow:0 6px 18px #0006}#top #filtro button{background:none;box-shadow:none;min-width:0}#top #trocar{padding:0 0 0 16px}#top #limpar{flex:none;width:42px;padding:0}#limpar svg{width:16px}#filtroN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-#plate{position:absolute;left:0;right:0;bottom:calc(152px + var(--sab));text-align:center;padding:0 18px}
-#plate>div{transition:opacity .28s,transform .28s;max-width:560px;margin:auto}#plate.sw>div{opacity:0;transform:translateY(10px)}
-#plate h2{font-size:clamp(38px,11vw,60px);text-shadow:0 3px 18px #1c0813}
-#plate .d{color:var(--dim);font-size:16px;margin-top:5px}
-.vs{display:flex;justify-content:center;gap:5px 14px;flex-wrap:wrap;margin:9px 0 13px;font-weight:700}.vs span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--red);box-shadow:0 0 12px var(--red)}.vs span+span::before{background:var(--vio);box-shadow:0 0 12px var(--vio)}
-.act{display:flex;gap:10px;justify-content:center}.act>*{pointer-events:auto}
+#plate{position:absolute;left:18px;right:18px;bottom:calc(152px + var(--sab))}
+#plate>div{position:relative;transition:opacity .22s,transform .22s}#plate.sw>div{opacity:0;transform:translateX(-14px)}
+#plate h2{font-size:clamp(44px,13vw,64px);line-height:.9;text-shadow:0 3px 24px #14060d,0 0 50px #14060d;text-wrap:balance}
+#plate .d{color:var(--dim);font-size:15px;margin-top:6px}#plate .tx{font-size:16px;margin-top:8px;text-shadow:0 0 8px #14060d,0 0 14px #14060d}
+#duel{position:absolute;right:0;top:-46px;display:flex}#duel button{pointer-events:auto;border-radius:50%;width:58px;height:58px;box-shadow:0 0 0 3px var(--red),0 10px 26px #000b;transition:transform .2s}#duel button+button{margin-left:-12px;box-shadow:0 0 0 3px var(--vio),0 0 0 7px #14060d,0 10px 26px #000b}#duel button:hover{transform:translateY(-4px)}#duel img{display:block;width:100%;height:100%;border-radius:50%}
+.vs{display:flex;text-shadow:0 0 8px #14060d;gap:5px 14px;flex-wrap:wrap;margin:9px 0 13px;font-weight:700}.vs span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--red);box-shadow:0 0 12px var(--red)}.vs span+span::before{background:var(--vio);box-shadow:0 0 12px var(--vio)}
+.act{display:flex;gap:10px}.act>*{pointer-events:auto}
 .rd{flex:none;width:50px;height:50px;border-radius:50%;background:#fbeedd;color:#8c1f1c;display:grid;place-items:center;box-shadow:0 8px 26px #0007}.rd svg,.pf svg{width:24px;height:24px;fill:currentColor}
 .act .pill{padding:0 clamp(14px,5vw,24px);white-space:nowrap;font-size:clamp(15px,4.4vw,17px)}.st{display:inline-flex;align-items:center;min-height:50px;font-weight:700;color:#ffd0a0;padding:0 6px}
 #dial{position:absolute;left:0;right:0;bottom:0;height:calc(150px + var(--sab));pointer-events:auto;touch-action:none;cursor:grab}#dial canvas{width:100%;height:100%;display:block;border-radius:20px}
-@media(min-width:900px){#plate{text-align:left;right:auto;width:min(40vw,520px);left:4vw;bottom:auto;top:47%;transform:translateY(-50%);padding:0}#plate>div{margin:0}#hud::after{background:radial-gradient(90% 90% at 0 50%,#1c0813e0,#1c081300 70%),linear-gradient(#1c081300 40%,#1c0813f0);inset:0;height:auto;width:100%}.vs,.act{justify-content:flex-start}#plate h2{font-size:68px}#plate .tx{display:block!important;margin:14px 0 4px;font-size:18px;max-width:44ch}}
-#plate .tx{display:none}
+@media(min-width:900px){#plate{left:clamp(24px,3.4vw,68px);right:auto;width:min(430px,34vw);bottom:142px}#plate h2{font-size:clamp(52px,5.4vw,96px)}#plate .d{font-size:17px;margin-top:10px}#plate .tx{font-size:18px;margin-top:12px}
+#duel{position:static;margin-bottom:18px}#duel button{width:92px;height:92px}#duel button+button{margin-left:-16px}.vs{margin:12px 0 18px;font-size:17px}}
+@media(min-width:1700px){#plate{bottom:58px}}
+@media(max-height:700px) and (min-width:900px){#plate .tx{display:none}#duel button{width:68px;height:68px}#plate h2{font-size:56px}}
+@media(max-height:620px){#duel{display:none}}
 </style>
 <section id="hud">
 <div id="top">
@@ -98,7 +105,7 @@ body:not(.map) .pin{pointer-events:none}
 <button id="auto" aria-pressed="false" aria-label="Viajar pelo tempo sozinho"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
 <button id="snd" aria-pressed="false" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/></svg></button>
 </div>
-<div id="plate"><div><h2 id="pN"></h2><p class="d" id="pD"></p><p class="tx" id="pT"></p><div class="vs"><span id="pA"></span><span id="pB"></span></div><div class="act" id="pX"></div></div></div>
+<div id="plate"><div><div id="duel"></div><h2 id="pN"></h2><p class="d" id="pD"></p><p class="tx" id="pT"></p><div class="vs"><span id="pA"></span><span id="pB"></span></div><div class="act" id="pX"></div></div></div>
 <div id="dial" role="slider" tabindex="0" aria-label="Linha do tempo das batalhas" aria-valuemin="1"><canvas></canvas></div>
 </section>
 
