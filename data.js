@@ -40,7 +40,7 @@ export const ALL=[
 {id:'tenochtitlan',ano:1521,n:'Tenochtitlán',data:'maio a agosto de 1521',l:'Lago Texcoco, México',lo:-99.13,la:19.43,z:22,st:'ideia',a:'Mexicas',b:'Espanha e aliados indígenas',
  t:'Uma cidade no meio de um lago, atacada por terra e água. Treze bergantins sustentam o cerco, com dezenas de milhares de guerreiros tlaxcaltecas.',
  fa:'Talvez 100 mil ou mais',fb:'Cerca de 900 espanhóis e dezenas de milhares de aliados',f:['O corte da água','A luta nas calçadas','A captura em Tlatelolco','A última canoa'],q:'E se Tlaxcala tivesse mudado de lado?',r:'A cidade caiu após cerca de 75 dias. Cuauhtémoc foi capturado.'},
-{id:'sekigahara',ano:1600,n:'Sekigahara',data:'21 de outubro de 1600',l:'Centro do Japão',lo:136.46,la:35.37,z:18,st:'ideia',a:'Exército do Leste',b:'Exército do Oeste',
+{id:'sekigahara',ano:1600,n:'Sekigahara',data:'21 de outubro de 1600',l:'Centro do Japão',lo:136.46,la:35.37,z:18,st:'pronta',film:'1:19',jogo:'batalhas/sekigahara/',a:'Exército do Leste',b:'Exército do Oeste',
  t:'Neblina espessa no vale. Tokugawa Ieyasu e Ishida Mitsunari comandam senhores que ainda não decidiram de que lado vão lutar.',
  fa:'Cerca de 75 mil',fb:'Cerca de 80 mil',f:['A neblina se abre','O vale trava','A traição de Kobayakawa','A fuga dos Shimazu'],q:'E se Kobayakawa tivesse ficado leal?',r:'Vitória do Leste. O xogunato Tokugawa durou mais de 250 anos.'},
 {id:'guararapes',ano:1649,n:'Guararapes',data:'19 de fevereiro de 1649',l:'Perto do Recife, Pernambuco',lo:-34.98,la:-8.13,z:24,st:'pronta',film:'1:08',jogo:'batalhas/guararapes/',a:'Luso-brasileiros',b:'Holandeses',

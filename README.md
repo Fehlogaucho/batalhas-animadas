@@ -6,7 +6,7 @@ Jogo de batalhas históricas em tempo real, direto no navegador. O menu é um gl
 
 **Jogar:** https://fehlogaucho.github.io/batalhas-animadas/
 
-Batalhas prontas: Salamina, Gaugamela, Canas, Zama, Poitiers (732), Constantinopla e Guararapes.
+Batalhas prontas: Salamina, Gaugamela, Canas, Zama, Poitiers (732), Constantinopla, Sekigahara e Guararapes.
 
 ## Pastas
 
