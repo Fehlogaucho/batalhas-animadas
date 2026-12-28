@@ -13,7 +13,9 @@ Batalhas prontas: Salamina, Gaugamela, Canas, Zama, Poitiers (732), Constantinop
 | Caminho | O que é |
 | --- | --- |
 | `index.html`, `app.js`, `globe.js`, `sound.js` | Menu, globo e som |
-| `data.js` | Lista de batalhas |
+| `data.js` | Lista de batalhas e idades |
+| `comandantes.js` | Biografia de cada comandante |
+| `extras.js`, `extras.css` | Escolha por comandante e por idade, ficha e configurações |
 | `art/`, `tex/`, `film/`, `lib/` | Miniaturas, mapas, capas dos filmes e three.js |
 | `batalhas/<id>/` | Cada batalha, completa e independente |
 
@@ -33,6 +35,7 @@ O filme de cada batalha fica em `batalhas/<id>/art/intro.mp4`. Os botões de fil
 
 1. Coloque a batalha em `batalhas/<id>/`, com um `index.html`.
 2. No `data.js`, preencha `jogo:'batalhas/<id>/'` e mude `st` para `'pronta'`.
+3. Acrescente os comandantes em `comandantes.js`, com o retrato em `art/c_<batalha>_<retrato>.webp`.
 
 ## Rodar no computador
 

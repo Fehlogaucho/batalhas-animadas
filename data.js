@@ -3,7 +3,7 @@
 // st: "pronta" (dá para jogar), "criando" (já tem conversa aberta), "ideia" (sugestão para o futuro)
 // film: duração do filme de abertura. O vídeo fica em batalhas/<id>/art/intro.mp4 e a capa em film/<id>.jpg (ou no caminho de "capa")
 // a = lado vermelho no mapa, b = lado roxo. tex/t_<id>.webp guarda os dois territórios.
-export const B=[
+export const ALL=[
 {id:'kadesh',ano:-1274,n:'Kadesh',data:'cerca de 1274 a.C.',l:'Rio Orontes, atual Síria',lo:36.5,la:34.56,z:24,st:'ideia',a:'Egito',b:'Hititas',
  t:'Ramsés II avança depressa demais e cai na emboscada de Muwatalli II. Milhares de carros de guerra cruzam o rio e atingem o acampamento egípcio.',
  fa:'Cerca de 20 mil homens em quatro divisões',fb:'Talvez 40 mil, com 2.500 a 3.700 carros',f:['A pista falsa dos espiões','A divisão de Rá é atropelada','Ramsés contra-ataca','Chegam os reforços'],q:'E se Ramsés tivesse esperado as outras divisões?',r:'Sem vencedor claro. Anos depois, os dois reinos firmaram um dos tratados de paz mais antigos que conhecemos.'},
@@ -59,4 +59,10 @@ export const B=[
  t:'Cinco praias ao amanhecer, depois de saltos de paraquedas na madrugada. O tempo ruim quase cancelou tudo.',
  fa:'Cerca de 156 mil no primeiro dia',fb:'Cerca de 50 mil na região',f:['Paraquedistas na noite','O desembarque','A subida das falésias','A ligação das praias'],q:'E se os blindados alemães tivessem sido liberados cedo?',r:'Vitória aliada. Paris foi libertada em agosto.'}
 ];
-export const ERAS=[['Antiguidade',0,6],['Idade Média',6,11],['Idade Moderna',11,14],['Era Contemporânea',14,18]];
+// Idades: [id, nome, ano em que começa, ano em que acaba, texto]. A batalha entra na idade pelo ano, sem conta à mão.
+export const ERAS=[
+['antiga','Antiguidade',-4000,476,'Dos primeiros reinos à queda de Roma no Ocidente'],
+['media','Idade Média',476,1454,'De Poitiers à queda de Constantinopla'],
+['moderna','Idade Moderna',1454,1789,'Navegações, pólvora e impérios no mar'],
+['contemporanea','Idade Contemporânea',1789,3000,'De Napoleão às guerras mundiais']];
+export const eraDe=ano=>ERAS.find(e=>ano>=e[2]&&ano<e[3])[0];
