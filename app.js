@@ -1,11 +1,12 @@
 import {ALL,ERAS,eraDe} from './data.js';
 import {C} from './comandantes.js';
 import {makeExtras} from './extras.js';
+import {Abertura,deveTocar} from './abertura.js';
 import {makeGlobe,PATCH} from './globe.js';
 import {makeSound} from './sound.js';
 const $=i=>document.getElementById(i),body=document.body,sysCalm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- configurações ---------- */
-const CFG0={amb:70,fx:70,graf:'auto',nuvens:true,terr:true,futuras:true,brasas:true,calmo:sysCalm,ritmo:'normal',grande:false};let cfg={...CFG0};
+const CFG0={amb:70,fx:70,graf:'auto',nuvens:true,terr:true,futuras:true,brasas:true,calmo:sysCalm,ritmo:'normal',grande:false,abreSempre:false};let cfg={...CFG0};
 try{cfg={...cfg,...JSON.parse(localStorage.getItem('batalhas_cfg')||'{}')}}catch{}
 let calm=cfg.calmo;const RIT={calmo:9.5,normal:6.5,rapido:4};
 /* ---------- filtro: o mapa e o disco só conhecem B, a lista visível ---------- */
@@ -148,11 +149,11 @@ $('dos').onclick=e=>{if(e.target.closest('.x'))closeDos();if(e.target.closest('[
 
 /* ---------- filmes de abertura ---------- */
 const fv=$('fv');let fb_=null;
-const reel=()=>{$('reel').innerHTML=ALL.filter(b=>b.film).map(b=>`<button data-f="${b.id}"><img ${b.capa?`class="mini" src="${b.capa}"`:`src="film/${b.id}.jpg"`} alt="" loading="lazy"><i class="rd">${PLAY}</i><div><h3>${b.n.replace(/, \d+$/,'')}</h3><span>${ano(b.ano)} · ${dur(b.film)}</span></div></button>`).join('');$('films').hidden=!ALL.some(b=>b.film)};
+const reel=()=>{$('reel').innerHTML=`<button data-ab><img src="film/abertura.jpg" alt="" loading="lazy"><i class="rd">${PLAY}</i><div><h3>Abertura</h3><span>Todas as eras · 15 s</span></div></button>`+ALL.filter(b=>b.film).map(b=>`<button data-f="${b.id}"><img ${b.capa?`class="mini" src="${b.capa}"`:`src="film/${b.id}.jpg"`} alt="" loading="lazy"><i class="rd">${PLAY}</i><div><h3>${b.n.replace(/, \d+$/,'')}</h3><span>${ano(b.ano)} · ${dur(b.film)}</span></div></button>`).join('');$('films').hidden=false};
 // o filme só aparece se batalhas/<id>/art/intro.mp4 existir
 const filme=b=>`${b.jogo}art/intro.mp4`,durs=new Map(ALL.filter(b=>b.film).map(b=>[b,b.film]));for(const b of durs.keys())delete b.film;reel();
 Promise.all([...durs].map(async([b,d])=>{try{if((await fetch(filme(b),{method:'HEAD'})).ok)b.film=d}catch{}})).then(()=>{reel();plate()});
-$('reel').onclick=e=>{const c=e.target.closest('[data-f]');if(c)film(ALL.find(b=>b.id===c.dataset.f))};
+$('reel').onclick=e=>{if(e.target.closest('[data-ab]')){snd.duck(true);Abertura.rever(()=>snd.duck(false));return}const c=e.target.closest('[data-f]');if(c)film(ALL.find(b=>b.id===c.dataset.f))};
 function cine(v){$('cine').hidden=!v;busy=v;($(v?'cx':'films')).focus({preventScroll:true})}$('cx').onclick=()=>cine(false);
 function film(b){stopAuto();fb_=b;busy=true;snd.duck(true);$('fN').textContent=b.n.replace(/, \d+$/,'');$('fend').hidden=true;$('fmsg').textContent='Carregando o filme';$('fp').hidden=false;fv.poster=b.capa?'':`film/${b.id}.jpg`;fv.src=filme(b);goFilm();$('fskip').focus({preventScroll:true})}
 function goFilm(){$('fend').hidden=true;fv.play().catch(()=>{if(!$('fp').hidden)$('fmsg').textContent='Toque para começar'})}
@@ -209,7 +210,7 @@ marca(0);
 /* ---------- laço ---------- */
 function size(){marca(on);encaixa();G?.size();eb.width=innerWidth;eb.height=innerHeight;dDirty=true;if(G&&!anim){Object.assign(G.S,mode==='menu'?menuCam():{...mapCam(),...foco(B[i])});medir();if(mode==='map')cabe()}}
 addEventListener('resize',size);
-function frame(ms){requestAnimationFrame(frame);const t=ms/1000,raw=t-last,dt=Math.min(.05,raw);last=t;if(busy||document.hidden)return;tickAll(dt,t);
+function frame(ms){requestAnimationFrame(frame);const t=ms/1000,raw=t-last,dt=Math.min(.05,raw);last=t;if(busy||document.hidden||Abertura.ativa)return;tickAll(dt,t);
  // aparelho lento: baixa a resolução do mapa em vez de travar
  if(G&&cfg.graf==='auto'&&raw<.5&&q>.9){slow=slow*.97+raw*.03;if(++qn>70&&slow>.03){q=q>1.5?1.4:.9;qn=0;slow=.016;G.size(q)}}}
 let q=2,qn=0,slow=.016;
@@ -226,6 +227,10 @@ function tickAll(dt,t){const dosOn=$('dos').classList.contains('on');
  embers(dt,t);if(mode==='menu'){if(!calm){gx+=(mx-gx)*Math.min(1,dt*3);gy+=(my-gy)*Math.min(1,dt*3)}$('tropa').style.transform=`translate(${(gx*-34).toFixed(1)}px,${(gy*-12).toFixed(1)}px)`;flamula(calm?1:t);poeira(calm?0:dt,t)}}
 const NT=4;let done=0;const prog=()=>$('lp').setAttribute('stroke-dasharray',`${Math.min(100,++done/NT*100)} 100`);
 const img=s=>new Promise(k=>{const m=new Image();m.onload=m.onerror=()=>{prog();k()};m.src=s});
+// a última cena do filme é este menu, com o globo nesta posição
+const abrir=()=>{if(G&&mode==='menu'&&!anim)G.S.lo=24;last=performance.now()/1000;requestAnimationFrame(()=>{if(!busy&&G)tickAll(.016,last)});snd.start()};if(deveTocar)Abertura.entrada(abrir);
+// sem o filme, a música entra no primeiro toque ou tecla (o navegador não deixa antes)
+for(const e of['pointerup','keydown'])addEventListener(e,()=>{if(!Abertura.ativa)snd.start()});
 async function boot(){aplicar();plate();try{G=makeGlobe(cv,f=>{if(['w','w_x','cloud'].includes(f))prog()});Object.assign(G.S,menuCam(),{la:24,lo:5});G.size(q)}catch(e){G=null;cv.style.background='url(tex/w.webp) 55% 30%/auto 100%'}
  await Promise.all([G?.base(),img('art/cavalaria.webp')]);size();pick(i);requestAnimationFrame(t=>{last=t/1000;frame(t)});$('load').style.opacity=0;setTimeout(()=>$('load').remove(),950);document.fonts?.ready.then(()=>{dDirty=true;medir();cabe();encaixa()});setTimeout(()=>G?.europe(),1500)}
 window.__t={X,filtrar,salvar,get B(){return B},get cfg(){return cfg},G_:()=>G,film,cine,tickAll,pick,toMap,get G(){return G},get S(){return{i,mode,anim}},stop(){busy=true},fin(){let n=0;while(anim&&n++<400)tickAll(.05,1)}};

@@ -52,6 +52,11 @@ body.map #menu{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s 
 #menu header{text-align:center}#menu h1{font-size:min(11.2vw,84px);margin:auto;padding-right:0}#lema{justify-content:center;font-size:clamp(13px,3.6vw,19px);margin-top:6px;gap:10px;white-space:nowrap}#lema svg{width:clamp(28px,8vw,90px)}
 #menu nav{width:min(430px,100% - 24px)}#menu nav button{height:46px;padding-right:44px}#menu nav button.on{height:84px}#flam{height:74px}#menu nav b{font-size:20px}#menu nav button.on b{font-size:min(25px,5.700vw)}#cantos{top:calc(6px + var(--sat));right:8px}}
 @media(max-height:640px){#menu nav button{height:42px}#menu nav button.on{height:78px}#flam{height:68px}}
+#ab{position:fixed;inset:0;z-index:30;background:#05070d;transition:opacity .65s;cursor:pointer}#ab.sai{opacity:0;pointer-events:none}#ab video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#abF{display:none}
+@media(min-aspect-ratio:4/5){#ab video{object-fit:contain}#abF{display:block;position:absolute;inset:-6%;width:112%;height:112%;filter:blur(26px) brightness(.42)}#ab.ini #abF{visibility:hidden}}
+#abDica{position:absolute;left:16px;right:16px;bottom:calc(26px + var(--sab));margin:0;text-align:center;font:600 16px/1.35 Cinzel,Forum,serif;color:#ffe6c2;text-shadow:0 0 8px #000,0 1px 3px #000;pointer-events:none;animation:abd 5s forwards 1.2s}@keyframes abd{70%{opacity:1}100%{opacity:0}}
+#ab.ini video{visibility:hidden}#ab.ini{background:radial-gradient(60% 34% at 50% 50%,#16305c 0,#0a1226 55%,#05070d 100%)}#ab.ini #abDica{bottom:auto;top:50%;transform:translateY(-50%);font-size:clamp(20px,5.4vw,28px);animation:abp 2.4s ease-in-out infinite}@keyframes abp{50%{opacity:.45}}
+#abSom{position:absolute;top:calc(12px + var(--sat));left:14px;width:46px;height:46px;border-radius:99px;background:#05070d99;color:#fbeedd;display:grid;place-items:center}#abSom[hidden]{display:none}#abSom svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#abSom.mudo .on{display:none}#abSom .off{display:none}#abSom.mudo .off{display:inline}
 #load{position:fixed;inset:0;z-index:20;background:#1c0813;display:grid;place-content:center;justify-items:center;gap:20px;font:400 26px Forum,serif;transition:opacity .9s}
 #load svg{width:112px;height:112px}
 </style>
@@ -176,6 +181,7 @@ body .pin.off{opacity:0;pointer-events:none}
 <link rel="stylesheet" href="extras.css">
 <section id="gente" class="folha" hidden></section><section id="idades" class="folha" hidden></section><section id="config" class="folha" hidden></section><section id="bio" hidden role="dialog" aria-modal="true"></section>
 <section id="run" hidden><div><button id="quit">Voltar ao mapa</button><b id="rN"></b></div><div id="slot"></div></section>
+<section id="ab" hidden class="ini" aria-label="Abertura do jogo"><canvas id="abF" width="48" height="42" aria-hidden="true"></canvas><video src="film/abertura.mp4" playsinline preload="none"></video><p id="abDica" role="status">Toque ou aperte uma tecla para começar</p><button id="abSom" hidden aria-label="Desligar o som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></section>
 <div id="load"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#5a2030" stroke-width="5"/><circle id="lp" cx="50" cy="50" r="44" fill="none" stroke="#ff8f4f" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/><path d="M34 66L66 34M34 34l32 32M31 59l10 10M69 59L59 69" stroke="#fbeedd" stroke-width="4" stroke-linecap="round"/></svg><span>Abrindo o mundo</span></div>
 <script type="module" src="app.js"></script>
 </body>
