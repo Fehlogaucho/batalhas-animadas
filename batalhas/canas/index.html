@@ -125,6 +125,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
 <div class="over" id="phs" hidden><img id="phI" alt=""><div><div id="phP" class="path"></div><h1 id="phT"></h1><div id="phW" class="who"></div><p id="phX"></p><div class="side" id="phC"></div><p id="phR" class="rep"></p><small id="phN"></small></div></div>
 <div class="over" id="end" hidden><div><h1 id="eT"></h1><p id="eP"></p><canvas id="rp" width="720" height="734" aria-label="A batalha inteira, vista de cima, em poucos segundos"></canvas><div id="rpl"><span id="rpp"></span><span>A sua batalha, do começo ao fim</span></div><div id="eH" class="path"></div><div class="side"><button class="w" id="again"><b>Nova batalha</b>Escolher lado e tamanho dos exércitos</button></div></div></div>
 
+<script src="passagem.js"></script>
 <script id="sim">
 // ---------- Simulação (sem DOM) ----------
 const W=1000,H=1000,CAMPY=862;
@@ -361,7 +362,7 @@ function rest(){for(const u of S.units){const o=T[u.type],hc=o.cav,gone=u.broken
   if(gone)for(let i=u.s;i<u.e;i++)if(ST[i]){ST[i]=0;u.n--}
   S.kills[1-u.side]-=Math.max(0,q-Math.round(gone?0:u.fled*.6));u.fled=0;u.broken=false;u.ln=u.n;u.el=0;u.rage=0;u.flk=u.mel=0;u.tn=0;u.ks=0;u.way=null;u.mor=clamp(u.mor+20,46,DISC[u.type]);u.man=false}
  S.shock=[S.shock[0]*.4,S.shock[1]*.4]}
-const FMH={esc:[.045,.04],cav:[.13,.4],cre:[.028,.08],arm:[.026,.062],cer:[.035,.16]};
+const FMH={esc:[.045,.04],cav:[.13,.4],cre:[.028,.08],arm:[.008,.062],cer:[.012,.17]};
 function startPhase(id,c){const p=PH[id];S.ph=id;S.pt=0;S.wait=false;S.ask=null;S.done=0;S.ent=0;S.ev={};S.k0=[...S.kills];S.camp0=S.camp;
  const side=S.me==2?0:S.me,o=p.o[side][c]||p.o[side][0];if(c>0||p.alt)S.fate=false;S.path.push({id,c,alt:!!p.alt||c>0,n:o[0]});if(o[2])o[2]();
  if(o[3]){S.path.pop();S.wait=true;S.ask={next:o[3],rep:null,skip:PH[o[3]].o[side].length<2};return}
@@ -530,7 +531,7 @@ function draw(){
 function ringDraw(){const[x,y]=S.rc,rr=178,k=1/cam.z;S.sa??=new Float32Array(24);c.lineCap='round';for(let i=0;i<24;i++){S.sa[i]+=((S.sec[i]?1:0)-S.sa[i])*.06;const a=i/24*6.2832-Math.PI,v=S.sa[i];c.lineWidth=(3+3*v)*k;c.strokeStyle=v>.5?`rgba(255,${200-80*S.ring|0},90,${.35+.5*v})`:'rgba(255,255,255,.2)';c.beginPath();c.ellipse(x,y,rr*1.12,rr*.92,0,a+.03,a+.232);c.stroke()}c.lineCap='butt'}
 function mini(){const g=$('mm').getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(MMC,0,0);g.setTransform(.184,0,0,.184,0,0);for(const u of S.units){if(!u.n)continue;const a=Math.atan2(-u.fx,u.fy),r=T[u.type].cav?24:30;g.save();g.translate(u.cx,u.cy);g.rotate(a);g.fillStyle=u.broken?'#999':u.side?'#a06cf5':'#f0453d';g.globalAlpha=.45+.55*u.n/u.n0;g.beginPath();g.roundRect?g.roundRect(-r,-15,r*2,30,12):g.rect(-r,-15,r*2,30);g.fill();if(sel.includes(u)){g.globalAlpha=1;g.lineWidth=9;g.strokeStyle='#fff';g.stroke()}g.restore()}
  const w=vw/cam.z,h=vh/cam.z;g.strokeStyle='#ffffffdd';g.lineWidth=9;g.strokeRect(cam.x-w/2,cam.y-h/2,w,h)}
-const clock=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
+const clock=()=>Passagem.hora(clock0),clock0=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
 const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
 const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
 function people(){const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
@@ -647,6 +648,10 @@ let rpI=0;function replay(){const cv2=$('rp'),g=cv2.getContext('2d'),A=S.rec,me=
   if(f[1]>20){g.lineWidth=5;g.strokeStyle='#efc566';g.beginPath();g.arc(664,56,34,-1.57,-1.57+f[1]/100*6.283);g.stroke();g.fillStyle='#fff3d2';g.font='700 22px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillText(f[1]+'%',664,64)}
   $('rpp').textContent=PH[f[0]]?.l||'';if(++k>A.length+14)k=0};dr();rpI=setInterval(dr,Math.max(70,Math.min(150,18000/A.length)))}
 $('mini').onclick=e=>{const q=$('mini').getBoundingClientRect();film=false;focus=[(e.clientX-q.left)/q.width*W,(e.clientY-q.top)/q.height*H]};
+// ---------- passagem entre capítulos: cada um começa onde o anterior terminou
+Passagem.liga({remonta:1,corta:id=>id=='mad',
+ fica:(id,u,de)=>de!='mad'&&de!='ace'&&(id=='arm'?u.type!='hcav':id=='cer'||id=='fur'||id=='rom'),
+ fala:{cav:'As tropas leves voltam para trás das linhas',cre:'As cavalarias se reagrupam',arm:'Asdrúbal reagrupa os cavaleiros',ace:'Os romanos ficam no acampamento'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.tocha(IM.torch);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
 }
 </script>

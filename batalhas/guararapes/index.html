@@ -127,6 +127,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
 <link rel="stylesheet" href="painel.css">
 <script src="historia.js"></script>
 <script src="painel.js"></script>
+<script src="passagem.js"></script>
 <script id="sim">
 // ---------- Simulação (sem DOM) ----------
 // Lado 0 = luso-brasileiros (vêm do sul, embaixo). Lado 1 = holandeses (voltam para o Recife, em cima).
@@ -283,7 +284,7 @@ des:{h:'13:30',l:'A descida',d:64,t:'Os holandeses descem',c:'Passa de uma da ta
  real:'O ataque veio de várias direções ao mesmo tempo, com os holandeses já em marcha. Quem estava no fim da coluna não teve tempo de se formar.',
  o:[[['Atacar por todos os lados','Do alagado, da mata e do vale, ao mesmo tempo'],['Cortar só a retaguarda','Deixar a frente passar e cercar quem ficou',()=>S.flags.cut=1],['Deixar que partam','Sem batalha hoje. O exército holandês volta inteiro',()=>S.flags.let=1]],
     [['Voltar ao Recife em coluna','O caminho mais curto até a água'],['Descer em formação de combate','Mais lento, mas prontos para lutar',()=>S.flags.form=1],['Esperar a noite','Mais horas de sede em troca do escuro. Abre uma fase nova',null,'noi']]]},
-boq:{h:'14:15',l:'O boqueirão',d:66,t:'A luta no boqueirão',c:'Entre o último morro e o alagado há uma passagem estreita, o boqueirão. Quem está com ela decide quem volta para o Recife. Vieira saiu da água e fechou o caminho. A vanguarda holandesa dá meia-volta para reabri-lo.',
+boq:{h:'14:15',l:'O boqueirão',d:66,t:'A luta no boqueirão',c:'Entre o último morro e o alagado há uma passagem estreita, o boqueirão. Quem está com ela decide quem volta para o Recife. Vieira volta até ela e fecha o caminho. A vanguarda holandesa dá meia-volta para reabri-lo.',
  real:'Fernandes Vieira tomou o boqueirão e aguentou o contra-ataque, com Henrique Dias atacando ao lado.',
  o:[[['Segurar a passagem','Vieira fecha o boqueirão, Dias ataca pelo morro'],['Avançar para o norte','Empurrar a vanguarda antes que se organize',()=>S.flags.push=1],['Reforçar com Vidal','Mais gente no boqueirão, menos no morro do meio',()=>S.flags.vid=1]],
     [['Reabrir o caminho','Vanguarda e marinheiros contra o boqueirão'],['Descer do morro também','Brinck ataca Vieira pelas costas e deixa os canhões com pouca guarda',()=>S.flags.down=1],['Passar pelo alagado','Contornar por dentro da lama',()=>S.flags.mud=1]]]},
@@ -300,7 +301,7 @@ mat:{h:'12:10',l:'Na mata',d:84,alt:1,t:'Mosquetes na mata',c:'Isto não acontec
 noi:{h:'19:10',l:'A noite',d:70,alt:1,t:'A retirada no escuro',c:'Isto não aconteceu em 1649. Os holandeses aguentaram a sede até anoitecer. Agora tentam passar pela estrada em silêncio, com panos nas rodas dos canhões. Alguém na mata ouve um cavalo.',o:[[['Atacar no escuro','Pouca luz, muita confusão']],[['Marchar em silêncio','Chegar ao Recife antes que percebam']]]},
 con:{h:'16:10',l:'O contra-ataque',d:86,alt:1,t:'Brinck vai ao ataque',c:'Isto não aconteceu em 1649. Os holandeses seguraram o alto e agora descem para o sul, contra o acampamento de Barreto. Se passarem, o interior de Pernambuco fica aberto.',o:[[['Defender o acampamento','Todos em volta de Barreto'],['Recuar para o interior','Salvar o exército e lutar outro dia',()=>S.flags.leave=1]],[['Atacar o acampamento','Acabar com a guerra hoje']]]}};
 const NEXT={esp:'des',des:'boq',boq:'mon',mon:'fug'};
-function rest(){for(const u of S.units){const o=T[u.type];let q=0;const rec=Math.round(Math.max(0,u.n0-u.n-u.fled-u.safe-(u.gone||0))*.73),run=Math.round(u.fled*(u.side?.6:.85)),back=rec+run;u.gone=(u.gone||0)+Math.max(0,u.n0-u.n-u.fled-u.safe-(u.gone||0))-rec;S.kills[1-u.side]-=rec;
+function rest(nx){for(const u of S.units){const o=T[u.type];let q=0;const rec=Math.round(Math.max(0,u.n0-u.n-u.fled-u.safe-(u.gone||0))*.73),run=Math.round(u.fled*(u.side?nx=='fug'?0:.6:.85)),back=rec+run;u.gone=(u.gone||0)+Math.max(0,u.n0-u.n-u.fled-u.safe-(u.gone||0))-rec;S.kills[1-u.side]-=rec;
   for(let i=u.s;i<u.e;i++){if(!ST[i]&&q<back){q++;ST[i]=1;u.n++;HP[i]=o.hp*.8;TG[i]=-1}if(ST[i])HP[i]=Math.min(o.hp,HP[i]+o.hp*.3)}
   if(u.side)S.esc-=run;u.safe+=u.side?u.fled-run:0;if(!u.side)u.gone+=u.fled-run;u.fled=0;u.broken=false;u.ln=u.n;u.el=u.rage=u.flk=u.mel=u.amb=0;u.way=null;u.v=0;u.wasA=u.stay=false;u.area=null;u.tg=-1;u.shot=-99;u.holdFire=false;u.man=false;u.mor=clamp(u.mor+20,46,DISC[u.type])}
  for(const h of S.heroes)if(h.esc){h.esc=0;h.out=false}
@@ -338,14 +339,14 @@ function phase(){const id=S.ph;if(!id)return;const p=PH[id],f=S.flags,E=S.ev;if(
   if((E.gun|0)>=3&&!E.k){E.k=1;S.heat=[455,470];if(S.me<2){S.ask={mid:S.me?'bri':'gun'};S.wait=true}else mid(S.me?'bri':'gun',S.me?0:1)}
   if(S.fate&&E.k&&!E.d&&S.pt>E.kt+9){E.d=1;const h=hero('bri');h.out=false;fall(h,'Brinck cai junto às tendas');f.rout=1;talk('vid','O coronel deles caiu!')}
   if(!S.fate&&(E.gun|0)>=2&&!E.z&&(uk('bp').broken||!uk('bp').n||hero('bri').esc)){E.z=1;if(rnd()<.62){hero('bri').out=false;hero('bri').esc=0;fall(hero('bri'),'Brinck é alcançado junto às tendas')}}
-  if(S.fate&&!E.k&&S.pt>52){S.guns.forEach(g=>{if(g.side){g.side=0;g.mute=true}});E.gun=4;say('Os canhões foram tomados!',455,470)}}
+  if(S.fate&&!E.k&&(S.pt>52||S.pt>24&&['b1','gg'].every(k=>!uk(k).n||uk(k).broken))){S.guns.forEach(g=>{if(g.side){g.side=0;g.mute=true}});E.gun=4;say('Os canhões foram tomados!',455,470)}}
  if(id=='fug'&&S.fate)f.rout=1;
  let r=null;const eL=!Ln.length||S.c[0]<S.n0[0]*.3,eD=!Dn.length;
  const passed=(S.esc-(S.e0||0));
  if(id=='esp'){if(S.pt>p.d)r='L'}
  else if(id=='des'){const nn=S.c[1]-S.esc;if(S.fate?S.pt>p.d||S.kills[0]-S.k0[0]>S.n0[1]*.12&&S.pt>34:eD||S.pt>p.d)r=S.fate?'L':(S.esc>S.n0[1]*.42?'D':eL?'D':'L')}
  else if(id=='boq'){if(eD||eL||S.pt>p.d||S.fate&&S.kills[0]-S.k0[0]>S.n0[1]*.08&&S.pt>38){const a=count(0,806,420,85),b=count(1,806,420,85);r=S.fate||eD||a>b?'L':'D';if(eL)r='D'}}
- else if(id=='mon'){const left=side(1).filter(u=>/^(b1|bp|gg|m2|e1|ep)$/.test(u.k)&&!u.broken).length,g=S.guns.filter(g=>g.side).length;if(S.fate?E.d&&S.pt>E.kt+22:!left||eL||S.pt>p.d||f.quit&&S.pt>40)r=S.fate||!left||g<=1||f.quit?'L':f.siege&&S.pt>p.d&&S.sede>70&&!eL?'L':'D'}
+ else if(id=='mon'){const left=side(1).filter(u=>/^(b1|bp|gg|m2|e1|ep)$/.test(u.k)&&!u.broken).length,g=S.guns.filter(g=>g.side).length;if(S.fate?E.d&&S.pt>E.kt+11.5:!left||eL||S.pt>p.d||f.quit&&S.pt>40)r=S.fate||!left||g<=1||f.quit?'L':f.siege&&S.pt>p.d&&S.sede>70&&!eL?'L':'D'}
  else if(id=='fug'){if(eD&&!side(1).length||S.pt>p.d||f.stop&&S.pt>14)r='L'}
  else if(id=='mor'){const up=count(0,455,420,90)+count(0,665,430,80)+count(0,215,430,90),dn=count(1,455,420,90)+count(1,665,430,80)+count(1,215,430,90);if(eD||eL||S.pt>p.d)r=eD||!eL&&up>dn?'L':'D'}
  else if(id=='mat'){if(eD||eL||S.pt>p.d||Dn.length<=5)r=!eL&&(eD||Dn.length<=5||S.kills[0]-S.k0[0]>=(S.kills[1]-S.k0[1])*1.15)?'L':'D'}
@@ -355,10 +356,10 @@ function phase(){const id=S.ph;if(!id)return;const p=PH[id],f=S.flags,E=S.ev;if(
 function mid(k,c){S.ev.kt=S.pt;if(k=='gun'){const n=['Virar os canhões contra eles','Seguir com a espada','Encravar os canhões'][c];if(c!=1){S.fate=false;S.path.push({id:'g',alt:true,n})}if(c==0){S.flags.turn=1;talk('dia','Virem as peças! Fogo neles!')}else if(c==1)talk('dia','Deixem os canhões! Avancem!');else{S.guns.forEach(g=>g.dead=1);S.guns=S.guns.filter(g=>!1);S.guns.forEach(g=>{if(!g.side)g.mute=true;g.spk=1});S.shock[1]+=.3;S.lost[1]='perda dos canhões'}}
  else{const n=['Brinck lidera o contra-ataque','Recuar em ordem','Os marinheiros vão à frente'][c];if(c){S.fate=false;S.path.push({id:'b',alt:true,n})}const h=hero('bri');if(c==0){go('b1 bp gg',0,[455,465]);['bp','b1'].forEach(k=>{const u=uk(k);u.rage=16});talk('bri','Comigo! Retomem as peças!');if(S.me==1)h.hp=55}else if(c==1){['b1','bp','gg','m2'].forEach(k=>{const u=uk(k);if(u.n&&!u.broken&&!u.man)moveTo(u,u.cx+60,u.cy-120)});talk('bri','Para trás, sem correr!')}else{go('m2 m1',0,[455,465]);['m2','m1'].forEach(k=>uk(k).rage=20);talk('els','Os marinheiros sobem com machados!')}}}
 function close(r){const id=S.ph,f=S.flags,rep={id,r,k:[S.kills[0]-S.k0[0],S.kills[1]-S.k0[1]]};S.path[S.path.length-1].r=r;
- if(id=='fug'){rest();return end('fug')}if(id=='noi')return end('noi');if(id=='con')return r=='D'?end('con'):ask('fug',rep);
+ if(id=='fug'){const st=ST.slice();rest();ST.set(st);return end('fug')}if(id=='noi')return end('noi');if(id=='con')return r=='D'?end('con'):ask('fug',rep);
  if(id=='mor'||id=='mat')return ask(r=='L'?'fug':id=='mat'?'con':'con',rep);
  if(id=='des'&&r=='D'){f.col=1;return ask('mon',rep)}if(id=='mon')return ask(r=='L'?'fug':'con',rep);ask(NEXT[id],rep)}
-function ask(next,rep){const h=hero('bri');rest();layout(next);S.wait=true;S.ask={next,rep}}
+function ask(next,rep){const h=hero('bri');rest(next);layout(next);S.wait=true;S.ask={next,rep}}
 function end(k){const f=S.flags,bd=f.briDead,bx=f.barDead,k1=S.kills[0]/S.n0[1],k0=S.kills[1]/S.n0[0],esc=1-k1;let t,p,s=0;
  if(k=='let'){t='A batalha que não houve';p='O exército holandês volta inteiro para o Recife, cansado e com sede. Barreto guarda os seus homens, mas a guerra continua sem data para acabar.';s=1}
  else if(k=='leave'){t='Barreto recua para o interior';p='O exército luso-brasileiro se salva e deixa o campo para Brinck. Os holandeses voltam a circular fora do Recife, por enquanto.';s=1}
@@ -465,7 +466,7 @@ function draw(){
  if(!demo&&!(mode==2))for(const u of S.units)if(u.n)flag(u);
  if(!demo)people();
  if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();for(let i=0;i<=12;i++){const x=a[0]+(b[0]-a[0])*i/12,y=a[1]+(b[1]-a[1])*i/12;c.lineTo(x,y-up(x,y))}c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1]-up(p[0],p[1]),5/cam.z,0,7);c.fill()}}}
-const clock=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
+const clock=()=>Passagem.hora(clock0),clock0=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
 const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
 const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
 function people(){const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
@@ -572,6 +573,10 @@ function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=M
  draw();
  if(S.ask&&$('phs').hidden)showAsk();
  if(S.over){if(demo)idle();else if($('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eT').textContent=S.over.t;$('eP').textContent=`${S.over.p} Baixas, entre mortos e feridos: ${fmt(k[1])} luso-brasileiros e ${fmt(k[0])} holandeses. Em 1649 foram 245 e perto de 1.045, segundo a conta mais citada.`;$('eH').innerHTML=chips();$('end').hidden=false}}}
+// ---------- passagem entre capítulos: cada um começa onde o anterior terminou
+Passagem.liga({rumo:[1,-1],
+ fica:(id,u,de)=>id=='mon'?!u.side||/^(e1|ep|m2|b1|bp|ta)$/.test(u.k):id=='fug',
+ fala:{des:'Os holandeses descem para a estrada',boq:'Os terços se reagrupam ao pé dos morros'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.folha(1,IM.guns,176);Luz.copa(IM.canopy,.8);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
 }
 </script>

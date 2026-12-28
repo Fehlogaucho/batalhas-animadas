@@ -127,6 +127,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
 <link rel="stylesheet" href="painel.css">
 <script src="historia.js"></script>
 <script src="painel.js"></script>
+<script src="passagem.js"></script>
 <script id="sim">
 // ---------- Simulação (sem DOM) ----------
 // Lado 0 = Roma (norte, olha para o sul). Lado 1 = Cartago (sul, olha para o norte). Cada boneco vale 15 homens; cada elefante, 2.
@@ -415,7 +416,7 @@ function phase(){const id=S.ph;if(!id||id=='par')return;const p=PH[id];if(S.laun
   if(S.done&&S.pt-S.done>4)r='held';else if(!vb&&!mb&&!ab)r='vitR';else if(S.pt>p.d+20)r='x'}
  else if(id=='vet'||id=='con'){if(!vb&&!typ('afri','merc').some(live))r='vitR';else if(id=='con'&&!E.p&&S.pt>13){E.p=1;typ('prin','tria').forEach(u=>{if(!u.man)assault(u,u.cx)});say('Príncipes e triários chegam para fechar a linha',500,430)}else if(S.pt>p.d)r='held'}
  else if(id=='cer'){
-  if(!E.c&&S.pt>5){E.c=1;f.rear=1;let k=0;RC.forEach(u=>{if(u.off)enter(u);if(!u.n)return;const w=u.type=='nrom',x=f.ends?(w?40:960):w?250+k*90:690+(k%2)*90;place(u,x,f.ends?700+30*k:950-(k%2)*26,f.ends?6:10);k++;if(!u.man)assault(u,f.ends?x:u.cx)});if(k){say('A cavalaria volta pelas costas de Aníbal!',480,930);talk('mas','Por aqui! Eles estão de costas!');S.heat=[480,800]}}
+  if(!E.c&&S.pt>5){E.c=1;f.rear=1;let k=0;Passagem.suave(()=>RC.forEach(u=>{if(u.off)enter(u);if(!u.n)return;const w=u.type=='nrom',x=f.ends?(w?40:960):w?250+k*90:690+(k%2)*90;place(u,x,f.ends?700+30*k:950-(k%2)*26,f.ends?6:10);k++;if(!u.man)assault(u,f.ends?x:u.cx)}));if(k){say('A cavalaria volta pelas costas de Aníbal!',480,930);talk('mas','Por aqui! Eles estão de costas!');S.heat=[480,800]}}
   if(Fa&&S.pt>26&&!E.b){E.b=1;S.brk=['vete','merc','afri'];S.units.forEach(u=>{if(u.side&&u.n)u.mor=Math.min(u.mor,33)})}
   if(Fa&&S.pt>40&&!E.b2){E.b2=1;S.units.forEach(u=>{if(u.side&&live(u))u.mor=15})}
   if(!E.g&&(vb<=1||f.brk&&S.pt>14)&&hero('ani').alive&&!hero('ani').out){E.g=1;const h=hero('ani');h.man=true;h.uid=-1;h.tx=430;h.ty=960;f.go=1;talk('ani','Quem puder, comigo.');say('Aníbal deixa a linha com poucos cavaleiros',h.x,h.y)}
@@ -542,7 +543,7 @@ function draw(){
  if(!demo&&!(mode==2))for(const u of S.units)if(u.n)flag(u);
  if(!demo)people();
  if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
-const clock=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
+const clock=()=>Passagem.hora(clock0),clock0=()=>{if(!S.ph)return 480;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
 const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
 const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
 const TB=400;function people(){const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
@@ -650,6 +651,10 @@ function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=M
  draw();
  if(S.ask&&$('phs').hidden)showAsk();
  if(S.over){if(demo)idle();else if($('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eI').src='art/'+(S.ph=='par'?'par':S.over.t.startsWith('O exército')?'vet':S.over.side?'con':S.ph=='aco'?'aco':'cer')+'.jpg';$('end').scrollTop=0;$('eT').textContent=S.over.t;$('eP').textContent=S.over.p;$('eC').innerHTML=S.ph=='par'||!k[0]?'':[['','<b>Nesta batalha</b>','<b>Em 202 a.C.</b>'],['Roma',fmt(S.n0[0]-S.c[0])+' fora de combate','1.500 mortos e muitos feridos'],['Cartago',fmt(S.n0[1]-S.c[1])+' fora de combate','20 mil mortos e quase 20 mil presos'],['Elefantes',S.ek*2+' caídos','ao menos 11 capturados']].map(l=>l.map(x=>`<span>${x}</span>`).join('')).join('');$('eC').hidden=!$('eC').innerHTML;$('eH').innerHTML=chips();$('end').hidden=false}}}
+// ---------- passagem entre capítulos: cada um começa onde o anterior terminou
+Passagem.liga({
+ fica:(id,u,de)=>id=='cer'||id=='con'&&u.type!='vete'||id=='mar'||id=='vet'&&!!T[u.type].cav,
+ fala:{cav:'Os vélites voltam para trás das linhas',lin:'As linhas avançam',vet:'Cipião refaz tudo em uma linha só',aco:'Os romanos recuam até a paliçada'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.folha(1,IM.ele,208);Luz.tocha(IM.torch);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
 }
 </script>

@@ -127,6 +127,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
 <link rel="stylesheet" href="painel.css">
 <script src="historia.js"></script>
 <script src="painel.js"></script>
+<script src="passagem.js"></script>
 <script id="sim">
 // ---------- Simulação (sem DOM) ----------
 const W=1000,H=1000,NS=8,SW=W/NS,INY=196;
@@ -350,11 +351,11 @@ fall:{h:'05:50',d:95,t:'O portão interno',c:'O inimigo passou pela muralha exte
     [['Todos ao portão','Usar tudo o que restou'],['Oferecer rendição','Mehmed oferece poupar quem baixar as armas',()=>{S.shock[0]=1;S.lost[0]='rendição oferecida';S.flags.offer=1}]]]},
 cou:{h:'06:30',d:110,alt:1,t:'O conselho do sultão',c:'Isto não aconteceu em 1453. O assalto falhou e o sol nasceu. Halil Paxá, que já defendia um acordo, pede o fim do cerco. Zaganos quer mais um ataque. Restam os sobreviventes de todas as ondas.',o:[[['Aguentar mais uma vez','Mehmed lança tudo o que tem']],[['Último assalto','Todos os sobreviventes, com o sultão à frente'],['Ouvir Halil e levantar o cerco','A guerra termina aqui',()=>{S.flags.lift=1}]]]}};
 function rest(){for(const u of S.units){const o=T[u.type],side=u.side,back=Math.round(u.fled*(side?.75:1)+(side?0:(u.n0-u.n-u.fled)*.13));let q=0;
-  const home=side||u.broken||u.out;if(u.out){u.out=false;for(let i=u.s;i<u.e;i++)INS[i]=1}
+  const saiu=u.out,home=side||u.broken||u.out;if(u.out){u.out=false;for(let i=u.s;i<u.e;i++)INS[i]=1}
   for(let i=u.s;i<u.e;i++){if(!ST[i]&&q<back){q++;ST[i]=1;u.n++;HP[i]=o.hp*.8;X[i]=side?u.hx+R(-40,40):500+R(-20,20);Y[i]=side?H-30:INY+24;TG[i]=-1}if(!ST[i])continue;if(side&&!o.gun){INS[i]=0;ST[i]=1;LD[i]=-1;if(Y[i]<wallY(X[i])+BASE+4)Y[i]=wallY(X[i])+BASE+8}HP[i]=Math.min(o.hp,HP[i]+o.hp*.3)}
   S.kills[1-u.side]-=Math.max(0,q-Math.round(u.fled*(side?.75:1)));u.fled=0;u.broken=false;u.ln=u.n;u.el=0;u.rage=0;u.mor=clamp(u.mor+22,42,DISC[u.type]);if(!u.n||o.gun)continue;
   if(side){const f=u.files*6;if(u.type!='abow'){setLine(u,u.hx-f/2,u.hy,u.hx+f/2,u.hy);u.man=false}}else if(home){const f=(u.files||10)*6;setLine(u,u.hx-f/2,u.hy,u.hx+f/2,u.hy);u.man=false}
-  for(let i=u.s;i<u.e;i++)if(ST[i]&&home&&S.me!=u.side||ST[i]&&side)X[i]=SX[i],Y[i]=u.type=='abow'?Math.max(SY[i],500):SY[i]}
+  for(let i=u.s;i<u.e;i++)if(ST[i]&&(home&&S.me!=u.side||saiu)||ST[i]&&side)X[i]=SX[i],Y[i]=u.type=='abow'?Math.max(SY[i],500):SY[i]}
  S.lads=[];S.shock=[S.shock[0]*.4,S.shock[1]*.4];S.arrows=[];S.balls=[]}
 function startPhase(id,c){const p=PH[id];S.ph=id;S.pt=0;S.wait=false;S.ask=null;S.done=0;S.ent=0;S.ev={};S.k0=[...S.kills];
  const side=S.me==2?0:S.me,o=p.o[side][c]||p.o[side][0];if(c>0||p.alt)S.fate=false;S.path.push({id,c,alt:!!p.alt||c>0,n:o[0]});if(o[2])o[2]();
@@ -376,7 +377,7 @@ function phase(){const id=S.ph;if(!id)return;const p=PH[id];if(S.launch&&S.pt>S.
   if(!S.done&&(!g.length||!c.n||c.broken||S.pt>p.d)){S.done=S.pt;S.flags.sortOk=!un('Grande bombarda').n;say(S.flags.sortOk?'A grande bombarda foi destruída!':'A sortida foi contida',500,560)}}
  if(id=='jan'){const g=hero('giu');
   if(S.pt>34&&!S.ev.g){S.ev.g=1;if(g.alive&&!g.out&&!g.man&&!S.flags.back){S.flags.wound=1;say('Giustiniani foi ferido!',g.x,g.y);S.heat=[g.x,g.y];if(S.me==0){S.ask={mid:1};S.wait=true}else wound(0)}}
-  if(S.pt>44&&!S.ev.k){S.ev.k=1;if(!S.flags.lock){const n=S.flags.kerk?45:9,us=wave(3).concat(wave(2));let k=0;for(const u of us)for(let i=u.s;i<u.e&&k<n;i++)if(ST[i]==1&&!INS[i]&&u.ord=='assault'){INS[i]=1;X[i]=R(30,80);Y[i]=INY+R(24,50);LD[i]=-1;k++}S.shock[0]+=S.flags.kerk?.5:.3;S.lost[0]=S.lost[0]||'bandeira inimiga na Kerkoporta';S.flags.kopen=1;say('Entraram pela Kerkoporta!',55,INY+40)}}}
+  if(S.pt>44&&!S.ev.k){S.ev.k=1;if(!S.flags.lock){const n=S.flags.kerk?45:9;Passagem.suave(()=>{const L=[];for(const u of wave(3).concat(wave(2)))if(u.ord=='assault')for(let i=u.s;i<u.e;i++)if(ST[i]==1&&!INS[i])L.push(i);L.sort((p,q)=>Math.abs(X[p]-55)-Math.abs(X[q]-55)).slice(0,n).forEach(i=>{INS[i]=1;X[i]=R(30,80);Y[i]=INY+R(24,50);LD[i]=-1})},()=>[[55,wallY(55)+BASE+6],[55,wallY(55)-8]]);S.shock[0]+=S.flags.kerk?.5:.3;S.lost[0]=S.lost[0]||'bandeira inimiga na Kerkoporta';S.flags.kopen=1;say('Entraram pela Kerkoporta!',55,INY+40)}}}
  if(id=='fall'&&S.fate&&S.pt>45&&!S.ev.c){S.ev.c=1;fall(hero('con'),'Constantino XI caiu na luta')}
  let r=null;const live=(id=='cav'?wave(4):att.filter(u=>u.wave<4)).some(u=>!u.broken&&u.ord=='assault');
  if(id=='sort')r=S.done&&S.pt-S.done>4?'x':null;
@@ -493,7 +494,7 @@ function draw(){
  if(!demo&&!(mode==2))for(const u of S.units)if(u.n)flag(u);
  if(!demo)people();
  if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
-const clock=()=>{if(!S.ph)return 90+S.pt;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*.55};
+const clock=()=>Passagem.hora(clock0),clock0=()=>{if(!S.ph)return 90+S.pt;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*.55};
 const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
 const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
 const TB=400;function people(){const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
@@ -604,6 +605,8 @@ function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=M
  draw();
  if(S.ask&&$('phs').hidden)showAsk();
  if(S.over){if(demo)idle();else if($('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eT').textContent=S.over.t;$('eP').textContent=`${S.over.p} Perdas: ${fmt(k[1])} defensores e ${fmt(k[0])} otomanos.`;$('eH').innerHTML=chips();$('end').hidden=false}}}
+// ---------- passagem entre capítulos: cada um começa onde o anterior terminou
+Passagem.liga({fala:{ana:'Os irregulares recuam',jan:'Os anatólios voltam para trás do fosso',cou:'O sultão reúne o que restou'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.folha(1,IM.guns,192);Luz.tocha(IM.torch);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
 }
 </script>

@@ -143,6 +143,7 @@ footer{background:linear-gradient(#33281b,#1d1710);border-radius:26px 26px 0 0;m
 <link rel="stylesheet" href="painel.css">
 <script src="historia.js"></script>
 <script src="painel.js"></script>
+<script src="passagem.js"></script>
 <script id="sim">
 // ---------- Simulação (sem DOM) ----------
 // Lado 0: macedônios (embaixo, olham para cima). Lado 1: persas (em cima, olham para baixo).
@@ -518,7 +519,7 @@ function draw(){
  if(!demo&&mode!=2)for(const u of S.units)if(u.n)flag(u);
  if(!demo)people();
  if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
-const clock=()=>{const[h,m]=hour(S.ph||'adv').split(':');return h*60+ +m+S.pt*.55};
+const clock=()=>Passagem.hora(clock0),clock0=()=>{const[h,m]=hour(S.ph||'adv').split(':');return h*60+ +m+S.pt*.55};
 const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
 // retratos dos comandantes
 const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
@@ -629,6 +630,8 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/100
  if(play&&!S.wait)dusty();draw();
  if(demo&&S.ask)idle();if(S.ask&&$('phs').hidden)showAsk();
  if(S.over){if(demo)idle();else if($('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eT').textContent=S.over.t;$('eP').textContent=`${S.over.p} Perdas: ${fmt(k[1])} macedônios e ${fmt(k[0])} persas.`;$('eH').innerHTML=chips();$('end').hidden=false}}}
+// ---------- passagem entre capítulos: cada um começa onde o anterior terminou
+Passagem.liga({rumo:[1,-1],fica:()=>false});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.folha(1,IM.ele,208);Luz.folha(2,IM.carro,208);Luz.folha(3,IM.dario,208);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
 }
 </script>
