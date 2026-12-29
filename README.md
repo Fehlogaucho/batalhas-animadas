@@ -35,6 +35,8 @@ O filme de cada batalha fica em `batalhas/<id>/art/intro.mp4`. Os botões de fil
 
 ## Painel da batalha
 
+`comandos.js` e `comandos.css` (ordens, posturas, formações e marcas no campo) são iguais em todas as batalhas: mude em uma e copie para as outras. A regra própria de cada batalha para atacar ou mover fica em `ordem(...)`, no `index.html`.
+
 `painel.css` é igual em todas as batalhas. `painel.js` é igual em Salamina, Gaugamela, Canas, Zama, Poitiers, Constantinopla e Guararapes. As outras têm pequenas diferenças: junte as mudanças, não copie por cima.
 
 - **Tela larga (700 px ou mais):** ilhas soltas sobre o campo. Em cima, placar, velocidade, pausa e opções. Embaixo, o escolhido, as cartas por comandante, as ordens numeradas e o mapa pequeno.

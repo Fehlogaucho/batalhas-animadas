@@ -125,8 +125,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
 <script src="acervo-dados.js"></script>
 <script src="acervo.js"></script>
 <link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="comandos.css">
 <script src="historia.js"></script>
 <script src="painel.js"></script>
+<script src="comandos.js"></script>
 <script src="passagem.js"></script>
 <script id="sim">
 // ---------- Simulação naval (sem DOM) ----------
@@ -219,7 +221,7 @@ function step(dt){if(S.over||S.wait)return;S.t+=dt;S.pt+=dt;const tick=S.tk=(S.t
   if(go==1)[qx,qy]=u.side?M.pf:M.gf;else if(go==2&&e){qx=e.cx;qy=e.cy}else if(go==3){qx=u.lx3;qy=u.ly3}
   if(go&&qx!==undefined)field(u,qx,qy);else if((tick+u.id*7)%120==0)slots(u);
   if(u.spr>0)u.spr-=dt;u.st=clamp(u.st+dt*(u.spr>0?-2.2:go?-.28:.55),0,100);
-  const mu=mul(u),sw=S.swell>0&&u.side?.5:1,vel=t.sp*(.62+.38*u.st/100)*(u.spr>0?1.45:1)*(u.broken?1.1:1)*(.55+.45*sw),tr=t.tr*sw*(.75+u.mor/300),see=go==2?70:go==1?0:go==3?20:34;let nb=0;
+  const mu=mul(u),sw=S.swell>0&&u.side?.5:1,vel=t.sp*(u.veloz||1)*(.62+.38*u.st/100)*(u.spr>0?1.45:1)*(u.broken?1.1:1)*(.55+.45*sw),tr=t.tr*sw*(.75+u.mor/300),see=go==2?70:go==1?0:go==3?20:u.raio&&u.raio<20?(u.raio<2?0:18):34;let nb=0;
   for(let i=u.s;i<u.e;i++){if(!ST[i])continue;let x=X[i],y=Y[i];if(HIT[i]>0)HIT[i]-=dt;CD[i]-=dt;C2[i]-=dt;
    const g=GR[i];if(g>=0){if(!ST[g]||GR[g]!=i)GR[i]=-1;else{V[i]*=.9;if((tick+i)%15==0){MA[g]-=MA[i]*t.mq*R(.015,.06)*mu;HIT[i]=.2;if(rnd()<.06)S.snd.push('clash');S.heat[0]+=(x-S.heat[0])*.02;S.heat[1]+=(y-S.heat[1])*.02;if(MA[g]<=0){kill(g,true);RV[i]=1}}
      const dx=X[g]-x,dy=Y[g]-y,d=Math.hypot(dx,dy)||1;if(d>9){X[i]+=dx/d*3*dt;Y[i]+=dy/d*3*dt}continue}}
@@ -430,6 +432,7 @@ c.setTransform(1,0,0,1,0,0);c.fillStyle='#0d1417';c.fillRect(0,0,cv.width,cv.hei
  // luz do dia
  const m=clock(),dw=Luz.on?0:clamp(1-(m-360)/110,0,1),dk=clamp((m-900)/150,0,1);c.globalCompositeOperation='multiply';if(dw>0){const g=c.createLinearGradient(W,0,0,H),L=(r,q,b)=>`rgb(${255-(255-r)*dw|0},${255-(255-q)*dw|0},${255-(255-b)*dw|0})`;g.addColorStop(0,L(255,186,150));g.addColorStop(.45,L(176,140,178));g.addColorStop(1,L(98,104,168));c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0)}if(dk>0&&!Luz.on){const g=c.createLinearGradient(0,0,W,H),L=(r,q,b)=>`rgb(${255-(255-r)*dk|0},${255-(255-q)*dk|0},${255-(255-b)*dk|0})`;g.addColorStop(0,L(255,206,150));g.addColorStop(1,L(214,150,150));c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0)}c.globalCompositeOperation='source-over';
  base();arVivo(x0,y0,x1,y1,dk*.6,IM.puff);if(Luz.on)Luz.fecha();
+ if(!demo)Comandos.desenha(c,cam.z);
  if(!demo&&mode!=2)for(const u of S.units)if(u.n&&!u.off&&(!T[u.type].foot||S.ph=='psi'))flag(u);if(!demo)people();
  if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
 const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
@@ -449,16 +452,16 @@ function cards(){cKey=mine().map(u=>u.id)+'|'+mode+S.heroes.map(h=>h.out);$('car
 function hud(){const n=S.c;$('dN').textContent=fmt(n[0]);$('aN').textContent=fmt(n[1]);$('dB').style.width=Math.min(100,n[0]/S.n0[0]*100)+'%';$('aB').style.width=n[1]/S.n0[1]*100+'%';const m=clock()|0;$('clk').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('wav').textContent=S.ph=='fug'&&S.ent?`${S.ent} ${S.ent>1?'escaparam':'escapou'}`:S.ph=='ult'&&S.ent?`${S.ent} na praia`:S.swell>0?'Onda':PH[S.ph]?.s||'Aurora';
  if(mode<2&&!demo){if(cKey!=mine().map(u=>u.id)+'|'+mode+S.heroes.map(h=>h.out))return cards();for(const h of S.heroes){const e=$('h'+h.k);if(e)e.className='gen'+(selH==h?' sel':'')+(!h.alive||h.out?' out':'')}
   if(selH&&!aim)$('hint').textContent=`${selH.name}, ${selH.role[0].toLowerCase()+selH.role.slice(1)}. ${!selH.alive?'Caiu em combate.':selH.out?'Fora da batalha.':selH.id=='xer'?'Os navios lutam melhor à vista do rei.':selH.land?'Lidera os hoplitas em terra.':'Toque na água para mover ou numa divisão para acompanhar.'}`;
-  else if(sel.length==1&&!aim){const u=sel[0];$('hint').textContent=`${mood(u)}${u.why.length?': '+u.why.slice(0,3).join(', '):''}. ${T[u.type].foot?'':tired(u)+'. '}${u.man?'Sob suas ordens.':'Seguindo o capitão.'}`}
+  else if(sel.length==1&&!aim){const u=sel[0];$('hint').textContent=`${mood(u)}${u.why.length?': '+u.why.slice(0,3).join(', '):''}. ${T[u.type].foot?'':tired(u)+'. '}${u.man?Comandos.diz(u):'Seguindo o capitão.'}`}
   for(const u of mine()){const e=$('u'+u.id);if(!e)continue;e.className='card'+(sel.includes(u)?' sel':'')+(!u.n||u.broken?' out':'');e.children[2].textContent=!u.n?(u.fled?'fora do canal':'perdidos'):fmt(T[u.type].foot?u.n*5:u.n)+' · '+mood(u);e.children[3].style.width=u.n/u.n0*100+'%';e.children[3].style.background=mc(u)}}}
 function orders(){$('foot').hidden=mode==2||demo;if(mode==2)return;const h=$('hint'),nav=sel.some(u=>!T[u.type].foot),hf=sel.length&&sel.every(u=>u.holdFire),bd=sel.length&&sel.every(u=>u.board),b=[];if(selH||sel.length)b.push(['none','Soltar']);if(!selH&&!sel.length)b.push(['all','Selecionar todos']);
  if(sel.length==1)b.push(['ficha','Foto e história']);if(sel.length){b.push(['multi','Juntar divisões',multi]);if(nav)b.push(['ram','Força total'],['back','Recuar de ré'],['board','Abordar',bd]);b.push(['area','Mirar numa área',aim=='area'],['hold',hf?'Liberar tiro':'Segurar tiro',hf]);if(sel.some(u=>u.man))b.push(['cap','Devolver ao capitão'])}
- $('ord').innerHTML=b.map(([k,t,on])=>`<button data-o="${k}" class="${on?'on':k=='ficha'?'sab':''}">${t}</button>`).join('');h.textContent=aim=='area'?'Toque onde as flechas devem cair.':!sel.length?'Toque numa divisão sua para comandar, ou no inimigo para ver a foto e a história.':'Toque na água para mover ou num inimigo para abalroar. Arraste para abrir a linha.'}
+ Comandos.pinta(b);h.textContent=aim=='area'?'Toque onde as flechas devem cair.':!sel.length?'Toque numa divisão sua para comandar, ou no inimigo para ver a foto e a história.':'Toque na água para mover ou num inimigo para abalroar. Arraste para abrir a linha.'}
 function touch(us){S.fate=false;us.forEach(u=>u.man=true)}
 function choose(u,add){aim=null;selH=null;if(!u.n||u.broken)return;if(add)sel=sel.includes(u)?sel.filter(v=>v!=u):[...sel,u];else sel=sel.length==1&&sel[0]==u?[]:[u];orders();hud()}
 $('cards').onclick=e=>{const g=e.target.closest('[data-h]');if(g){pickH(S.heroes[g.dataset.h]);return}const b=e.target.closest('[data-u]');if(!b)return;const u=S.units[b.dataset.u];if(!multi&&sel.length==1&&sel[0]==u||!u.n){ficha(u);return}choose(u,multi&&sel.length);if(sel.includes(u))focus=[u.cx,u.cy]};
 function pickH(h){sel=[];aim=null;selH=selH==h?null:h;if(selH&&h.alive&&!h.out)focus=[h.x,h.y];orders();hud()}
-$('ord').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k)return;if(k=='ficha'){ficha(sel[0]);return}
+$('ord').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k||Comandos.clica(k))return;if(k=='ficha'){ficha(sel[0]);return}
  if(k=='all'){selH=null;sel=mine().filter(u=>u.n&&!u.broken&&!T[u.type].foot);multi=true}if(k=='none'){selH=null;sel=[];multi=false;aim=null}if(k=='multi')multi=!multi;if(k=='area')aim=aim=='area'?null:'area';
  if(k=='cap')sel.forEach(u=>{u.man=false;u.area=null;u.holdFire=false;if(!T[u.type].foot&&S.pt>3&&S.ph!='ent')hunt(u)});
  if(k=='hold'){touch(sel);const v=!sel.every(u=>u.holdFire);sel.forEach(u=>u.holdFire=v)}if(k=='board'){touch(sel);const v=!sel.every(u=>u.board);sel.forEach(u=>u.board=v)}
@@ -476,9 +479,12 @@ function tap(px,py){if(demo)return;const[x,y]=toW(px,py);if(mode==2){olhar(x,y);
  let hit=null,b=26;const vis=S.units.filter(u=>u.n&&!u.off&&(!T[u.type].foot||S.ph=='psi'));for(const u of vis){const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}
  if(!hit){let q=(sel.length?10:16)**2;for(const u of vis)if(!sel.length||u.side!=mode)for(let i=u.s;i<u.e;i++)if(ST[i]){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=u}}}
  const ping=()=>S.fx.push({k:'o',x,y,t:0,d:.45,r:7});if(selH){const h=selH;if(h.alive&&!h.out&&!h.land){S.fate=false;h.man=true;if(hit&&hit.side==mode&&!T[hit.type].foot)h.uid=hit.id;else{h.uid=-1;[h.tx,h.ty]=sea(x,y)}ping()}return}
- if(hit&&hit.side==mode){if(!multi&&sel.length==1&&sel[0]==hit){ficha(hit);return}choose(hit,multi&&sel.length);return}if(!sel.length){olhar(x,y);return}touch(sel);let mx=0,my=0;sel.forEach(u=>{mx+=u.cx/sel.length;my+=u.cy/sel.length});
- for(const u of sel){const ft=T[u.type].foot;if(hit){if(!!ft!=!!T[hit.type].foot)continue;u.area=null;u.holdFire=false;u.ord='attack';u.tu=hit.id;continue}const nx=x+(sel.length>1?u.cx-mx:0),ny=y+(sel.length>1?u.cy-my:0),m=foeMean(u.side),fa=ft?u.fa:Math.hypot(m[0]-nx,m[1]-ny)>30?Math.atan2(m[1]-ny,m[0]-nx):u.fa;moveTo(u,nx,ny,fa)}ping();orders()}
-function line(a,b){touch(sel);if(a[0]>b[0])[a,b]=[b,a];const us=[...sel],n=us.length;us.sort((p,q)=>p.cx-q.cx).forEach((u,i)=>{const f=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];setLine(u,...f((i+.04)/n),...f((i+.96)/n))})}
+ if(Comandos.toca(hit,x,y,hh)){orders();hud();return}
+ if(hit&&hit.side==mode){if(!multi&&sel.length==1&&sel[0]==hit){ficha(hit);return}choose(hit,multi&&sel.length);return}if(!sel.length){olhar(x,y);return}ordem(sel,hit,x,y);Comandos.feito(sel,hit,x,y);ping();orders()}
+// regra desta batalha para atacar (hit) ou mover (x, y); os comandos comuns passam por aqui
+function ordem(sel,hit,x,y){touch(sel);let mx=0,my=0;sel.forEach(u=>{mx+=u.cx/sel.length;my+=u.cy/sel.length});
+ for(const u of sel){const ft=T[u.type].foot;if(hit){if(!!ft!=!!T[hit.type].foot)continue;u.area=null;u.holdFire=false;u.ord='attack';u.tu=hit.id;continue}const nx=x+(sel.length>1?u.cx-mx:0),ny=y+(sel.length>1?u.cy-my:0),m=foeMean(u.side),fa=ft?u.fa:Math.hypot(m[0]-nx,m[1]-ny)>30?Math.atan2(m[1]-ny,m[0]-nx):u.fa;moveTo(u,nx,ny,fa)}}
+function line(a,b){touch(sel);Comandos.limpa(sel);if(a[0]>b[0])[a,b]=[b,a];const us=[...sel],n=us.length;us.sort((p,q)=>p.cx-q.cx).forEach((u,i)=>{const f=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];setLine(u,...f((i+.04)/n),...f((i+.96)/n))})}
 // toque e mouse
 const pt=new Map();let pin=null;
 cv.onpointerdown=e=>{hold(()=>{const r=cv.getBoundingClientRect(),q=pt.get(e.pointerId);if(!demo&&q&&pt.size==1)olhar(...toW(...q))});cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);film=false;focus=null;if(pt.size==2){unhold();drag=null;const[a,b]=[...pt.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}else if(pt.size==1)drag={p,s:p,mv:false,pan:e.button>0||!sel.length||aim||sel.every(u=>T[u.type].gun)}};
@@ -495,6 +501,7 @@ $('pause').onclick=()=>{play=!play;$('pause').innerHTML=IC[play?0:1];$('pause').
 $('speed').onclick=()=>{speed=speed==1?2:speed==2?4:speed==4?.5:1;$('speed').textContent=(speed==.5?'½':speed)+'×'};
 $('snd').onclick=()=>{snd=!snd;$('snd').style.opacity=snd?1:.4;audio()};
 $('film').onclick=()=>{film=!film};
+Comandos.liga({sel:()=>sel,poe:l=>{selH=null;sel=l;multi=l.length>1},aim:v=>v===undefined?aim:aim=v,chefe:()=>selH,lado:()=>mode,minhas:()=>mine().filter(u=>u.n&&!u.off&&!u.broken&&!T[u.type].foot),toma:touch,ordem,refaz:()=>{orders();hud()},carga:u=>{if(T[u.type].foot){const e=S.units.find(q=>q.side!=u.side&&q.n&&!q.off&&T[q.type].foot);if(e)ordem([u],e,e.cx,e.cy)}else hunt(u)}});
 Painel.init({fmt,titulo:'Salamina',lados:['Os gregos estão','Os persas estão'],est:()=>({S,demo,play,speed,snd,film}),fase:()=>PH[S.ph]?.t,pausar:()=>$('pause').click(),som:()=>$('snd').click(),camera:()=>$('film').click(),veloc:()=>$('speed').click(),acervo:()=>Acervo.todos(),ir:p=>{film=false;focus=[...p]},mapa:()=>({im:IM[S.map]||IM.sal,w:W,h:H,x:cam.x,y:cam.y,vw:vw/cam.z,vh:vh/cam.z,sel,selH}),grupo:l=>{selH=null;aim=null;sel=l;multi=l.length>1;orders();hud()},vai:(x,y)=>{film=false;focus=null;cam.x=x;cam.y=y+Painel.desvio()/cam.z;clampCam()},tudo:()=>{film=false;focus=null;cam.z=cam.z>minZ()*1.05?minZ():Math.max(cheZ(),1);clampCam()},zoom:f=>{film=false;zoom(f,[vw/2,vh/2])}});
 function vals(){const d=$('nd').value/100,a=$('na').value/100;$('ndo').textContent=Math.round(366*d);$('nao').textContent=Math.round(625*a);return[d,a]}
 $('nd').oninput=$('na').oninput=vals;
