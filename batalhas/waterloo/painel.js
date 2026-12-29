@@ -90,10 +90,15 @@ function monta(){const f=$('foot'),qu=el('div'),tr=el('div');qu.id='quem';qi=el(
  const c=$('cards'),oc=new MutationObserver(()=>{if([...c.children].some(q=>!q.classList.contains('gp'))){oc.disconnect();agrupa();oc.observe(c,{childList:true})}});oc.observe(c,{childList:true});
  c.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(!g)return;const l=cx.est().S.units.filter(u=>dono.get(u.id)==g.dataset.g&&$('u'+u.id)&&u.n>0&&!u.broken);if(l.length)cx.grupo(l)});
  c.addEventListener('wheel',e=>{if(c.scrollWidth>c.clientWidth&&!e.deltaX){c.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
- new ResizeObserver(()=>{alt=f.offsetHeight}).observe(f)}
+ new ResizeObserver(()=>{alt=f.offsetHeight}).observe(f);
+ // capítulo no celular: três linhas de texto e "Ler mais", para as opções aparecerem sem rolar
+ const px=$('phX'),lm=el('button','','Ler mais');lm.id='phM';px.after(lm);lm.onclick=()=>{px.classList.add('ab');lm.hidden=true};
+ new MutationObserver(()=>{if($('phs').hidden)return;px.classList.remove('ab');lm.hidden=px.scrollHeight<=px.clientHeight+2}).observe($('phs'),{attributes:true,attributeFilter:['hidden']})}
 // ---------- cartas: cada comandante com as tropas que começam mais perto dele ----------
 let dono=new Map(),esc=new Map(),S1=null,alt=0,qi,qn,qv,ct=0;const larga=matchMedia('(min-width:700px)');
-const folga=()=>larga.matches?[56,alt?alt+6:10]:[0,0];
+// com o painel de capítulo aberto, a folga de baixo é a altura dele
+const cap=()=>$('phs').hidden?0:$('phs').offsetHeight;
+const folga=()=>cap()?larga.matches?[56,cap()+14]:[0,Math.max(0,cap()-$('foot').offsetHeight)]:larga.matches?[56,alt?alt+6:10]:[0,0];
 const desvio=()=>{alt=$('foot').offsetHeight;const q=folga();return(q[1]-q[0])/2};
 const num=n=>Math.round(n).toLocaleString('pt-BR');
 function agrupa(){const S=cx.est().S,c=$('cards'),gs=[...c.querySelectorAll('.gen')],cs=[...c.querySelectorAll('.card')],lado=S.heroes.filter(h=>$('h'+h.k)),larg=c.scrollLeft;

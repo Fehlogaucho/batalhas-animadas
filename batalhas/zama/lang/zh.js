@@ -588,4 +588,5 @@ I18N.add('zh',{"Os vélites voltam para trás das linhas":"轻步兵退回阵线
 "caiu":"阵亡",
 "fora":"离场",
 "Zama":"扎马",
-"Força que resta: Roma {0}%, Cartago {1}%.":"剩余兵力：罗马{0}%，迦太基{1}%。"});
+"Força que resta: Roma {0}%, Cartago {1}%.":"剩余兵力：罗马{0}%，迦太基{1}%。",
+"Ler mais":"阅读全文"});

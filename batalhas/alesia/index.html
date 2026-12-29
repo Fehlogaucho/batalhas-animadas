@@ -773,7 +773,7 @@ function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=M
  if(play&&!S.over&&!S.wait){acc+=dt*speed*(S.cine&&!calmo?.55:1);const t0=performance.now();while(acc>=1/30){step(1/30);acc-=1/30;if(performance.now()-t0>26){acc=0;break}}}
  sc=0;for(const k of S.snd){if(k=='crash')shake=2.4;if(k=='hit')shake=Math.max(shake,1.2);noise(k)}S.snd.length=0;shake*=.88;if(shake<.05||matchMedia('(prefers-reduced-motion:reduce)').matches)shake=0;
  {const q=S.cine,e=$('cine');if(!!q!=e.classList.contains('on')){e.classList.toggle('on',!!q);if(q)e.firstElementChild.textContent=q.t}if(q&&!calmo){focus=null;const y=q.y-up(q.x,q.y);cam.x+=(q.x-cam.x)*.07;cam.y+=(y-cam.y)*.07;cam.z+=(Math.max(minZ(),q.z)-cam.z)*.05;clampCam()}}
- if(film&&play&&!S.cine){const q=t/9000,tx=clamp(S.heat[0],120,1080)+Math.sin(q)*60,ty=clamp(S.heat[1]-up(...S.heat)+15,130,1080),tz=Math.max(cheZ()*1.02,demo?.85:1.55+Math.sin(q*.7)*.55);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
+ if(film&&play&&!S.cine&&(demo||!S.ask)){const q=t/9000,tx=clamp(S.heat[0],120,1080)+Math.sin(q)*60,ty=clamp(S.heat[1]-up(...S.heat)+15,130,1080),tz=Math.max(cheZ()*1.02,demo?.85:1.55+Math.sin(q*.7)*.55);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
  if(focus){cam.x+=(focus[0]-cam.x)*.14;cam.y+=(focus[1]+Painel.desvio()/cam.z-cam.y)*.14;const a=cam.x,b=cam.y;clampCam();if(Math.hypot(focus[0]-cam.x,focus[1]+Painel.desvio()/cam.z-cam.y)<3||a!=cam.x||b!=cam.y)focus=null}
  Painel.tick(t);
  if(t-hT>250){hT=t;const l=sel.length;sel=sel.filter(u=>on(u)&&!u.broken);if(l!=sel.length||cdS!=(cdS=selH?Math.max(0,Math.ceil(selH.cd)):-1))orders();hud()}

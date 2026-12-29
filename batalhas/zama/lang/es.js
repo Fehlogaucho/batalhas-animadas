@@ -588,4 +588,5 @@ I18N.add('es',{"Os vélites voltam para trás das linhas":"Los vélites vuelven 
 "caiu":"caído",
 "fora":"fuera",
 "Zama":"Zama",
-"Força que resta: Roma {0}%, Cartago {1}%.":"Fuerza restante: Roma {0}%, Cartago {1}%."});
+"Força que resta: Roma {0}%, Cartago {1}%.":"Fuerza restante: Roma {0}%, Cartago {1}%.",
+"Ler mais":"Leer más"});

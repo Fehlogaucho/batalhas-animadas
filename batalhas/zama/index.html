@@ -647,7 +647,7 @@ let hT=0;
 function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=Math.min(.1,(t-last)/1000||0);last=t;
  if(play&&!S.over&&!S.wait){acc+=dt*speed;const t0=performance.now();while(acc>=1/30){step(1/30);acc-=1/30;if(performance.now()-t0>26){acc=0;break}}}
  sc=0;for(const k of S.snd){if(k=='BOOM')shake=3;if(k=='elef')shake=Math.max(shake,.9);noise(k)}S.snd.length=0;shake*=.88;if(shake<.05||matchMedia('(prefers-reduced-motion:reduce)').matches)shake=0;
- if(film&&play){const q=t/9000,tx=clamp(S.heat[0],150,850)+Math.sin(q)*60,ty=clamp(S.heat[1]+25,130,880),tz=Math.max(cheZ()*1.02,demo?.85:1.55+Math.sin(q*.7)*.55);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
+ if(film&&play&&(demo||!S.ask)){const q=t/9000,tx=clamp(S.heat[0],150,850)+Math.sin(q)*60,ty=clamp(S.heat[1]+25,130,880),tz=Math.max(cheZ()*1.02,demo?.85:1.55+Math.sin(q*.7)*.55);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
  if(focus){cam.x+=(focus[0]-cam.x)*.14;cam.y+=(focus[1]+Painel.desvio()/cam.z-cam.y)*.14;const a=cam.x,b=cam.y;clampCam();if(Math.hypot(focus[0]-cam.x,focus[1]+Painel.desvio()/cam.z-cam.y)<3||a!=cam.x||b!=cam.y)focus=null}
  if(dica>0&&!S.wait&&(dica-=dt)<=0)S.news.push({t:'Toque em qualquer tropa para ver a foto real e a história'});Painel.tick(t);
  if(t-hT>250){hT=t;const l=sel.length;sel=sel.filter(u=>u.n&&!u.broken);if(l!=sel.length)orders();hud()}
