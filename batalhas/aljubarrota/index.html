@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Batalha de Aljubarrota</title>
+<meta name="claude:search" content="Jogo de batalha em tempo real sobre Aljubarrota, 14 de agosto de 1385, visto de cima. A pessoa comanda Portugal, comanda Castela ou assiste, desenha as covas de lobo, dá ordens a tropas e comandantes e escolhe o rumo entre as fases. Tem filme de abertura, fichas com fotos reais e feitos. Estratégia medieval no estilo Total War.">
+<meta name="description" content="Jogo de batalha em tempo real sobre a Batalha de Aljubarrota (1385), Portugal contra Castela.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="acervo.css">
+<style>
+:root{color-scheme:dark;--night:#0d1316;--panel:#141d21;--line:#c9a25a55;--ink:#f6eedc;--dim:#c3bfae;--def:#ee5a5a;--att:#b48cf0;--gold:#efc566;--paper:#f3e6c8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:Forum,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;position:relative}
+#field{position:absolute;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+</style>
+</head>
+<body>
+<div id="load">Preparando a batalha<div><i id="ldb"></i></div></div>
+<div id="app">
+<style>
+header{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(#0b1114f2,#0b1114b0 62%,#0b111400);padding:calc(9px + env(safe-area-inset-top,0px)) 16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start;z-index:2}
+header b{display:block;font:400 27px/1 Forum,serif;font-variant-numeric:tabular-nums}
+header span{font-size:14px;color:var(--dim);display:block;white-space:nowrap}
+header .c{background:#141d21e6;border:1px solid var(--line);border-radius:22px;padding:7px 16px 6px}
+.bar{height:7px;background:#0008;margin-top:6px;border-radius:9px;overflow:hidden}.bar i{display:block;border-radius:9px;height:100%;width:100%}
+#dB{background:var(--def)}#aB{background:var(--att);margin-left:auto}
+.r{text-align:right}.c{text-align:center}
+#tools{position:absolute;right:12px;top:calc(96px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:9px;z-index:2}
+#tools button{width:46px;height:46px;background:#141d21e0;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800}
+#tools svg{width:20px;height:20px;fill:currentColor}
+footer{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#18242af5,#0f171bfa);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:11px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -8px 30px #0007}
+#ord{display:flex;gap:8px;padding:0 14px 9px;overflow-x:auto;align-items:center;scrollbar-width:none}
+#ord button{flex:none;min-height:44px;padding:0 17px;border-radius:24px;background:#27363c;border:1px solid #ffffff1c;font-weight:700}
+#ord button.on{background:var(--gold);color:#221906}
+#ord button:disabled{opacity:.4}
+#hint{padding:0 18px 8px;font-size:14px;color:var(--dim)}
+#cards{display:flex;gap:9px;overflow-x:auto;padding:3px 14px;scrollbar-width:none}
+.card{flex:none;width:178px;height:70px;text-align:left;background:linear-gradient(120deg,#33464d,#1c282d);border:1px solid #ffffff1c;border-radius:20px;padding:8px 10px 8px 60px;line-height:1.12;position:relative;overflow:hidden}
+.card em{position:absolute;left:0;bottom:5px;width:62px;height:62px;background:url(art/icons.webp) 0 0/1400% 100%}
+.card b{display:block;font-size:14px;font-weight:700;height:32px;overflow:hidden}
+.card small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card i{position:absolute;left:0;bottom:0;height:5px;background:var(--side)}
+.card.sel{border-color:var(--gold);background:linear-gradient(120deg,#7a5f28,#3b2f18);box-shadow:0 0 0 1px var(--gold)}.card.sel small{color:#f3e6c8}
+.card.out{opacity:.38}
+.gen{flex:none;width:78px;height:76px;text-align:center;font-size:13px;line-height:1.02;padding:0;position:relative}
+.gen img{width:46px;height:46px;display:block;margin:0 auto 2px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}.gen.sel{color:var(--gold)}.gen.sel img{box-shadow:0 0 0 3px #efc56688}.gen.out{opacity:.35;filter:grayscale(1)}
+#mini{position:absolute;left:12px;top:calc(164px + env(safe-area-inset-top,0px));width:92px;height:92px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);z-index:2;background:#141d21;box-shadow:0 4px 16px #0008}#mini canvas{border-radius:50%}
+#ringb{display:block;height:6px;border-radius:9px;background:#0008;margin-top:5px;overflow:hidden}#ringb i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#efc566,#ff7a4a);transition:width .3s}
+</style>
+<header id="hud">
+<div><span>Portugal</span><b id="dN">0</b><div class="bar"><i id="dB"></i></div></div>
+<div class="c"><b id="clk">10:00</b><span id="wav">1385</span><span id="ringb" hidden><i></i></span></div>
+<div class="r"><span>Castela</span><b id="aN">0</b><div class="bar"><i id="aB"></i></div></div>
+</header>
+<div id="field">
+<canvas id="cv" aria-label="Campo de batalha visto de cima"></canvas>
+<button id="mini" aria-label="Mapa tático: toque para ir até o ponto"><canvas id="mm" width="184" height="184"></canvas></button>
+<div id="tools">
+<button id="pause" aria-label="Pausar"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+<button id="speed" aria-label="Velocidade">1×</button>
+<button id="snd" aria-label="Som"><svg viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2zM13 6q4 4 0 8l1.500 1.500q5-5.500 0-11z"/></svg></button>
+<button id="acvB" aria-label="Acervo: fotos reais e história"><svg viewBox="0 0 20 20"><path d="M2 3.500q4-1.500 7.300.6v13Q6 15.200 2 16.500zM18 3.500q-4-1.500-7.300.6v13q3.300-1.900 7.300-.6z"/></svg></button>
+<button id="film" aria-label="Câmera de cinema"><svg viewBox="0 0 20 20"><path d="M1 5h12v10H1zM14 9l5-4v10l-5-4z"/></svg></button>
+</div>
+</div>
+<footer id="foot"><div id="hint"></div><div id="ord"></div><div id="cards"></div></footer>
+<style>
+#ed{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#18242af5,#0f171bfa);border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #0007}
+#ed p{margin:0 0 4px;font-size:15px;color:var(--dim)}#ed strong{font:400 24px/1.1 Forum,serif;color:var(--ink);display:block}
+#edM{color:var(--gold)!important;min-height:21px}
+#edB,#edA{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#ed button{min-height:46px;padding:0 18px;border-radius:24px;background:#27363c;border:1px solid #ffffff1c;font-weight:700}#ed button.on{background:var(--gold);color:#221906}#ed button.ok{background:linear-gradient(#f58a7d,#d8453f);color:#1d0a08;margin-left:auto}
+.edita #tools,.edita #mapa,.edita #mini{visibility:hidden}
+#app::before,#app::after{content:"";position:absolute;left:0;right:0;height:0;background:#05080a;z-index:4;pointer-events:none;transition:height .35s}#app::before{top:0}#app::after{bottom:0}#app.cine::before,#app.cine::after{height:9vh}
+</style>
+<div id="ed" hidden><strong>Desenhe as defesas</strong><p id="edN"></p><p id="edM" role="status"></p><div id="edB"><button data-f="cova">Covas</button><button data-f="arvore">Árvores</button><button data-f="apaga">Apagar</button></div><div id="edA"><button data-f="hist">Como em 1385</button><button data-f="limpa">Limpar tudo</button><button class="ok" data-f="ok">Pronto</button></div></div>
+</div>
+
+<style>
+.over{position:fixed;inset:0;z-index:5;overflow:auto;background:linear-gradient(#0b111400 12%,#0b1114c9 46%,#0b1114f5 76%);display:flex;flex-direction:column}
+#start{background:#0d1417}#start>img{width:100%;height:max(39vh,250px);flex:none;object-fit:cover;object-position:50% 42%;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}#start>div{margin:-58px auto auto;padding-top:0}
+#phs{background:#0d1417}
+.over>div{width:100%;max-width:640px;margin:auto auto 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));position:relative}
+.over h1{font-size:clamp(38px,11vw,54px);text-shadow:0 3px 18px #000}
+.over p{margin:10px 0 16px}
+.side{display:grid;gap:10px}
+.side button{min-height:60px;border-radius:22px;padding:9px 20px;text-align:left;color:#1d1608;line-height:1.2;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -10px 18px #0000001c,0 4px 14px #0006}
+.side b{display:block;font:400 24px/1.1 Forum,serif}
+.side .d{background:linear-gradient(#f58a7d,#d8453f)}.side .a{background:linear-gradient(#cdb0f7,#9468d8)}.side .w{background:linear-gradient(#fbf2da,#e2cf9f)}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 16px}
+.set label{font-size:15px}.set output{float:right;font-weight:800}
+input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0}
+.over small{display:block;font-size:13px;color:var(--dim);margin-top:14px}
+#load{position:fixed;inset:0;z-index:9;background:#0d1316;display:grid;place-content:center;justify-items:center;gap:14px;font:400 26px Forum,serif}#load div{width:220px;height:8px;border-radius:9px;background:#27363c;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
+</style>
+<div class="over" id="start"><img src="art/title.jpg" alt="Nuno Álvares Pereira e D. João I diante do exército português, com as bandeiras ao vento"><div>
+<h1>Batalha de Aljubarrota</h1>
+<p>14 de agosto de 1385. Portugal tem um rei há quatro meses, um general de 25 anos e um terço dos homens de Castela. Mas foi ele quem escolheu o terreno. Se você não mudar nada, a batalha segue a história. Cada ordem ou escolha pode levar a outro fim.</p>
+<button id="intro"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 3l12 7-12 7z"/></svg>Ver a abertura (1 min 24)</button>
+<div class="set">
+<label for="nd">Portugal <output id="ndo"></output><input type="range" id="nd" min="50" max="175" step="25" value="100"></label>
+<label for="na">Castela <output id="nao"></output><input type="range" id="na" min="50" max="175" step="25" value="100"></label>
+</div>
+<div class="side">
+<button class="d" data-m="0"><b>Comandar Portugal</b>Cave as covas e segure o planalto com Nuno e D. João</button>
+<button class="a" data-m="1"><b>Comandar Castela</b>Quebre a linha antes que o funil o esmague</button>
+<button class="w" data-m="2"><b>Assistir à batalha</b>Como contam Fernão Lopes, Ayala e Froissart</button>
+</div>
+<details id="ft"><summary><b>Feitos</b><span id="ftN"></span></summary><ul id="ftL"></ul></details>
+<small>Cada boneco vale 8 homens. Os totais seguem estimativas de historiadores atuais; cronistas falam em até 31 mil castelhanos. A divisão por unidade é aproximada. As falas são inventadas e os retratos são interpretações. A padeira Brites de Almeida é lenda, e o jogo avisa onde a história acaba.</small>
+</div></div>
+<style>
+#film0{position:fixed;inset:0;z-index:8;background:#05080a;display:grid;place-items:center}
+#film0 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#film0 button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));min-height:46px;padding:0 22px;border-radius:24px;background:#141d21d9;border:1px solid var(--line);font-weight:700}
+#intro{width:100%;min-height:50px;border-radius:25px;border:1px solid var(--gold);color:var(--gold);font-weight:700;margin-top:12px}
+
+#start>div{margin-top:-64px}#start>img{object-position:50% 34%!important;height:max(44vh,290px)!important}@media(min-width:760px){#start>img{object-position:50% 57%!important;height:max(48vh,330px)!important}#phs>img{object-position:50% 40%}}#intro{margin:0 0 16px;display:flex;align-items:center;justify-content:center;gap:10px}
+#ft{margin:14px 0 0;border-top:1px solid var(--line);padding-top:4px}#ft summary{min-height:44px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}#ft summary::-webkit-details-marker{display:none}#ft summary b{font:400 22px Forum,serif}#ft summary span{color:var(--gold);font-weight:700;font-size:15px}
+.fts{margin:4px 0 14px}#ftL,.fts ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}#ftL li,.fts li{display:grid;grid-template-columns:34px 1fr;column-gap:12px;line-height:1.2;opacity:.55}#ftL li.ok,.fts li.ok{opacity:1}#ftL i,.fts i{grid-row:span 2;width:34px;height:34px;border-radius:50%;border:2px solid #ffffff40;align-self:center}#ftL .ok i,.fts .ok i{border-color:#fbe2a0;background:radial-gradient(circle at 35% 30%,#fff0bf,#e0a63a 55%,#8a5a18);box-shadow:0 0 14px #efc56666}.fts .novo b{color:var(--gold)}#ftL span,.fts span{font-size:14px;color:var(--dim)}
+.tab{width:100%;border-collapse:collapse;margin:4px 0 16px;font-size:15px;line-height:1.25}.tab th{font-weight:700;color:var(--gold);text-align:left;padding:4px 10px 6px 0}.tab td{border-top:1px solid #ffffff1c;padding:8px 10px 8px 0;vertical-align:top}.tab td:first-child{color:var(--dim)}.tab td:nth-child(2){font-weight:700}
+#end h2{font-size:25px;margin:16px 0 6px}
+#rp{display:block;position:static;width:100%;aspect-ratio:1/1.02;height:auto;border-radius:26px;margin:6px 0 4px;touch-action:auto}#rpl{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin:0 6px 12px}
+#end>div{padding-top:calc(24px + env(safe-area-inset-top,0px))}#end{background:#0d1417}
+.path{display:flex;flex-wrap:wrap;gap:5px 14px;margin:0 0 12px;font-size:14px;color:var(--dim)}.path b{color:var(--gold);font-weight:700}
+#phs>img{width:100%;height:min(38vh,360px);flex:none;object-fit:cover;object-position:50% 45%;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
+#phs>div{margin:-64px auto auto;padding-top:0}
+.rep{background:#1b272c;border:1px solid var(--line);border-radius:18px;padding:11px 16px;color:var(--dim);font-size:15px;margin:16px 0 0!important}
+.who{display:flex;gap:10px;margin:14px 0 0}.who>span{flex:1;max-width:130px;text-align:center;font-size:13px;line-height:1.15;color:var(--dim)}.who b{color:var(--ink);font-size:14px}.who img{display:block;margin:0 auto 6px;width:72px;height:72px;border-radius:50%;border:2px solid var(--gold)}
+#phC button:first-child{background:linear-gradient(#fbf2da,#e2cf9f)}#phC button{background:linear-gradient(#f6d684,#dba63f)}
+</style>
+<div id="film0" hidden><video id="fv" playsinline preload="none" poster="art/title.jpg" src="art/intro.mp4"></video><button id="skip">Pular</button></div>
+<div class="over" id="phs" hidden><img id="phI" alt=""><div><div id="phP" class="path"></div><h1 id="phT"></h1><div id="phW" class="who"></div><p id="phX"></p><div class="side" id="phC"></div><p id="phR" class="rep"></p><small id="phN"></small></div></div>
+<div class="over" id="end" hidden><div><h1 id="eT"></h1><p id="eP"></p><canvas id="rp" width="720" height="734" aria-label="A batalha inteira, vista de cima, em poucos segundos"></canvas><div id="rpl"><span id="rpp"></span><span>A sua batalha, do começo ao fim</span></div><div id="eH" class="path"></div><h2>A sua batalha e a de 1385</h2><table class="tab" id="eTb"></table><div class="fts"><h2>Feitos</h2><ul id="eF"></ul></div><div class="side"><button class="w" id="again"><b>Nova batalha</b>Escolher lado e tamanho dos exércitos</button></div></div></div>
+
+<script src="passagem.js"></script>
+<script id="sim">
+// ---------- Simulação (sem DOM) ----------
+const W=1000,H=1000,CAMPY=318,PER=8;
+// ribeiros dos dois lados do planalto, os mesmos números do terreno desenhado
+const interp=(P,y)=>{let i=0;while(i<P.length-2&&P[i+1][0]<=y)i++;const[a,b]=P[i],[c,d]=P[i+1];return b+(d-b)*Math.max(0,Math.min(1,(y-a)/(c-a)))};
+const YS=[-300,-100,0,110,220,330,440,560,680,780,860,940,1020,1100,1300],mkR=v=>{const P=YS.map((y,i)=>[y,v[i]]),o=new Float32Array(1101);for(let y=0;y<=1100;y++){let q=0;for(let k=0;k<15;k++)q+=interp(P,y-70+k*10);o[y]=q/15+5*Math.sin(y/23)+3*Math.sin(y/9.7+1)}return y=>o[y<0?0:y>1100?1100:y|0]};
+const XW=mkR([262,262,268,240,214,232,282,318,284,232,206,196,186,172,150]),XE=mkR([748,748,742,768,792,772,724,686,716,792,862,914,960,1000,1090]);
+const RD=y=>104+22*Math.sin(y/130+.5),RC=y=>505+20*Math.sin(y/118);       // estradas do oeste e do planalto
+const vau=(x,y)=>Math.hypot(x-XW(812),y-812)<34;
+const inWater=(x,y)=>(Math.abs(x-XW(y))<10||Math.abs(x-XE(y))<10)&&!vau(x,y);
+const vale=(x,y)=>(Math.abs(x-XW(y))<48||Math.abs(x-XE(y))<48)&&!vau(x,y),planalto=(x,y)=>x>XW(y)+40&&x<XE(y)-40;
+const encosta=(x,y)=>vale(x,y)||y<140&&y>52&&planalto(x,y);
+const MAX=9000,rnd=Math.random,R=(a,b)=>a+rnd()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const T={ // hp, ataque, velocidade, alcance, recarga, dano do tiro; cav = cavalaria, lan = lança, sh = mantém a linha, ar = armadura
+ arm:{hp:4.4,atk:1.5,sp:22,sh:1,ar:1},nam:{hp:4.1,atk:1.6,sp:25,sh:1,ar:1},mad:{hp:4.1,atk:1.6,sp:25,sh:1,ar:1},peo:{hp:2.3,atk:.95,sp:25,lan:1,sh:1},
+ bes:{hp:1.7,atk:.55,sp:26,rg:225,cd:5,dm:1.45},ing:{hp:1.8,atk:.65,sp:27,rg:285,cd:2.5,dm:.95},
+ fra:{hp:4.6,atk:1.6,sp:20,sh:1,ar:1},frm:{hp:4.8,atk:1.7,sp:47,cav:1,ar:1},cas:{hp:4,atk:1.35,sp:21,sh:1,ar:1},acv:{hp:4.4,atk:1.6,sp:46,cav:1,ar:1},
+ gin:{hp:2.1,atk:.75,sp:57,cav:1,rg:68,cd:3.8,dm:1,jav:1},bec:{hp:1.6,atk:.5,sp:24,rg:205,cd:5.6,dm:1.35},pec:{hp:1.9,atk:.8,sp:24,lan:1,sh:1},tro:{hp:6,atk:.2,sp:9,rg:360,cd:15,dm:4.5,gun:1}};
+const TK=Object.keys(T);
+const DISC={arm:84,nam:90,mad:88,peo:66,bes:64,ing:80,fra:82,frm:84,cas:72,acv:76,gin:62,bec:56,pec:52,tro:60};
+let S;
+const F=()=>new Float32Array(MAX),X=F(),Y=F(),SX=F(),SY=F(),OX=F(),OY=F(),HP=F(),CD=F(),MC=F(),HIT=F(),CH=F(),VT=F(),SK=F(),
+ U=new Int16Array(MAX),ST=new Uint8Array(MAX),TG=new Int32Array(MAX),JT=new Int32Array(MAX),LP=new Int32Array(MAX),PCEL=new Int32Array(1e4);
+const GC=10,GW=W/GC,G=[new Int32Array(GW*GW),new Int32Array(GW*GW)],NX=new Int32Array(MAX);
+const cell=(x,y)=>clamp(y/GC|0,0,GW-1)*GW+clamp(x/GC|0,0,GW-1);
+
+function mkUnit(side,type,name,n,cx,cy,files,wave){
+ const u={id:S.units.length,side,type,name,n0:n,n,cx,cy,s:S.N,e:S.N+n,ord:'line',ax:0,ay:0,bx:0,by:0,fx:0,fy:side?-1:1,tu:-1,et:-1,area:null,holdFire:false,broken:false,wave:wave||0,hx:cx,hy:cy,man:false,mor:DISC[type],el:0,ln:n,fled:0,rage:0,why:[],res:false,files,wall:!!T[type].sh,karr:type=='gin',form:0,enc:0,ks:0,kt:0,kl:n,mel:0,flk:0,way:null,gx:cx,at:-1,vol:0,vcd:0,off:false};
+ S.units.push(u);for(let i=u.s;i<u.e;i++){U[i]=u.id;ST[i]=1;HP[i]=T[type].hp*R(.85,1.15);CD[i]=R(0,T[type].cd||1);MC[i]=R(0,1);TG[i]=JT[i]=-1;HIT[i]=CH[i]=VT[i]=SK[i]=0;LP[i]=-1}
+ S.N+=n;const L=files*(T[type].cav?9:6);setLine(u,cx-L/2,cy,cx+L/2,cy);for(let i=u.s;i<u.e;i++){X[i]=SX[i];Y[i]=SY[i]}return u}
+function slots(u){
+ const cv=T[u.type].cav,sp=cv?9:6,dp=cv?10.5:5.7,dx=u.bx-u.ax,dy=u.by-u.ay,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let f=Math.max(4,Math.round(L/sp));
+ let px=-uy,py=ux;if(px*u.fx+py*u.fy<0){px=-px;py=-py}u.fx=px;u.fy=py;const mx=(u.ax+u.bx)/2,my=(u.ay+u.by)/2;if(u.form==3)f=Math.max(4,Math.ceil(Math.sqrt(u.n)));
+ let k=0,row=0,col=0;const wf=u.form==1?Math.max(3,Math.ceil(Math.sqrt(u.n))*2-1):f;
+ for(let i=u.s;i<u.e;i++){if(!ST[i])continue;let c,r,nr;
+  if(u.form==1){nr=Math.min(row*2+1,wf);c=col;r=row;if(++col>=nr){col=0;row++}}else{c=k%f;r=k/f|0;nr=Math.min(f,u.n-r*f)}k++;
+  const o=(c-(nr-1)/2)*sp+(r&1&&u.form!=1?1.5:0),q=u.form==2?(1-(o/(L/2))**2)*L*.24:u.form==3?f*dp/2:0,a=ux*o-px*(r*dp-q),b=uy*o-py*(r*dp-q);OX[i]=a;OY[i]=b;SX[i]=clamp(mx+a,4,W-4);SY[i]=clamp(my+b,4,H-4)}}
+function setLine(u,ax,ay,bx,by,fx,fy){u.ax=ax;u.ay=ay;u.bx=bx;u.by=by;if(fx!==undefined){u.fx=fx;u.fy=fy}u.ord='line';u.tu=-1;u.way=null;slots(u)}
+const wid=u=>clamp(Math.hypot(u.bx-u.ax,u.by-u.ay),40,260)/2;
+function moveTo(u,x,y,face){const l=wid(u);let dx=0,dy=u.side?-1:1;if(face){const d=Math.hypot(face[0]-x,face[1]-y)||1;dx=(face[0]-x)/d;dy=(face[1]-y)/d}setLine(u,x+dy*l,y-dx*l,x-dy*l,y+dx*l,dx,dy)}
+function strike(u,e){u.ord='attack';u.tu=e.id;u.way=null}
+function assault(u,x){u.ord='assault';u.gx=clamp(x,20,W-20);u.tu=-1;u.et=-1;u.ks=0;u.kt=0;u.kl=u.n;u.way=null;const l=wid(u);u.ax=u.cx-l;u.bx=u.cx+l;u.ay=u.by=u.cy;u.fx=0;u.fy=u.side?-1:1;slots(u)}
+function march(u,way){const l=clamp(wid(u),30,48);u.ord='way';u.way=way.map(p=>[...p]);u.tu=-1;u.ax=u.cx-l;u.bx=u.cx+l;u.ay=u.by=u.cy;slots(u)}
+const ROST=[[['arm','Vanguarda, centro',44],['arm','Vanguarda, oeste',32],['arm','Vanguarda, leste',32],['nam','Ala dos Namorados',28],['mad','Ala da Madressilva',28],['ing','Arqueiros ingleses 1',32],['ing','Arqueiros ingleses 2',32],['bes','Besteiros do oeste',50],['bes','Besteiros do leste',50],['peo','Peões da frente, oeste',70],['peo','Peões da frente, centro',70],['peo','Peões da frente, leste',70],['arm','Reserva do rei 1',40],['arm','Reserva do rei 2',40],['peo','Peões da reserva 1',65],['peo','Peões da reserva 2',65],['peo','Guarda das carroças',60]],
+ [['fra','Franceses e bearneses 1',100],['fra','Franceses e bearneses 2',100],['cas','Castelhanos, centro',110],['cas','Castelhanos, oeste',100],['cas','Castelhanos, leste',100],['cas','Segunda linha, oeste',95],['cas','Segunda linha, leste',95],['pec','Peões de Castela 1',180],['pec','Peões de Castela 2',180],['pec','Peões de Castela 3',180],['pec','Peões de Castela 4',180],['bec','Besteiros de Castela 1',120],['bec','Besteiros de Castela 2',120],['bec','Besteiros de Castela 3',120],['bec','Besteiros de Castela 4',120],['acv','Cavalaria de Alcântara',90],['acv','Cavalaria de Calatrava',90],['acv','Guarda do rei Juan',30],['gin','Ginetes 1',100],['gin','Ginetes 2',100],['tro','Trons',16]]];
+const homens=(k,m)=>ROST[k].reduce((a,q)=>a+Math.max(4,Math.round(q[2]*m)),0)*PER;
+function newBattle(md,ma){
+ S={t:0,N:0,units:[],arrows:[],fires:[],fx:[],news:[],dead:[],ent:0,over:null,pt:0,ph:null,path:[],fate:true,me:2,shock:[0,0],lost:['',''],talk:[],ask:null,wait:false,fm:[1,1],flags:{},heroes:[],kills:[0,0],heat:[500,480],aiT:0,snd:[],camp:100,ret:0,ring:0,rec:[],recT:0,pit:[],pitN:0,pitHit:0,aba:[],vis:0,std:[],cine:null,brites:0,fug:0,pris:0};
+ PCEL.fill(-1);ROST.forEach((L,k)=>L.forEach(([t,nm,n])=>mkUnit(k,t,nm,Math.max(4,Math.round(n*(k?ma:md))),500,k?800:300,12)));
+ const h=(id,side,name,role,un,ins,brave)=>{const u=S.units.find(q=>q.name==un);S.heroes.push({id,side,name,role,uid:u.id,home:u.id,ins,brave,x:u.cx,y:u.cy,hp:100,alive:true,out:false,man:false,k:S.heroes.length,t:0,rng:ins>18?150:100})};
+ h('nun',0,'Nuno Álvares','Condestável de Portugal, 25 anos','Vanguarda, centro',23,1);h('joa',0,'D. João I','Rei há quatro meses','Reserva do rei 1',22,1);h('mem',0,'Mem Rodrigues','Capitão da Ala dos Namorados','Ala dos Namorados',15,1);h('ant',0,'Antão Vasques','Capitão da outra ala','Ala da Madressilva',14,1);h('lou',0,'D. Lourenço','Arcebispo de Braga, de armadura','Peões da reserva 1',13,1);h('nor',0,'Northberry','Capitão dos ingleses','Arqueiros ingleses 1',13,1);
+ h('jua',1,'Juan I','Rei de Castela, doente','Guarda do rei Juan',21,1);h('ped',1,'Pedro Álvares','Irmão de Nuno, mestre de Calatrava','Cavalaria de Calatrava',16,1);h('alc',1,'Gonzalo Núñez','Mestre de Alcântara','Cavalaria de Alcântara',15,1);h('rye',1,'Jean de Rye','Velho cavaleiro francês','Franceses e bearneses 1',14,1);h('aya',1,'López de Ayala','Cavaleiro e cronista','Castelhanos, centro',12,1);h('men',1,'Pedro de Mendoza','Mordomo do rei','Segunda linha, oeste',13,1);
+ h('bri',0,'Brites','A padeira da lenda','Guarda das carroças',12,1);const b=hero('bri');b.uid=-1;b.out=true;
+ S.std=[{k:'nun',side:0,u:'Vanguarda, centro',up:1},{k:'por',side:0,u:'Reserva do rei 1',up:1},{k:'nam',side:0,u:'Ala dos Namorados',up:1},{k:'cas',side:1,u:'Castelhanos, centro',up:1}].map(q=>({...q,x:500,y:500,f:0}));
+ S.n0=[0,0];S.units.forEach(u=>S.n0[u.side]+=u.n);S.c=[...S.n0];covasHist(0);stage('pri');return S}
+// ---------- Obras de campo ----------
+function cova(x,y){x=clamp(x,5,W-6);y=clamp(y,5,H-6);const k=(y/10|0)*100+(x/10|0);if(PCEL[k]>=0)return false;PCEL[k]=S.pit.length;S.pit.push({x,y,n:0,v:(x*7+y*3|0)&3,on:1});return true}
+function limpaObras(){S.pit=[];S.aba=[];PCEL.fill(-1)}
+const MAXPIT=150,MAXABA=4;
+function covasHist(modo){limpaObras();const q=[];for(let r=0;r<9;r++)for(let c=0;c<30;c++){const y=556+r*11,x=335+c*12+(r&1)*6;if(x<XW(y)+52||x>XE(y)-52)continue;const m=Math.abs(x-500);if(modo==1?false:m<44+r*2&&r>1)continue;q.push([x+Math.sin(r*5+c*3)*2,y+Math.cos(r*3+c*7)*2,m])}
+ q.sort((a,b)=>b[2]-a[2]);q.slice(0,MAXPIT).forEach(([x,y])=>cova(x,y));for(const[x,y]of[[388,600],[612,600],[412,622],[588,622]])S.aba.push({x,y,hp:100})}
+function cai(i,u,t,p){const k=S.pit[p];if(k.n>=4)return;k.n++;k.seen=1;S.vis++;S.pitHit++;if(t.cav){SK[i]=R(2.5,4.5);CH[i]=0;hurt(i,R(.9,4.6)*S.pf)}else{SK[i]=R(1.6,3.4);hurt(i,R(.1,1.1)*S.pf)}if(S.fx.length<60)S.fx.push({k:'dust',x:k.x,y:k.y,t:0,d:.9,r:t.cav?9:6});if(rnd()<.4)S.snd.push('wood');
+ if(S.pitHit==1){say('A primeira cova de lobo se abre!',k.x,k.y);cine(k.x,k.y,2)}else if(S.pitHit==40)say(t.cav?'Cavalos caem nas covas, uns sobre os outros':'As covas quebram a linha de ataque',k.x,k.y)}
+function cine(x,y,d){S.heat=[x,y];if(!S.cine)S.cine={x,y,t:d}}
+function say(t,x,y){S.news.push({t,x,y})}
+const hero=id=>S.heroes.find(h=>h.id==id),talk=(id,t)=>{const h=hero(id);if(h&&h.alive&&!h.out)S.talk.push({h,t,d:4.500})},un=n=>S.units.find(u=>u.name==n),typ=(...t)=>S.units.filter(u=>t.includes(u.type)&&u.n),mel=s=>S.units.filter(u=>u.side==s&&u.n&&!(T[u.type].rg&&!T[u.type].jav));
+const mul=u=>S.fm[u.side]*(.72+u.mor/200)*(u.hero?1.14:1)*(u.rage>0?1.25:1);
+function kill(i){if(!ST[i])return;const u=S.units[U[i]];ST[i]=0;u.n--;S.kills[1-u.side]++;S.dead.push(X[i],Y[i],u.side)}
+function hurt(i,d){HP[i]-=d;HIT[i]=.15;if(HP[i]<=0)kill(i)}
+function near(side,x,y,r){const g=G[side],c0=clamp((x-r)/GC|0,0,GW-1),c1=clamp((x+r)/GC|0,0,GW-1),r0=clamp((y-r)/GC|0,0,GW-1),r1=clamp((y+r)/GC|0,0,GW-1);let b=-1,bd=r*r;
+ for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++)for(let j=g[cy*GW+cx];j>=0;j=NX[j]){const dx=X[j]-x,dy=Y[j]-y,q=dx*dx+dy*dy;if(q<bd&&ST[j]){bd=q;b=j}}return b}
+function count(side,x,y,r){const g=G[side];let n=0;for(let cy=clamp((y-r)/GC|0,0,GW-1);cy<=clamp((y+r)/GC|0,0,GW-1);cy++)for(let cx=clamp((x-r)/GC|0,0,GW-1);cx<=clamp((x+r)/GC|0,0,GW-1);cx++)for(let j=g[cy*GW+cx];j>=0;j=NX[j])if(ST[j]&&(X[j]-x)**2+(Y[j]-y)**2<r*r)n++;return n}
+function pick(u){for(let k=0;k<12;k++){const i=u.s+(rnd()*(u.e-u.s)|0);if(ST[i])return i}return -1}
+const walled=(u,i)=>SK[i]<=0&&(u.wall||u.form==3)&&!u.broken&&(SX[i]-X[i])**2+(SY[i]-Y[i])**2<170;
+// alvo de uma tropa em ataque: a mais próxima do rumo escolhido
+function foe(u){let b=1e9,r=-1;for(const e of S.units){if(e.side==u.side||!e.n||e.broken||e.off)continue;const d=Math.hypot((e.cx-u.gx)*1.25,(e.cy-u.cy))+(T[u.type].cav||!T[e.type].cav?0:90)+(!T[u.type].cav&&T[e.type].jav?60:0);if(d<b){b=d;r=e.id}}return r}
+function hitMan(i,e,u,mu){
+ if(S.t<VT[e])return;VT[e]=S.t+R(.55,.95);const v=S.units[U[e]],t=T[u.type],dx=X[i]-X[e],dy=Y[i]-Y[e],d=Math.hypot(dx,dy)||1,fr=(dx*v.fx+dy*v.fy)/d,w=walled(v,e),ch=CH[i];
+ let q=t.atk*R(.3,1.3)*mu;
+ if(t.cav&&ch>.55){q*=1+1.9*ch;if(w&&fr>.1){q*=.42;if(T[v.type].lan)hurt(i,R(.35,1.35)*S.fm[v.side])}S.snd.push('clash')}
+ CH[i]=0;if(w)q*=fr>.1?.66:1;if(fr<-.25&&v.form!=3){q*=1.5;v.flk++}
+ if(T[u.type].lan&&T[v.type].cav)q*=1.35;if(encosta(X[i],Y[i])&&!encosta(X[e],Y[e]))q*=.68;if(t.cav&&u.form==1&&ch>.4)q*=1.3;if(inWater(X[i],Y[i]))q*=.6;if(SK[e]>0)q*=1.6;if(u.enc>=3)q*=.72;
+ hurt(e,q);u.mel++;v.mel++;S.heat[0]+=(X[i]-S.heat[0])*.004;S.heat[1]+=(Y[i]-S.heat[1])*.004;if(rnd()<.012)S.snd.push('clash')}
+function step(dt){
+ if(S.over||S.wait)return;S.t+=dt;S.pt+=dt;const tick=S.tk=(S.tk|0)+1;
+ G[0].fill(-1);G[1].fill(-1);
+ for(const u of S.units){let sx=0,sy=0;for(let i=u.s;i<u.e;i++)if(ST[i]){const c=cell(X[i],Y[i]);NX[i]=G[u.side][c];G[u.side][c]=i;sx+=X[i];sy+=Y[i]}if(u.n){u.cx=sx/u.n;u.cy=sy/u.n}}
+ for(const u of S.units){
+  if(!u.n||u.off)continue;const t=T[u.type];if(u.vol>0){u.vol-=dt;if(u.vol<=0)u.tired=S.t+9}if(u.vcd>0)u.vcd-=dt;const vk=u.vol>0?3.4:S.t<(u.tired||0)?.55:1;
+  if((tick+u.id)%15==0){morale(u);u.mel*=.7;u.flk*=.7}
+  if(u.ord=='line'&&(tick+u.id*7)%90==0)slots(u);
+  if(u.ord=='attack'){const e=S.units[u.tu];if(!e||!e.n||e.broken&&!(t.cav&&(u.man||S.flags.chase))){u.tu=-1;u.man?moveTo(u,u.cx,u.cy):(u.ord='line',home(u))}else if((!t.rg||t.jav)&&(tick+u.id)%20==0){const l=clamp(wid(u),40,75),d=Math.hypot(e.cx-u.cx,e.cy-u.cy)||1,a=(e.cx-u.cx)/d,b=(e.cy-u.cy)/d;if(d>16){u.ax=e.cx+b*l;u.ay=e.cy-a*l;u.bx=e.cx-b*l;u.by=e.cy+a*l;u.fx=a;u.fy=b}slots(u)}}
+  let gx0,gy0,brk=false,back=false;
+  if(u.ord=='assault'){
+   if((tick+u.id)%20==0||u.et<0||!S.units[u.et].n||S.units[u.et].broken)u.et=foe(u);
+   const e=S.units[u.et];if(!e){brk=true;gx0=500;gy0=u.side?90:905}else{gx0=e.cx;gy0=e.cy}
+   if(u.karr&&t.cav){u.kt+=dt;if(!u.ks){if(u.mel<4&&!(t.jav&&e&&Math.hypot(e.cx-u.cx,e.cy-u.cy)<115))u.kt=Math.min(u.kt,1);if(u.kt>(t.jav?8:7)||u.kl-u.n>u.n0*.13){u.ks=1;u.kt=0;u.kx=u.cx;u.ky=clamp(u.cy+(u.side?1:-1)*(t.jav?110:170),60,930);const l=wid(u);u.ax=u.cx-l;u.bx=u.cx+l;u.ay=u.by=u.cy;slots(u)}}else if(u.kt>8){u.ks=0;u.kt=0;u.kl=u.n}}
+   if(u.ks){back=true;gx0=u.kx;gy0=u.ky}
+  }else if(u.ord=='way'){const p=u.way[0];gx0=p[0];gy0=p[1];if(Math.hypot(p[0]-u.cx,p[1]-u.cy)<34+(t.cav?u.n*.45:12)){u.way.shift();if(!u.way.length){u.way=null;if(S.ph=='pri'&&u.side&&!u.man){const q=spot('cov',u);moveTo(u,q[0],q[1]);continue}const e=S.units[foe({...u,gx:u.cx})];if(e)strike(u,e);else moveTo(u,u.cx,u.cy)}}}
+  else if(u.ord=='esc'){gx0=560+(u.id%5-2)*40;gy0=H+30}
+  const mu=mul(u);let tu=null;if(u.type=='tro'&&S.t<(S.mudo||0)){for(let i=u.s;i<u.e;i++)CD[i]=Math.max(CD[i],1)}
+  if(t.rg&&!t.jav&&!u.broken){if(u.tu>=0&&S.units[u.tu].n)tu=S.units[u.tu];
+   if(!u.area&&(!tu||Math.hypot(tu.cx-u.cx,tu.cy-u.cy)>t.rg+30)){if((tick+u.id)%30==0||!S.units[u.at]?.n){let b=1e9;u.at=-1;for(const e of S.units)if(e.side!=u.side&&e.n&&!e.off){const d=Math.hypot(e.cx-u.cx,e.cy-u.cy)+(e.broken?90:0);if(d<b&&d<t.rg+35){b=d;u.at=e.id}}}tu=S.units[u.at]||null}}
+  const eng=u.broken?0:back?9:u.wall&&u.ord=='line'?11:u.ord=='way'||u.ord=='esc'?9:24,leash=u.ord=='line'?(u.wall?200:2000):1e9;
+  for(let i=u.s;i<u.e;i++){
+   if(!ST[i])continue;let x=X[i],y=Y[i];CD[i]-=dt*vk;MC[i]-=dt;if(SK[i]>0)SK[i]-=dt;if(HIT[i]>0)HIT[i]-=dt;
+   if(((tick+i)&7)==0){TG[i]=eng?near(1-u.side,x,y,eng):-1;if(t.jav)JT[i]=u.broken?-1:near(1-u.side,x,y,t.rg)}
+   let gx,gy,sp=t.sp*(u.form==3?.42:u.wall&&!u.broken?.8:1)*(u.enc>=3?.6:1),e=TG[i];if(e>=0&&!ST[e])e=TG[i]=-1;
+   const skirm=t.jav&&u.karr&&!back&&(u.ord=='assault'||u.ord=='attack');
+   if(e>=0&&!(skirm&&(X[e]-x)**2+(Y[e]-y)**2>80)){gx=X[e];gy=Y[e];const d=Math.hypot(gx-x,gy-y);
+    if(d<(t.cav?9.5:8)){if(MC[i]<=0){MC[i]=R(1,1.7);hitMan(i,e,u,mu)}gx=x;gy=y}
+    if((SX[i]-x)**2+(SY[i]-y)**2>leash){gx=SX[i];gy=SY[i]}
+   }else if(u.broken){sp*=1.25;const vila=u.side&&S.ph=='fug'&&i%3==0&&hero('bri').alive;gx=vila?92+(i%7)*3:u.side?x+(i%9-4)*3:RC(20)+(i%9-4)*3;gy=vila?944:u.side?H+20:-20;if(vila&&y>935&&Math.abs(x-gx)<26)gy=H+20;
+    if(u.side?y>H-8:y<14){ST[i]=0;u.n--;u.fled++;continue}
+   }else if(gx0!==undefined){
+    if(brk){gx=gx0+(i%41-20)*7;gy=gy0}
+    else if(u.ord=='esc'){gx=gx0+OX[i]*.6;gy=y+60;if(y>H-10){ST[i]=0;u.n--;S.ent++;continue}}
+    else{gx=gx0+OX[i]*.9;gy=gy0+OY[i]*.8;if(u.ord=='assault'&&!back&&Math.abs(gx0-u.cx)>40)gx=x+(gx-x)*.6}
+    if(skirm&&JT[i]>=0&&ST[JT[i]]){const j=JT[i],d=Math.hypot(X[j]-x,Y[j]-y);if(d<48){gx=x*2-X[j];gy=y*2-Y[j];sp*=.5}else{gx=x;gy=y}}
+   }else{gx=SX[i];gy=SY[i]}
+   // tiro
+   if(t.jav&&CD[i]<=0&&!u.broken&&!u.holdFire&&JT[i]>=0&&ST[JT[i]]){const j=JT[i];CD[i]=t.cd*R(.8,1.25);const d=Math.hypot(X[j]-x,Y[j]-y);S.arrows.push({x,y,tx:X[j]+R(-3,3),ty:Y[j]+R(-3,3),t:0,d:.3+d/170,s:u.side,dm:t.dm*mu,j:1})}
+   else if(t.rg&&!t.jav&&!u.broken&&CD[i]<=0&&e<0&&(gx-x)**2+(gy-y)**2<100){CD[i]=t.cd*R(.8,1.25);if(!u.holdFire){let ax,ay;
+     if(u.area){ax=u.area.x+R(-24,24);ay=u.area.y+R(-18,18)}else if(tu){const j=pick(tu);if(j>=0){ax=X[j]+R(-7,7);ay=Y[j]+R(-7,7)}}
+     if(ax!==undefined){const d=Math.hypot(ax-x,ay-y);if(d<t.rg*1.12){if(t.gun){S.arrows.push({x,y:y-3,tx:ax+R(-16,16),ty:ay+R(-14,14),t:0,d:.45+d/330,s:u.side,dm:t.dm*mu,b:1});S.fx.push({k:'muz',x,y:y-6,t:0,d:2.6,r:11});S.snd.push('BOOM')}else S.arrows.push({x,y,tx:ax,ty:ay,t:0,d:.5+d/190,s:u.side,dm:t.dm*mu,l:u.type=='ing'?1:0})}if(rnd()<.03)S.snd.push('bow')}}}
+   // passo e separação
+   if(SK[i]>0)sp=0;else if(inWater(x,y))sp*=.3;else if(encosta(x,y))sp*=.58;
+   if(u.side&&S.aba.length)for(const a of S.aba)if(a.hp>0&&Math.abs(y-a.y)<8&&Math.abs(x-a.x)<21){sp*=t.cav?.10:.26;a.hp-=dt*.16;if(t.cav&&CH[i]>.4){hurt(i,1.6);CH[i]=0;SK[i]=1.4}gx+=x<a.x?-26:26}
+   if(u.side&&!u.broken&&S.pit.length){const p=PCEL[(y/10|0)*100+clamp(x/10|0,0,99)];if(p!=LP[i]){LP[i]=p;if(p>=0&&S.pit[p].on&&rnd()<(t.cav?.62:t.rg?.18:.40))cai(i,u,t,p)}}
+   const dx=gx-x,dy=gy-y,L=Math.hypot(dx,dy);if(L>1){const m=Math.min(L,sp*dt);x+=dx/L*m;y+=dy/L*m;if(t.cav){CH[i]=L>10&&!back?Math.min(1,CH[i]+dt*.75):CH[i]*.96;if(CH[i]>.5&&S.fx.length<46&&rnd()<.012)S.fx.push({k:'dust',x,y,t:0,d:R(1.2,2.2),r:R(7,13)})}}else if(t.cav)CH[i]*=.9;
+   if(((tick+i)&1)==0&&(L>2||e>=0)){const c=cell(x,y),q0=t.cav?46:22,r0=t.cav?6.8:4.7;let k=0;for(let j=G[u.side][c];j>=0&&k<9;j=NX[j],k++){if(j==i)continue;const ex=x-X[j],ey=y-Y[j],q=ex*ex+ey*ey;if(q<q0){const l=Math.sqrt(q)+.05,p=(r0-l)*.28;x+=ex/l*p+(q<.01?R(-.5,.5):0);y+=ey/l*p}}
+    if(t.cav&&e>=0&&!u.broken){const ex=x-X[e],ey=y-Y[e],q=Math.hypot(ex,ey)+.05;if(q<5.5){x+=ex/q*(5.500-q)*.5;y+=ey/q*(5.500-q)*.5}}}
+   X[i]=clamp(x,3,W-3);Y[i]=u.broken?y:clamp(y,8,H-3)}
+ }
+ let k=0;for(const a of S.arrows){a.t+=dt/a.d;if(a.t<1){S.arrows[k++]=a;continue}
+  if(a.b){S.fx.push({k:'hit',x:a.tx,y:a.ty,t:0,d:1.3,r:9});S.snd.push('hit');for(let q=0;q<5;q++){const j=near(1-a.s,a.tx+R(-7,7),a.ty+R(-7,7),7);if(j>=0)hurt(j,a.dm*R(.4,1.3))}continue}
+  const j=near(1-a.s,a.tx,a.ty,5);if(j>=0){const v=S.units[U[j]],tv=T[v.type],cover=tv.ar?(a.l?.34:.42):walled(v,j)?.5:tv.sh?.75:1;if(rnd()<cover)hurt(j,a.dm*R(.5,1.4))}else if(rnd()<.25)S.dead.push(a.tx,a.ty,2)}S.arrows.length=k;
+ k=0;for(const f of S.fires){f.t-=dt;if(f.t<=0){S.dead.push(f.x,f.y,3);continue}S.fires[k++]=f}S.fires.length=k;
+ k=0;for(const f of S.fx){f.t+=dt;if(f.t<f.d)S.fx[k++]=f}S.fx.length=k;
+ if(tick%15==0){S.c=[0,0];for(const u of S.units)S.c[u.side]+=u.n;aperto();let q=0;for(const u of S.units)if(u.side&&u.n&&!u.broken&&!u.off&&u.cy<CAMPY+24&&u.cx>370&&u.cx<630)q+=u.n;if(q>10&&S.camp>0&&['est','rom','man','nor'].includes(S.ph)){S.camp=Math.max(0,S.camp-q*.02);if(S.fires.length<9&&rnd()<.22){S.fires.push({x:R(390,610),y:R(258,312),r:R(11,17),t:R(14,26)});S.snd.push('fire')}if(!S.camp&&!S.flags.burnt){S.flags.burnt=1;say('As carroças portuguesas estão perdidas!',500,285);S.shock[0]+=.7;S.lost[0]='perda das carroças'}}
+  if(S.t>=S.recT){S.recT=S.t+2;S.rec.push([S.ph,Math.round(S.ring*100),...S.units.filter(u=>u.n&&!u.off).map(u=>[u.side,u.cx|0,u.cy|0,u.n,T[u.type].cav?1:0])])}}
+ estandartes(dt);if(S.cine&&(S.cine.t-=dt)<=0)S.cine=null;
+ heroes(dt);for(let q=0;q<2;q++)S.shock[q]=Math.max(0,S.shock[q]-dt/45);
+ if((S.aiT-=dt)<0){S.aiT=1.2;aiF();aiU()}
+ if(tick%15==0)phase()}
+function home(u){moveTo(u,u.hx,u.hy)}
+const threat=(u,r)=>{let b=r,v=null;for(const e of S.units)if(e.side!=u.side&&e.n&&!e.broken&&!e.off){const d=Math.hypot(e.cx-u.cx,e.cy-u.cy);if(d<b){b=d;v=e}}return v};
+// ---------- O aperto: quanto do ataque castelhano está espremido entre os ribeiros ----------
+function aperto(){let a=0,b=0;for(const u of S.units){u.enc=0;if(!u.side||!u.n||u.broken||u.off||T[u.type].cav||T[u.type].rg)continue;if(u.cy>705||!['fra','van','est','man','rom'].includes(S.ph))continue;const d=count(1,u.cx,u.cy,24);if(d>58)u.enc=3;b+=u.n;a+=u.n*clamp((d-26)/42,0,1)}const v=b>40?a/b:0;S.ring+=(v-S.ring)*.25;if(S.ring<.02)S.ring=0}
+// ---------- Estandartes ----------
+function estandartes(dt){for(const e of S.std){const u=un(e.u);if(!e.up){e.f=Math.min(1,e.f+dt*1.3);continue}if(u&&u.n&&!u.off){const gx=u.cx-u.fx*6,gy=u.cy-u.fy*6;e.x+=(gx-e.x)*Math.min(1,dt*2.5);e.y+=(gy-e.y)*Math.min(1,dt*2.5)}
+  if(!S.fate&&S.pt>6&&(!u.n||u.broken||u.n<u.n0*.22)&&['fra','van','est','man','rom','nor','des'].includes(S.ph))derruba(e)}}
+function derruba(e){if(!e.up)return;e.up=0;const s=e.side,big=e.k=='cas'||e.k=='por'||e.k=='nun';S.shock[s]=Math.min(1.8,S.shock[s]+(e.k=='cas'?1.5:big?.9:.35));S.lost[s]='queda do estandarte';say({cas:'Cai o estandarte real de Castela!',por:'Cai a bandeira do rei de Portugal!',nun:'Cai a bandeira do Condestável!',nam:'Cai a bandeira verde dos Namorados!'}[e.k],e.x,e.y);S.flags['std_'+e.k]=S.t;if(big){cine(e.x,e.y,3.4);S.snd.push('BOOM')}}
+// ---------- Capitães dos dois lados ----------
+const turn=(u,e)=>{u.tn=S.t;const x=u.cx,y=u.cy;moveTo(u,x,y,[e.cx,e.cy])};
+function aiF(){for(const u of S.units){if(!u.n||u.broken||u.man)continue;const t=T[u.type];
+  if(t.rg&&!t.cav){const e=threat(u,34);if(e&&!T[e.type].jav&&S.t-(u.mv||-99)>8){u.mv=S.t;moveTo(u,u.cx,clamp(u.cy+(u.side?70:-60),205,900))}continue}
+  if(u.ord!='line'||u.stay)continue;
+  if(t.cav){const e=threat(u,u.side?100:90);if(e)strike(u,e);continue}
+  if(u.flk>12&&S.t-(u.tn||-99)>9){const e=threat(u,70);if(e){turn(u,e);say('Ataque pelas costas: '+u.name,u.cx,u.cy)}}}}
+// os ingleses guardam a saraivada para quando o inimigo entra no alcance
+function saraiva(u){if(u.vcd>0||u.broken||!u.n)return false;u.vol=5.5;u.vcd=26;u.holdFire=false;return true}
+function aiU(){for(const u of S.units){if(!u.n||u.broken||u.man||u.off||u.vcd>0||!T[u.type].rg||T[u.type].jav||T[u.type].gun)continue;const e=threat(u,u.type=='ing'?190:150);if(e&&S.pt>5&&rnd()<(u.type=='ing'?.5:.12)){saraiva(u);if(u.type=='ing'&&!S.ev.sar){S.ev.sar=1;say('Os arcos longos soltam a primeira saraivada',u.cx,u.cy)}}}}
+
+// ---------- Emoção das tropas ----------
+const MOOD=[[84,'Exaltados'],[66,'Confiantes'],[48,'Firmes'],[34,'Tensos'],[22,'Com medo'],[-99,'Em pânico']];
+const mood=u=>u.broken?'Em fuga':u.rage>0?'Furiosos':MOOD.find(m=>u.mor>=m[0])[1];
+function morale(u){if(!u.n)return;const w=[],lost=Math.max(0,u.ln-u.n)/u.n0;u.ln=u.n;u.el=u.el*.9+lost;let t=DISC[u.type];
+ const a=Math.min(38,u.el*170);if(a>9)w.push('muitas baixas');t-=a+(1-u.n/u.n0)*36;
+ u.hero=null;let b=0;for(const h of S.heroes)if(h.alive&&!h.out&&h.side==u.side&&Math.hypot(h.x-u.cx,h.y-u.cy)<h.rng&&h.ins>b){b=h.ins;u.hero=h}
+ if(u.hero){t+=b;w.push(u.hero.name+' por perto')}
+ const fo=count(1-u.side,u.cx,u.cy,42);if(fo>u.n*1.600&&fo>20){t-=10;w.push('em desvantagem')}
+ if(u.flk>9&&u.form!=3){t-=12;w.push('atacados pelas costas')}
+ if(u.enc>=3){t-=9;w.push('espremidos entre os ribeiros')}if(u.vol>0)w.push('em saraivada');else if(S.t<(u.tired||0))w.push('braços cansados');
+ if(u.form==3)w.push('em quadrado');if(!u.side&&S.flags.fome){t-=7;w.push('com sede e fome')}if(u.side&&S.flags.pit&&S.pitHit>60&&u.cy<700){t-=5;w.push('com medo das covas')}
+ if(u.wall&&u.ord=='line'&&u.n>u.n0*.5){t+=6;if(!u.hero)w.push('muro de escudos firme')}
+ if(!u.side&&S.camp<85){t-=(100-S.camp)*.12;w.push('carroças em chamas')}
+ let f=0,e=0;for(const q of S.units)if(q.broken&&q.n&&Math.hypot(q.cx-u.cx,q.cy-u.cy)<125)q.side==u.side?f++:e++;
+ if(f){t-=Math.min(14,f*6);w.push('companheiros fugindo')}if(e&&!f){t+=8;w.push('inimigo recuando')}
+ if(S.shock[u.side]>.05){t-=26*S.shock[u.side];w.push('abalo por '+S.lost[u.side])}
+ if(u.rage>0)u.rage-=.5;u.why=w;u.mor=clamp(u.mor+(t-u.mor)*.075,0,100);
+ if(u.broken){if(u.hero&&u.n>u.n0*.2){u.mor+=2.200;if(u.mor>42){u.broken=false;moveTo(u,u.cx,clamp(u.cy,205,900));say(u.hero.name+' reagrupa '+u.name,u.cx,u.cy)}}}
+ else if(S.fate)u.mor=Math.max(30,u.mor);
+ else if(u.mor<21||u.n<u.n0*.12){u.broken=true;u.ord='flee';u.tu=-1;u.area=null;u.way=null;say(u.name+(u.side?': em retirada':': em fuga!'),u.cx,u.cy)}}
+
+// ---------- Generais ----------
+function fall(h,why,hurtOnly){if(!h.alive||h.out)return;if(hurtOnly)h.out=true;else h.alive=false;S.lost[h.side]=(hurtOnly?'saída de ':'morte de ')+h.name;S.shock[h.side]=Math.min(1.500,S.shock[h.side]+(h.ins>18?1:.45));const u=S.units[h.uid];if(u&&!hurtOnly&&DISC[u.type]>88&&u.n)u.rage=18;say(why||h.name+' caiu em combate',h.x,h.y);S.heat=[h.x,h.y];S.flags[h.id+'Dead']=true}
+function heroes(dt){for(const h of S.heroes){if(!h.alive||h.out)continue;if(h.id=='bri'){const e=near(1,96,950,64);if(e>=0){h.tx=X[e];h.ty=Y[e]}else{h.tx=112;h.ty=962}}let u=S.units[h.uid],gx=h.tx,gy=h.ty;h.t+=dt;
+  if(u&&(!u.n||u.broken&&!h.man)&&h.uid>=0){const q=S.units.find(q=>q.side==h.side&&q.n&&!q.broken&&q.type==u.type)||mel(h.side).find(q=>!q.broken);if(q){h.uid=q.id;u=q}}
+  if(u&&h.uid>=0){const o=T[u.type].cav?12:h.id=='nun'?10:16;gx=u.cx-u.fx*o;gy=u.cy-u.fy*o}
+  if(gx===undefined)continue;const d=Math.hypot(gx-h.x,gy-h.y),sl=inWater(h.x,h.y)?.4:1,m=Math.min(d,(u&&h.uid>=0?56:44)*sl*dt);if(d>3){h.x+=(gx-h.x)/d*m;h.y+=(gy-h.y)/d*m}
+  if((S.tk+h.k*3)%15==0){const n=count(1-h.side,h.x,h.y,11);if(n){const e=near(1-h.side,h.x,h.y,11);if(e>=0&&rnd()<(h.id=='bri'?.5:.16)){const v0=ST[e];hurt(e,h.id=='bri'?9:R(1,3.4));if(h.id=='bri'&&v0&&!ST[e]){S.brites++;if(S.brites==1)say('Uma padeira sai com a pá do forno na mão',h.x,h.y);if(S.brites==7){say('Sete! A padeira da lenda chegou à conta',h.x,h.y);cine(h.x,h.y,2.6)}}}if(!S.fate&&h.id!='bri'){h.hp-=Math.min(n,8)*R(.1,.5)*(h.ins>18?.5:1);if(h.hp<=0)fall(h)}}else h.hp=Math.min(100,h.hp+.25)}}
+ for(const t of S.talk)t.d-=dt;S.talk=S.talk.filter(t=>t.d>0)}
+
+// ---------- Onde cada tropa começa em cada fase ----------
+const idx=u=>S.units.filter(q=>q.type==u.type).indexOf(u);
+const FORA=[500,1400,60,0,-1];
+function spot(id,u){const k=idx(u),f=S.flags,t=u.type,s=k?1:-1; // [x, y da frente, largura, fx, fy, forma]
+ if(!u.side){
+  if(id=='pri'||id=='nor'){const sul=id=='nor'&&f.oeste;return t=='arm'?k<3?[[500,405,595][k],188,90,0,-1]:sul?[340,250+(k-3)*70,70,-1,-.1]:[455+(k-3)*90,262,84,0,-1]:t=='nam'?[330,206,64,-.45,-.9]:t=='mad'?[672,206,64,.45,-.9]:t=='ing'?[k?668:334,240,70,k?.3:-.3,-.95]:t=='bes'?[k?590:410,236,96,0,-1]:k<3?[405+k*95,212,92,0,-1]:k<5?[k==3?420:580,292,84,0,-1]:[500,330,140,0,-1]}
+  if(id=='des')return t=='arm'?[[250,300,268,318,330][k],[330,262,398,330,398][k],78,-1,0]:t=='nam'?[262,466,64,-1,-.2]:t=='mad'?[250,210,64,-1,.2]:t=='ing'?[300,k?450:225,64,-1,0]:t=='bes'?[330,k?470:200,80,-1,0]:k<3?[292,280+k*70,74,-1,0]:k<5?[352,300+(k-3)*80,74,-1,0]:[500,300,140,-1,0]
+  if(id=='rom')return t=='arm'?k<3?[[470,430,570][k],[392,372,372][k],70,[0,-.5,.5][k],1]:[455+(k-3)*90,352,84,0,1]:t=='nam'?[392,350,58,-.6,.8]:t=='mad'?[608,350,58,.6,.8]:t=='ing'?[k?590:410,306,64,0,1]:t=='bes'?[k?560:440,322,80,0,1]:k<3?[430+k*70,374,66,0,1]:k<5?[k==3?440:560,338,80,0,1]:[500,268,150,0,-1]
+  if(id=='fug')return t=='arm'?[[500,420,580,455,545][k],[600,590,590,565,565][k],82,0,1]:t=='nam'?[370,610,64,0,1]:t=='mad'?[630,610,64,0,1]:t=='ing'?[k?610:390,560,70,0,1]:t=='bes'?[k?640:360,535,86,0,1]:k<3?[420+k*80,540,76,0,1]:k<5?[k==3?440:560,512,80,0,1]:[500,335,150,0,-1]
+  if(id=='est'){const y=482;return t=='arm'?k<3?[[500,425,575][k],y,74,0,1]:[462+(k-3)*76,y-26,72,0,1]:t=='nam'?[380,512,64,.75,.66]:t=='mad'?[620,512,64,-.75,.66]:t=='ing'?[k?652:348,474,58,k?-.4:.4,.9]:t=='bes'?[k?640:360,446,74,k?-.3:.3,.95]:k<3?[425+k*75,y-44,72,0,1]:k<5?f.guard?[k==3?430:570,372,84,0,-1]:[k==3?445:555,424,80,0,1]:[500,332,150,0,-1]}
+  // posição sul, de frente para o Chão da Feira
+  return t=='arm'?k<3?[[500,412,588][k],500,84,0,1]:[458+(k-3)*84,414,80,0,1]:t=='nam'?[356,520,62,.5,.86]:t=='mad'?[645,520,62,-.5,.86]:t=='ing'?[k?648:352,482,58,k?-.35:.35,.94]:t=='bes'?[k?652:348,452,72,k?-.25:.25,.97]:k<3?[412+k*88,480,84,0,1]:k<5?[k==3?425:575,396,84,0,1]:[500,335,150,0,-1]}
+ // ---- Castela ----
+ if(id=='pri'||id=='des'||id=='cov'){ // a coluna passa pela estrada do oeste
+  if(id=='pri'&&t=='gin')return[k?580:420,42,100,0,1];if(id=='pri'&&t=='fra')return[k?560:440,18,100,0,1];if(t=='tro')return id=='cov'?[500,900,170,0,-1]:[40,30,44,0,1];
+  if(id=='cov')return t=='fra'?[k?555:445,800,104,0,-1]:t=='gin'?[k?700:330,820,110,0,-1]:t=='acv'?[[760,330,560][k],[870,880,935][k],[96,96,60][k],0,-1]:t=='cas'?[[500,395,605,440,560][k],[835,838,838,872,872][k],100,0,-1]:t=='bec'?[[340,660,420,590][k],[850,850,905,905][k],100,0,-1]:[[330,440,560,680][k],932,110,0,-1];
+  const q=S.units.filter(v=>v.side&&!['gin','fra','tro'].includes(v.type)).indexOf(u),c=q&1;let y=id=='des'?700:760;for(let j=c;j<q;j+=2)y-=[118,126,118,112,112,150,150,150,150,104,104,104,104,150,150,60][j]*.86;
+  return t=='fra'?[104,740+k*70,60,0,1]:t=='gin'?[60+k*90,860,70,0,1]:y<30?FORA:[RD(y)+(c?31:-31),y,56,0,1]}
+ if(id=='nor'){const o=f.oeste;return t=='fra'?[k?548:452,34,92,0,1]:t=='cas'?k<3?[[500,360,640][k],[12,30,30][k],92,0,1]:[150,250+(k-3)*90,84,1,0]:t=='pec'?[k<2?120:80,[170,400,240,340][k],100,1,0]:t=='bec'?k<2?[k?610:390,12,90,0,1]:[172,k==2?340:180,90,1,0]:t=='gin'?[k?690:310,14,80,0,1]:t=='acv'?[[110,96,60][k],[480,90,150][k],80,1,0]:t=='tro'?[40,30,44,0,1]:FORA}
+ if(id=='man')return t=='fra'?[k?555:445,705,100,0,-1]:t=='cas'?[[500,395,605,440,560][k],[735,738,738,778,778][k],100,0,-1]:t=='pec'?k<2?[k?560:440,30,104,0,1]:[k==2?400:600,820,110,0,-1]:t=='bec'?[[330,670,420,580][k],[748,748,800,800][k],96,0,-1]:t=='acv'?[[860,120,560][k],[300,380,900][k],[92,92,60][k],[-1,1,0][k],[0,0,-1][k]]:t=='gin'?[k?610:390,60,90,0,1]:[500,690,190,0,-1];
+ if(id=='rom')return t=='fra'?[k?545:455,470,92,0,-1]:t=='cas'?[[500,415,585,455,545][k],[446,452,452,492,492][k],88,0,-1]:t=='pec'?[[420,580,455,545][k],[530,530,570,570][k],100,0,-1]:t=='bec'?[[370,630,430,570][k],[500,500,600,600][k],84,0,-1]:t=='acv'?[[700,330,500][k],[270,300,640][k],[84,84,60][k],[-1,1,0][k],[0,0,-1][k]]:t=='gin'?[k?660:350,k?215:230,84,k?-1:1,0]:[500,720,170,0,-1];
+ if(id=='fug')return t=='fra'?[k?540:460,690,90,0,1]:t=='cas'?[[500,420,580,455,545][k],[676,690,690,725,725][k],86,0,1]:t=='pec'?[[400,500,600,500][k],[770,775,770,820][k],104,0,1]:t=='bec'?[[330,670,390,620][k],[760,760,835,835][k],92,0,1]:t=='acv'?[[760,300,560][k],[640,800,878][k],[88,88,56][k],0,1]:t=='gin'?[k?760:240,k?760:860,96,0,1]:[500,860,170,0,1];
+ if(id=='est'){return t=='fra'?[k?530:470,590,80,0,-1]:t=='cas'?[[500,440,560,462,538][k],[508,514,514,548,548][k],[72,64,64,76,76][k],0,-1]:t=='pec'?[[430,570,460,540][k],[606,606,650,650][k],[96,96,90,90][k],0,-1]:t=='bec'?[[352,648,420,580][k],[640,640,712,712][k],84,0,-1]:t=='acv'?[[850,366,560][k],[322,700,880][k],[92,80,60][k],k==0?-1:0,k==0?0:-1]:t=='gin'?[k?868:250,k?262:790,88,k?-1:0,k?0:-1]:[500,790,180,0,-1]}
+ const v=id=='van',frm=t=='frm';
+ return t=='fra'||frm?[k?545:455,v?640:735,v?86:100,0,-1,frm?1:0]:t=='cas'?[[500,398,602,440,560][k],v?[702,708,708,744,744][k]:[812,816,816,850,850][k],100,0,-1]:t=='pec'?[[372,628,440,560][k],v?[786,786,826,826][k]:[896,896,930,930][k],110,0,-1]:t=='bec'?[[330,670,400,600][k],v?[742,742,788,788][k]:[778,778,790,790][k],92,0,-1]:t=='acv'?[[800,300,560][k],v?[800,826,900][k]:[850,860,935][k],[96,86,60][k],0,-1]:t=='gin'?[k?740:286,v?[800,770][k]:[806,806][k],90,0,-1]:[500,v?760:764,190,0,-1]}
+function put(u,p){u.off=p==FORA;const l=p[2]/2;u.form=p[5]||0;const a=Math.hypot(p[3],p[4])||1,fx=p[3]/a,fy=p[4]/a;setLine(u,p[0]+fy*l,p[1]-fx*l,p[0]-fy*l,p[1]+fx*l,fx,fy);u.hx=p[0];u.hy=p[1];for(let i=u.s;i<u.e;i++)if(ST[i]){X[i]=u.off?-900:SX[i];Y[i]=u.off?-900:SY[i];SK[i]=0;LP[i]=-1}let sx=0,sy=0;for(let i=u.s;i<u.e;i++)if(ST[i]){sx+=X[i];sy+=Y[i]}if(u.n){u.cx=sx/u.n;u.cy=sy/u.n}}
+function stage(id){const cv=S.flags.cavalo&&id=='fra';for(const u of S.units){if(u.type=='fra'||u.type=='frm')u.type=cv?'frm':'fra';u.stay=0;u.at=-1;u.et=-1;u.tu=-1;u.vol=u.vcd=0;u.tired=0;u.area=null;u.holdFire=false;u.wall=!!T[u.type].sh;u.karr=u.type=='gin';if(u.n)put(u,spot(id,u))}
+ for(const h of S.heroes)if(h.alive&&!h.out&&h.id!='bri'){h.man=false;h.tx=h.ty=undefined;if(S.units[h.home].n)h.uid=h.home;const u=S.units[h.uid];if(h.uid>=0&&u.n){h.x=u.cx-u.fx*18;h.y=u.cy-u.fy*18}}
+ for(const e of S.std){const u=un(e.u);if(e.up&&u.n){e.x=u.cx;e.y=u.cy}}
+ const obras=!['pri','des','nor'].includes(id);if(!obras)limpaObras();else if(!S.pit.length&&!S.pitN)covasHist(0);S.arrows=[];S.fires=[];S.fx=[]}
+// ---------- Fases ----------
+const nx=(id,...a)=>[...a,null,id];
+const PH={
+pri:{h:'10:00',l:'A crista do norte',d:44,t:'Dois reis e uma estrada',c:'14 de agosto de 1385. Juan I de Castela desce de Leiria para tomar Lisboa e a coroa que diz ser da sua mulher. Nuno Álvares Pereira escolheu onde esperar por ele: um planalto estreito, com um ribeiro de cada lado. São uns 6.500 portugueses e ingleses. A coluna castelhana parece não ter fim.',
+ real:'Os castelhanos viram a subida íngreme e não atacaram. Contornaram o planalto pelo oeste, à vista dos portugueses, para subir pelo lado sul, mais suave.',
+ o:[[['Esperar na crista','Deixar que passem e virar o exército depois'],nx('des','Descer sobre a coluna','Atacar enquanto eles marcham, longe das defesas. Abre uma fase nova')],
+    [['Contornar pelo oeste','Procurar a subida mais suave, no sul'],nx('nor','Subir já pelo norte','Atacar a crista sem esperar o resto do exército. Abre uma fase nova')]]},
+des:{h:'11:10',l:'A descida',d:80,alt:1,t:'O ataque à coluna',c:'Isto não aconteceu em 1385. Nuno Álvares larga o planalto, atravessa o ribeiro e cai sobre a coluna em marcha. Os castelhanos estão esticados por quilômetros e de armadura nas carroças. Mas, se tiverem tempo de se virar, são três para cada português.',
+ o:[[['Bater e partir a coluna','Homens de armas no centro, arqueiros nas pontas']],[['Virar e formar ali mesmo','Quem está perto segura; o resto dá a volta']]]},
+nor:{h:'11:20',l:'A subida',d:84,alt:1,t:'O assalto à crista',c:'Isto não aconteceu em 1385. Os cavaleiros castelhanos desmontam e sobem a encosta do norte, a mais íngreme. Não há covas nem estacas deste lado: só a subida, os besteiros e os arcos longos lá em cima.',
+ o:[[['Segurar a crista','Ninguém desce'],['Mandar a reserva para o oeste','Parte do ataque vem pelo ribeiro',()=>S.flags.oeste=1]],[['Subir em duas frentes','Pelo norte e atravessando o ribeiro do oeste']]]},
+cov:{h:'14:00',l:'As covas de lobo',d:27,t:'Virar o exército',c:'A coluna castelhana dá a volta e sobe pelo sul, no Chão da Feira. Em poucas horas, os portugueses fazem uma manobra difícil: viram o exército inteiro e marcham dois quilômetros para a outra ponta do planalto. Ali, onde os ribeiros se apertam, abrem fossos, derrubam árvores e cavam covas cobertas de ramos.',
+ real:'As escavações de 1958 acharam cerca de 830 covas e dezenas de fossos. O rei de Castela estava doente, o sol já baixava e parte do exército ainda vinha na estrada. Mesmo assim, a vanguarda quis atacar.',
+ o:[[['Covas dos dois lados','Deixam só um corredor no meio, como mostram as escavações'],['Desenhar as defesas','Você escolhe onde fica cada cova e cada barreira de árvores',()=>S.flags.desenho=1]],
+    [['Atacar hoje','A vanguarda não quer esperar. Jean de Rye é contra'],nx('man','Esperar a manhã','O conselho de Jean de Rye: descansar e cercar o planalto. Abre uma fase nova')]]},
+man:{h:'06:30',l:'O dia seguinte',d:96,alt:1,t:'O conselho do velho cavaleiro',c:'Isto não aconteceu em 1385. Jean de Rye convence o rei a dormir antes de lutar. Os portugueses passam a noite sem água e sem comida, e ao amanhecer o planalto está cercado. As covas já foram vistas e marcadas pelos batedores.',
+ o:[[['Lutar em volta das carroças','Segurar o sul e o norte ao mesmo tempo'],['Atacar primeiro, pelo sul','Romper antes que o cerco aperte',()=>S.flags.sai=1]],[['Assalto pelos dois lados','Sul a pé, norte com peões e ginetes'],['Só cercar e atirar','Trons e besteiros antes de tudo',()=>S.flags.tiro=1]]]},
+fra:{h:'18:00',l:'Os franceses',d:62,t:'Os franceses vão primeiro',c:'Seis da tarde. O sol bate de lado e o calor não passou. À frente dos castelhanos vão cavaleiros da França, do Béarn e da Gasconha, com 16 pequenos canhões que os portugueses chamam de trons. Muitos portugueses nunca ouviram pólvora. No chão, à frente deles, ninguém vê nada de estranho.',
+ real:'Poucos franceses chegaram à linha. Quase todos morreram ou foram presos. Froissart conta que atacaram a cavalo; Ayala, que estava lá, diz que a luta foi a pé. As fontes não concordam.',
+ o:[[['Esperar em silêncio','Ninguém atira antes que cheguem às covas'],['Saraivada desde o começo','Os arcos longos gastam os braços cedo',()=>S.flags.cedo=1],['Contra-atacar','A Ala dos Namorados sai da linha',()=>S.flags.contra=1]],
+    [['Avançar a pé, de armadura','Lanças cortadas, passo pesado'],['Carregar a cavalo','Como conta Froissart. Mais rápido, e pior nas covas',()=>S.flags.cavalo=1],['Trons primeiro','Bombardear antes de mandar os homens',()=>S.flags.bomba=1]]]},
+van:{h:'18:30',l:'O funil',d:76,t:'A vanguarda no funil',c:'Agora vem o corpo principal: milhares de homens de armas castelhanos. A frente deles começa larga, mas os ribeiros e as covas os empurram para o meio. As lanças compridas viram estorvo, e muitos as cortam ali mesmo. Mesmo espremidos, são muitos. A linha portuguesa começa a dobrar.',
+ real:'A vanguarda portuguesa foi rompida no centro. As duas alas se fecharam sobre quem entrava, e D. João I trouxe a reserva para tapar o buraco, lutando a pé com uma acha.',
+ o:[[['Dobrar, fechar as alas, chamar o rei','O centro cede e as alas viram para dentro'],['Segurar a linha','Nenhum passo atrás. O rei fica de reserva',()=>S.flags.firme=1],['O rei à frente desde já','Mais força agora, nada para depois',()=>S.flags.reiJa=1]],
+    [['Empurrar pelo centro','O peso de todos num ponto só'],['Abrir nas pontas','Tentar passar pelos lados, junto aos ribeiros',()=>S.flags.pontas=1],['Parar e reorganizar','Tirar os espremidos, avançar em ondas',()=>S.flags.ondas=1]]]},
+est:{h:'19:00',l:'O estandarte',d:58,t:'O estandarte de Castela',c:'No meio do aperto, as bandeiras dos dois reis estão a poucos passos uma da outra. Longe dali, o mestre de Alcântara deu a volta ao planalto com a cavalaria e vai cair sobre as carroças, pelas costas dos portugueses.',
+ real:'O estandarte real castelhano caiu, e o pânico correu de homem a homem. O rei Juan fugiu para Santarém. O ataque às carroças foi o último a parar: Nuno Álvares teve de ir até lá. Tudo durou menos de uma hora.',
+ o:[[['Todos ao estandarte','Derrubar a bandeira do rei Juan acaba com a batalha'],['Peões para as carroças','Defender a retaguarda antes de tudo',()=>S.flags.guard=1]],
+    [['Aguentar até Alcântara chegar','A cavalaria decide pelas costas'],['Recuar o estandarte','A bandeira fica a salvo, e a tropa a vê ir embora',()=>S.flags.recuo=1],['Calatrava também','As duas ordens de cavalaria nas carroças',()=>S.flags.duas=1]]]},
+rom:{h:'19:10',l:'As carroças',d:92,alt:1,t:'A última linha',c:'Isto não aconteceu em 1385. O centro português se partiu, e o que resta recua para as carroças. Nuno Álvares e o rei ainda estão de pé. Os castelhanos têm o número, mas estão misturados, sem ar e com a noite chegando.',
+ o:[[['Lutar em volta das carroças','Aguentar até escurecer'],['Uma última carga','Tudo contra o estandarte de Castela',()=>S.flags.carga=1]],[['Acabar com eles','Todos para cima das carroças'],['Oferecer rendição','Cercar e esperar: menos mortos, mais tempo para eles',()=>S.flags.oferta=1]]]},
+fug:{h:'19:35',l:'A fuga',d:46,t:'A noite da fuga',c:'O exército maior se desfaz primeiro. Homens que ainda nem tinham lutado veem os outros correndo e correm também. O rei Juan, doente, precisa de um cavalo. Ao sul, na aldeia de Aljubarrota, um forno continua aceso.',
+ real:'A perseguição matou mais do que a batalha, segundo alguns autores. Fernão Lopes conta que gente do campo atacou os fugitivos. A padeira que teria matado sete com a pá do forno só aparece em textos do século XVI. É lenda, e das boas.',
+ o:[[['Perseguir até escurecer','A fuga não pode virar retirada'],['Capturar o rei Juan','Os cavalos que houver atrás dele',()=>S.flags.caca=1],['Parar e guardar o campo','Deixar que vão. Menos mortos dos dois lados',()=>S.flags.para=1]],
+    [['Salvar o rei','A guarda abre caminho para Santarém'],['Cobrir a retirada','Os ginetes seguram os portugueses',()=>S.flags.cobre=1]]]},
+noi:{h:'21:30',l:'Depois da batalha',d:1,t:'A noite de São Jorge',c:'O campo escurece. D. João I fez uma promessa antes da batalha. Nuno Álvares procura o irmão entre os mortos do outro lado. Em poucas horas, um reino que parecia perdido passou a ter rei.',
+ real:'D. João I mandou erguer o mosteiro da Batalha. Ficou no campo os três dias do costume. Em 1386, Portugal e Inglaterra assinaram o Tratado de Windsor, uma das alianças mais antigas ainda em vigor.',
+ o:[[['Cumprir a promessa','Um mosteiro para Santa Maria da Vitória'],['Entrar em Castela','Nuno Álvares quer atacar já, em Valverde']],[['Luto em Castela','O rei volta a Sevilha por mar'],['Voltar com outro exército','Juntar tudo e tentar de novo antes do inverno']]]}};
+function rest(){for(const u of S.units){const o=T[u.type],gone=u.broken&&u.side&&(S.fate||S.ph=='est'||S.ph=='fug'),back=gone?0:Math.round(u.fled*.6+(u.n0-u.n-u.fled)*.05);let q=0;
+  for(let i=u.s;i<u.e;i++){if(!ST[i]&&q<back){q++;ST[i]=1;u.n++;HP[i]=o.hp*.8;TG[i]=JT[i]=-1}if(ST[i])HP[i]=Math.min(o.hp,HP[i]+o.hp*.25)}
+  S.kills[1-u.side]-=Math.max(0,q-Math.round(gone?0:u.fled*.6));if(!gone){u.fled=0;u.broken=false}u.ln=u.n;u.el=0;u.rage=0;u.flk=u.mel=0;u.tn=0;u.ks=0;u.way=null;u.mor=clamp(u.mor+20,46,DISC[u.type]);u.man=false}
+ S.shock=[S.shock[0]*.4,S.shock[1]*.4]}
+// dano causado por: [portugueses, castelhanos]
+const FMH={pri:[.02,.02],cov:[.05,.05],fra:[.40,.07],van:[.085,.045],est:[.07,.045],fug:[.34,.02]};
+function startPhase(id,c){const p=PH[id];S.ph=id;S.pt=0;S.wait=false;S.ask=null;S.done=0;S.ent=0;S.ev={};S.k0=[...S.kills];S.camp0=S.camp;S.hit0=S.pitHit;
+ const side=S.me==2?0:S.me,o=p.o[side][c]||p.o[side][0];if(c>0||p.alt)S.fate=false;S.path.push({id,c,alt:!!p.alt||c>0,n:o[0]});if(o[2])o[2]();
+ if(o[3]){S.path.pop();S.wait=true;S.ask={next:o[3],rep:null,skip:PH[o[3]].o[side].length<2};stage(o[3]);return}
+ if(id=='noi')return end(c?(side?'volta':'valverde'):'noi');
+ if(id=='man'){S.flags.fome=1}
+ stage(id);S.pf=S.fate?.85:.8;const b=S.fate?FMH[id]:{pri:[.08,.08],cov:[.05,.05],fra:[.36,.13],van:[.19,.135],est:[.19,.13],fug:[.36,.12],des:[.20,.17],nor:[.24,.17],man:[.20,.17],rom:[.20,.12]}[id];S.fm=S.fate?b:b.map((v,k)=>v*(S.me==2?1:S.me==k?1.1:.95));
+ if(id=='cov'){for(const u of S.units)if(!u.side&&u.n)put(u,spot('pri',u));for(const h of S.heroes)if(!h.side&&h.alive&&!h.out&&h.uid>=0){const u=S.units[h.uid];h.x=u.cx;h.y=u.cy}S.pit.forEach(k=>k.on=0);S.aba.forEach(a=>a.on=0);S.pitN=1;S.heat=[500,560]}
+ if(id=='man'||id=='rom')S.pit.forEach(k=>{k.on=1;k.seen=1});
+ if(id=='fug'&&hero('bri').alive){const h=hero('bri');h.out=false;h.uid=-1;h.x=112;h.y=962;h.hp=100}
+ S.launch=id=='cov'?.6:2;say(p.t,500,430)}
+const alive=(...t)=>S.units.filter(u=>t.includes(u.type)&&u.n&&!u.broken&&!u.off),sum=us=>us.reduce((a,u)=>a+u.n,0),side=s=>S.units.filter(u=>u.side==s&&u.n&&!u.broken&&!u.off);
+const free=us=>us.filter(u=>u&&u.n&&!u.man&&!u.broken&&!u.off),go=(us,f)=>free(us).forEach((u,k)=>assault(u,f?f(u,k):u.cx));
+function near1(u,ts){let b=1e9,r=null;for(const e of S.units)if(e.side!=u.side&&e.n&&!e.broken&&!e.off&&(!ts||ts.includes(e.type))){const d=Math.hypot(e.cx-u.cx,e.cy-u.cy);if(d<b){b=d;r=e}}return r}
+const VG=()=>['Vanguarda, centro','Vanguarda, oeste','Vanguarda, leste'].map(un),RS=()=>['Reserva do rei 1','Reserva do rei 2'].map(un),PF=()=>typ('peo').filter(u=>idx(u)<3),PR=()=>typ('peo').filter(u=>[3,4].includes(idx(u))),FR=()=>typ('fra','frm');
+const depois=(t,f)=>{(S.ev.q??=[]).push([S.pt+t,f])};
+function launch(){const id=S.ph,f=S.flags,ca=typ('cas'),pe=typ('pec'),bc=typ('bec'),gi=typ('gin');
+ if(id=='pri'){free(S.units.filter(u=>u.side&&!u.off&&!['gin','fra','tro'].includes(u.type))).forEach(u=>march(u,[[RD(700)+(u.cx<104?-26:26),700],[RD(800)+(u.cx<104?-26:26),806],[330,868],[480,900]]));go(gi);gi.forEach(u=>u.karr=true);talk('nun','Deixem que venham olhar.');talk('rye','Senhor, esta encosta é uma armadilha.');talk('nor','Longe demais. Guardem as flechas.')}
+ if(id=='cov'){S.units.filter(u=>!u.side&&u.n&&!u.man).forEach(u=>{const p=spot('fra',u),l=p[2]/2,a=Math.hypot(p[3],p[4]);setLine(u,p[0]-l,p[1],p[0]+l,p[1],p[3]/a,p[4]/a);u.hx=p[0];u.hy=p[1]});talk('nun','Virem as bandeiras! Para o sul!');talk('joa','Cavem até eles chegarem.');talk('aya','Que fazem eles ali, senhor?')}
+ if(id=='fra'){if(f.bomba){S.mudo=0;depois(13,()=>go(FR()))}else go(FR());typ('ing').forEach(u=>{if(f.cedo)saraiva(u);else u.vcd=Math.max(u.vcd,4)});if(f.contra)free(typ('nam')).forEach(u=>strike(u,FR()[0]));talk('rye','Por Deus, já que é hoje, que seja bem feito!');talk('nun','Esperem. Esperem...');talk('nor','Hold!')}
+ if(id=='van'){const xs=f.pontas?[500,352,648,372,628]:[500,470,530,486,514];ca.forEach((u,k)=>{if(f.ondas&&k>2)depois(22,()=>go([u],()=>xs[k]));else go([u],()=>xs[k])});depois(9,()=>go(pe,(u,k)=>f.pontas?(k%2?640:360):470+k*20));go(FR());if(f.reiJa)go(RS().concat(PR()));talk('ped','Castela! Santiago!');talk('mem','Os meus não dão um passo atrás!');talk('men','Cortem as lanças! Não há espaço!')}
+ if(id=='est'){go(ca.concat(pe));go(VG().concat(RS(),typ('nam','mad'),PF()));if(!f.guard)go(PR());const al=un('Cavalaria de Alcântara'),ct=un('Cavalaria de Calatrava');free([al]).forEach(u=>march(u,[[800,300],[690,296],[600,292]]));free([gi[1]]).forEach(u=>march(u,[[790,240],[680,250],[600,270]]));if(f.duas)free([ct]).forEach(u=>march(u,[[190,640],[190,330],[330,300],[420,290]]));else go([ct]);if(f.recuo){const e=S.std.find(q=>q.k=='cas');e.u='Guarda do rei Juan';S.shock[1]+=.35;S.lost[1]='recuo do estandarte'}talk('joa','São Jorge! Portugal!');talk('alc','Por trás das carroças! Depressa!')}
+ if(id=='des'){go(VG().concat(RS(),PF(),typ('nam','mad')));depois(8,()=>go(PR()));const m=side(1).filter(u=>u.cy>150&&u.cy<560);m.forEach(u=>{if(!u.man)moveTo(u,u.cx,u.cy,[u.cx+200,u.cy])});depois(14,()=>go(side(1).filter(u=>!T[u.type].rg||T[u.type].cav)));talk('nun','Agora! Antes que se virem!');talk('men','Às armas! Formar à esquerda!')}
+ if(id=='nor'){go(side(1).filter(u=>!(T[u.type].rg&&!T[u.type].cav)&&u.type!='acv'));depois(10,()=>go([un('Cavalaria de Alcântara'),un('Cavalaria de Calatrava')]));talk('ped','Para cima! São poucos!');talk('nun','Deixem que cansem na subida.')}
+ if(id=='man'){if(f.tiro){S.mudo=0;depois(26,()=>go(side(1).filter(u=>!T[u.type].rg)))}else{go(side(1).filter(u=>(!T[u.type].rg||T[u.type].cav)&&u.type!='acv'));depois(12,()=>go([un('Cavalaria de Alcântara'),un('Cavalaria de Calatrava')]))}if(f.sai)go(VG().concat(RS(),typ('nam','mad'),PF()));else free(PR()).forEach((u,k)=>moveTo(u,k?580:420,268,[k?580:420,40]));talk('rye','Agora, sim. Descansados e com luz.');talk('joa','Água? Bebam o orvalho e aguentem.')}
+ if(id=='rom'){if(f.oferta){S.mudo=0;depois(24,()=>go(side(1).filter(u=>!T[u.type].rg||T[u.type].cav)))}else go(side(1).filter(u=>!T[u.type].rg||T[u.type].cav));if(f.carga){const e=un('Castelhanos, centro');[...VG(),...RS(),...typ('nam','mad')].forEach(u=>{if(u.n&&!u.broken&&!u.man)e.n?strike(u,e):go([u])})}talk('nun','Costas nas carroças!');talk('jua','Está acabado. Digam-lhes que está acabado.')}
+ if(id=='fug'){const G=un('Guarda do rei Juan');S.units.forEach(u=>{if(u.side&&u.n&&!u.man&&u!=G&&!(f.cobre&&u.type=='gin'))depois(rnd()*5,()=>breakU(u))});if(f.cobre)go(gi);depois(8,()=>{if(G.n&&!G.man&&!G.broken)G.ord='esc'});if(!f.para)go(S.units.filter(u=>!u.side&&u.n&&!T[u.type].rg&&u.name!='Guarda das carroças'));if(f.caca)free(VG().concat(RS())).forEach(u=>strike(u,G));talk('men','Tomai o meu cavalo, senhor.');talk('nun',f.para?'Basta. Deixem que vão.':'Não parem!')}}
+const breakU=u=>{if(u&&u.n&&!u.broken){u.broken=true;u.ord='flee';u.mor=15;u.way=null}};
+function vira(){const c=un('Vanguarda, centro');say('A vanguarda portuguesa se rompe no centro!',500,500);cine(500,500,2.4);if(S.fate||!S.flags.firme){const v=[...VG(),...PF()];free(v).forEach(u=>moveTo(u,500+(u.cx-500)*.95,u.cy-26));typ('nam','mad').forEach(u=>{if(!u.man&&u.n&&!u.broken){const e=near1(u,['cas','fra','pec']);if(e)strike(u,e)}});talk('mem','Fechem! Por dentro!');talk('ant','Agora, sobre os lados deles!')}}
+function phase(){const id=S.ph;if(!id||S.over)return;const p=PH[id],f=S.flags;if(S.launch&&S.pt>S.launch){S.launch=0;launch()}if(S.launch)return;
+ if(S.ev.q){const q=S.ev.q;S.ev.q=[];for(const[t,g]of q)if(S.pt<t)S.ev.q.push([t,g]);else g()}
+ const E=S.ev,Fa=S.fate,tm=S.pt>p.d,done=(t,x=500,y=480)=>{if(!S.done){S.done=S.pt;t&&say(t,x,y)}return S.pt-S.done>4};let r=null;const P0=sum(side(0)),C0=sum(side(1));
+ if(id=='pri'){if(S.pt>12&&!E.a){E.a=1;say('Ginetes castelhanos provocam ao pé da encosta',500,90);S.heat=[500,130]}if(S.pt>20&&!E.b){E.b=1;say('A coluna passa ao largo, pelo oeste',110,420);S.heat=[150,430]}if(S.pt>30&&!E.c){E.c=1;typ('gin').forEach(u=>{if(!u.man&&u.n){u.ks=1;u.kt=-30;u.kx=u.cx;u.ky=20}})}if(tm)r='x'}
+ if(id=='cov'){const n=S.pit.length,q=clamp((S.pt-5)/17,0,1);S.pit.forEach((k,i)=>{if(!k.on&&i<q*n){k.on=1;if(S.fx.length<40&&i%3==0)S.fx.push({k:'dust',x:k.x,y:k.y,t:0,d:.9,r:5})}});S.aba.forEach((a,i)=>{if(!a.on&&S.pt>10+i*2.5)a.on=1});if(S.pt>7&&!E.a){E.a=1;say('Cavam as covas e cobrem com ramos',500,600)}if(S.pt>15&&!E.b){E.b=1;say('Árvores derrubadas fecham os lados',400,610)}
+  if(tm){if(f.desenho&&S.me==0&&!E.d){E.d=1;S.prep=1;S.wait=true;return}if(!S.prep)r='x'}}
+ if(id=='fra'){const a=sum(alive('fra','frm')),n0=sum(FR().map(u=>({n:u.n0})));
+  if(S.pt>11&&!E.t){E.t=1;say('Os trons disparam. Dois portugueses caem na linha',500,740);talk('lou','É só barulho, filhos!')}
+  if(S.pt>24&&!E.m&&a){E.m=1;if(S.me==1&&!Fa||S.me==1){S.ask={mid:'soc'};S.wait=true}}
+  if(Fa&&S.pt>40&&!E.b){E.b=1;FR().forEach(breakU);say('Os franceses se desfazem diante da linha',500,560)}
+  if((tm||a<n0*.14)&&done('O primeiro ataque acabou',500,560)){S.pris=Math.round(Math.max(0,n0-a)*.45);r='x'}}
+ if(id=='van'){const v=VG(),h=hero('joa'),vq=v.concat(PF()),bad=sum(vq)<sum(vq.map(u=>({n:u.n0})))*.52;
+  if(!E.p&&S.pt>3&&S.pris>25){E.p=1;if(S.me==0){S.ask={mid:'pris'};S.wait=true}else prisioneiros(0)}
+  if(!E.v&&(Fa?S.pt>27:S.pt>20&&(bad||S.pt>34))){E.v=1;vira()}
+  if(!E.r&&!f.firme&&!f.reiJa&&(E.v&&S.pt>(Fa?34:38))){E.r=1;say('D. João I entra na luta com a reserva',500,440);S.heat=[500,460];go(RS().concat(PR()));talk('joa','Portugal! Eu sou o rei!')}
+  if(!E.s&&S.pt>(Fa?46:48)&&h.alive&&!h.out&&count(1,h.x,h.y,46)>3){E.s=1;S.heat=[h.x,h.y];if(S.me==0){S.ask={mid:'rei'};S.wait=true}else sandoval(0)}
+  if(!Fa&&(P0<S.n0[0]*.40||side(0).filter(u=>T[u.type].sh).length<=4))r='in';else if((tm||sum(alive('cas'))<S.n0[1]*.05)&&done('Os dois exércitos estão presos um no outro'))r='x'}
+ if(id=='est'){const e=S.std.find(q=>q.k=='cas');
+  if(!E.i&&S.pt>10&&hero('ped').alive&&!hero('ped').out&&hero('nun').alive&&!hero('nun').out){E.i=1;if(S.me<2&&S.me==0){S.ask={mid:'irm'};S.wait=true}else irmao(0)}
+  if(!E.k&&S.pt>14&&S.units.some(u=>u.side&&T[u.type].cav&&u.n&&u.cx<700&&u.cx>380&&u.cy<340)){E.k=1;say('Cavalaria nas carroças!',560,300);S.heat=[560,300];if(Fa)free([un('Peões da reserva 2')]).forEach(u=>strike(u,un('Cavalaria de Alcântara')))}
+  if(Fa&&S.pt>31&&e.up){derruba(e);talk('aya','O estandarte! Onde está o estandarte?')}
+  if(!e.up&&!E.qq&&S.t>(f.std_cas||0)+3){E.qq=1;typ('cas','pec','bec','fra').forEach(u=>{if(u.n&&!u.broken&&(Fa||rnd()<.85))depois(rnd()*11,()=>breakU(u))});say('O medo corre pelo exército de Castela',500,640)}
+  if(Fa&&S.pt>44&&!E.w){E.w=1;say('Nuno Álvares corre para as carroças',500,360);const h=hero('nun');h.uid=un('Guarda das carroças').id;breakU(un('Cavalaria de Alcântara'));breakU(un('Ginetes 2'))}
+  if(!Fa&&(S.camp<=0&&P0<S.n0[0]*.55||P0<S.n0[0]*.30||!S.std[0].up&&!S.std[1].up))r='in';else if((tm&&(Fa||!e.up||C0<S.n0[1]*.3)||S.pt>84||!alive('cas','pec').length)&&done('Castela já não tem uma linha')){r=!Fa&&e.up&&C0>P0*1.5?'in':'x'}}
+ if(id=='des'){const far=alive('cas','pec','bec','fra');if(P0<S.n0[0]*.42)r='no';else if(far.length<=7||C0<S.n0[1]*.48)r='in';else if(tm)r=far.length<=11?'in':'no'}
+ if(id=='nor'){if(P0<S.n0[0]*.34||side(0).filter(u=>T[u.type].sh).length<=4)r='in';else if(tm||alive('cas','fra').length<=1)if(done('A crista continua portuguesa',500,190))r='x'}
+ if(id=='man'){if(P0<S.n0[0]*.28||S.camp<=0&&P0<S.n0[0]*.42)r='in';else if(tm||C0<S.n0[1]*.36)r=P0>S.n0[0]*.38&&C0<S.n0[1]*.68?'x':'in'}
+ if(id=='rom'){const e=S.std.find(q=>q.k=='cas');if(!e.up&&S.t>(f.std_cas||0)+5||C0<S.n0[1]*.2)r='x';else if(P0<S.n0[0]*.13||S.camp<=0&&P0<S.n0[0]*.25)r='in';else if(tm)r=P0>S.n0[0]*.3?'x':'in'}
+ if(id=='fug'){const G=un('Guarda do rei Juan'),h=hero('jua');if(!E.b&&S.pt>13){E.b=1;S.heat=[110,930]}
+  if(!E.h&&S.pt>5&&h.alive&&!h.out){E.h=1;if(S.me==1){S.ask={mid:'cav'};S.wait=true}else mendoza(0)}
+  if(!E.r&&h.alive&&!h.out&&(h.y>940||Fa&&S.pt>30)){E.r=1;h.out=true;f.escapou=1;say('O rei Juan foge a cavalo para Santarém',h.x,h.y)}
+  if(!E.r&&!Fa&&h.alive&&!h.out&&(!G.n||G.broken||G.n<G.n0*.3)&&count(0,h.x,h.y,26)>2){E.r=1;h.out=true;f.preso=1;say('O rei de Castela é capturado!',h.x,h.y);cine(h.x,h.y,3)}
+  if(tm){if(!E.r&&h.alive&&!h.out){f.escapou=1;h.out=true}r='x'}}
+ if(r)close(r)}
+// ---------- Momentos ----------
+const muda=(id,n)=>{S.fate=false;S.path.push({id,alt:true,n})};
+function socorro(c){if(c==0)say('Ninguém é enviado. Os franceses estão sozinhos',500,640);else{muda('soc1',c==1?'Ginetes socorrem os franceses':'A vanguarda avança antes da hora');if(c==1)go(typ('gin'));else go(typ('cas').slice(0,3))}}
+function prisioneiros(c){const n=(S.pris*PER).toLocaleString('pt-BR');if(c==0){S.flags.semPris=1;say('Uma ordem terrível é dada sobre os prisioneiros',500,400)}else{muda('pris1',c==1?'Prisioneiros poupados':'Prisioneiros soltos');if(c==1){S.flags.poupou=1;const g=PR();g.forEach(u=>{u.stay=1;u.man=false;moveTo(u,u.cx,372)});S.flags.semPR=1;say(`${n} prisioneiros ficam sob guarda, e a reserva encolhe`,500,372)}else{S.flags.soltou=1;S.shock[0]+=.15;S.lost[0]='prisioneiros soltos'}}}
+function sandoval(c){const h=hero('joa');if(c==0){say('Um castelhano arranca a acha do rei. Martim de Macedo o derruba',h.x,h.y);cine(h.x,h.y,2.6);const u=S.units[h.uid];if(u){u.rage=16;u.mor=Math.min(98,u.mor+14)}if(!S.fate)h.hp=Math.min(h.hp,75)}else{muda('rei1',c==1?'O rei luta sozinho':'O rei recua');if(c==1){if(rnd()<.55){const u=S.units[h.uid];if(u)u.rage=30;S.shock[1]+=.35;S.lost[1]='bravura do rei português';say('D. João I vence o duelo!',h.x,h.y);cine(h.x,h.y,2.6)}else{h.hp=28;say('D. João I é ferido!',h.x,h.y);S.shock[0]+=.4;S.lost[0]='ferida do rei'}}else{h.uid=-1;h.tx=500;h.ty=372;S.shock[0]+=.3;S.lost[0]='recuo do rei'}}}
+function irmao(c){const p=hero('ped'),n=hero('nun');if(c==0){depois(9,()=>fall(hero('ped'),'Pedro Álvares, irmão de Nuno, cai do lado de Castela'))}else{muda('irm1',c==1?'Nuno poupa o irmão':'Nuno enfrenta o irmão');if(c==1){fall(p,'Pedro Álvares é tirado do campo com vida',true);S.flags.irmao=1}else{n.hp=Math.min(n.hp,60);fall(p,'Nuno Álvares derruba o próprio irmão');const u=S.units[n.uid];if(u){u.mor-=12}}}}
+function mendoza(c){const h=hero('jua');if(c==0){const m=hero('men');if(m.alive&&!m.out)fall(m,'Mendoza dá o cavalo ao rei e volta para a luta')}else{muda('cav1','O rei recusa o cavalo');if(c==1){S.flags.preso=1;h.out=true;S.ev.r=1;say('O rei Juan se entrega com honra',h.x,h.y);cine(h.x,h.y,3)}}}
+const MIDF={soc:socorro,pris:prisioneiros,rei:sandoval,irm:irmao,cav:mendoza};
+function close(r){const id=S.ph;if(S.over||S.ask)return;const l=[...S.path].reverse().find(q=>q.id==id);if(l)l.r=r;const rep={id,r,k:[S.kills[0]-S.k0[0],S.kills[1]-S.k0[1]],ring:S.ring,pit:S.pitHit-S.hit0,camp:S.camp};
+ if(id=='pri')return ask('cov',rep);if(id=='des')return r=='in'?end('desV'):ask('cov',rep);if(id=='nor')return r=='in'?end('norV'):ask('cov',rep);if(id=='cov')return ask('fra',rep);if(id=='fra')return ask('van',rep);
+ if(id=='van')return ask(r=='in'?'rom':'est',rep);if(id=='est')return ask(r=='in'?'rom':'fug',rep);if(id=='man')return r=='in'?end('manV'):ask('fug',rep);if(id=='rom')return r=='in'?end('romC'):ask('fug',rep);if(id=='fug')return ask('noi',rep)}
+function ask(next,rep){rest();stage(next=='noi'?'fug':next);S.wait=true;S.ask={next,rep,skip:PH[next].o[S.me==2?0:S.me].length<2}}
+function end(k){const f=S.flags,nd=!hero('nun').alive,jd=!hero('joa').alive;let t,p,s=0;
+ if(k=='noi'&&S.fate){t='Aljubarrota, como em 1385';p='Sem mudanças suas, tudo seguiu os relatos. Em menos de uma hora, Portugal garantiu dois séculos de independência. O mosteiro prometido levou mais de cem anos para ser feito e ainda está lá, na vila que se chama Batalha.'}
+ else if(f.preso&&k!='volta'){t='O rei cativo';p='Juan I passa a noite numa tenda portuguesa. Em troca da liberdade, renuncia ao trono de Portugal. A guerra que durou até 1411 acaba ali, em 1385.'}
+ else if(k=='noi'){if(S.me==1){t='Luto em Castela';p='O rei volta por mar a Sevilha, vestido de preto. O luto é decretado por dois anos. Muitas casas nobres perderam o pai e o filho na mesma tarde.'}else{t=jd?'Uma vitória sem rei':nd?'Uma vitória sem Nuno':'Um reino com rei';p=jd?'O campo é português, mas D. João I ficou nele. As Cortes de Coimbra terão de escolher outra vez, e Castela ainda não assinou a paz.':nd?'Nuno Álvares caiu no planalto que ele mesmo escolheu. Portugal tem rei, mas perdeu quem sabia ganhar batalhas.':'O caminho foi outro, mas o fim é parecido: Portugal continua Portugal. '+(f.poupou?'Os prisioneiros poupados voltam para casa, e a história corre pela Europa.':'O mosteiro será erguido ali perto.')}}
+ else if(k=='valverde'){const b=S.c[0]>S.n0[0]*.6;t=b?'Nuno em Valverde':'Longe de casa';p=b?'Dois meses depois, Nuno Álvares entra em Castela com pouca gente e vence de novo, em Valverde. Isto aconteceu mesmo, em outubro de 1385.':'O exército entrou em Castela cansado e pequeno demais. Nuno Álvares volta com o que restou. A vitória continua, mas o reino respira com dificuldade.'}
+ else if(k=='volta'){s=1;t='O rei teimoso';p='Juan I junta outro exército antes do inverno. Mas a peste, a falta de dinheiro e os ingleses no norte chegam primeiro. A coroa portuguesa fica para outro século: só em 1580 os dois reinos terão o mesmo rei.'}
+ else if(k=='desV'){t='A coluna partida';p='A coluna castelhana foi cortada antes de virar exército. Não houve covas, nem funil, nem padeira. Nas escolas, a batalha tem o nome da ribeira onde a coluna se partiu.'}
+ else if(k=='norV'){s=1;t='A crista tomada';p='A encosta do norte custou caro, mas caiu. Sem as defesas do sul, os portugueses não tinham para onde ir. Juan I entra em Lisboa antes do outono.'}
+ else if(k=='manV'){s=1;t='O conselho de Jean de Rye';p='Uma noite de sono valeu mais que mil lanças. Cercados e sem água, os portugueses lutaram até o meio da manhã. O velho francês não diz nada; só pede vinho.'}
+ else{s=1;t=jd?'O fim de Avis':'Uma só coroa';p=(S.flags.oferta?'Muitos se renderam junto às carroças. ':'A última linha caiu junto às carroças. ')+'Juan I é rei de Portugal e de Castela. Sem Avis no trono, ninguém sabe se as caravelas de Ceuta e do Atlântico chegariam a sair.'}
+ S.over={side:s,t,p}}
+// comparação com 1385 e feitos
+function tabela(){const n=(v)=>(Math.round(v*PER/10)*10).toLocaleString('pt-BR');return[['Mortos e feridos de Portugal',n(S.kills[1]),'menos de 1.000'],['Perdas de Castela no campo',n(S.kills[0]),'4 a 5 mil, e outros tantos na fuga'],['Quedas nas covas',String(S.pitHit*PER),'ninguém contou'],['Estandarte de Castela',S.std[3].up?'de pé':'caiu','caiu'],['Rei Juan I',S.flags.preso?'preso':!hero('jua').alive?'morto':'livre','fugiu para Santarém']]}
+const FEITOS=[['fate','Como em 1385','Chegar ao fim sem mudar a história',()=>S.fate&&S.over.side==0],['poucos','Poucos e firmes','Vencer por Portugal com menos de 10% de perdas',()=>S.over.side==0&&S.kills[1]<S.n0[0]*.10],['covas','Mestre das covas','80 quedas nas covas de lobo',()=>S.pitHit>=80],['ala','A ala não recua','A Ala dos Namorados termina com mais de 80% dos homens',()=>S.over.side==0&&un('Ala dos Namorados').n>un('Ala dos Namorados').n0*.8],['engenho','Engenheiro','Vencer com defesas desenhadas por você',()=>S.flags.desenho&&S.me==0&&S.over.side==0],['pa','Sete na pá','A padeira chega a sete',()=>S.brites>=7],['rei','Xeque-mate','Capturar o rei de Castela',()=>!!S.flags.preso&&S.me==0],['castela','Contra a história','Vencer comandando Castela',()=>S.me==1&&S.over.side==1]];
+</script>
+<script src="luz.js"></script>
+<script src="acervo-dados.js"></script>
+<script src="acervo.js"></script>
+<link rel="stylesheet" href="painel.css">
+<script src="historia.js"></script>
+<script src="painel.js"></script>
+<script>
+{
+// ---------- Tela, comandos e som ----------
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),TS=3;
+const mk=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e};
+Luz.init({cv,W,H,volta(){land.width=W*TS;land.height=H*TS;paintLand();sheetT=null;tp=-9}});
+const land=mk(Luz.on?1:W*TS,Luz.on?1:H*TS),lc=land.getContext('2d'),MMC=mk(184,184);
+let selH=null,lastTalk=0;let mode=2,sel=[],multi=false,aim=null,cam={x:500,y:440,z:1},film=true,play=true,speed=1,vw=1,vh=1,dpr=1,drag=null,last=0,acc=0,focus=null,snd=true,ac=null,demo=true,shake=0;
+// arte renderizada
+const IM={},SRC={land:'land.webp',torch:'torch.jpg',sheet:'sheet.webp',icons:'icons.webp',puff:'puff.webp',fire:'fire.webp',trons:'trons.webp',covas:'covas.webp',abatis:'abatis.webp',title:'title.jpg'};for(const k of['nun','joa','mem','ant','lou','nor','jua','ped','alc','rye','aya','men','bri'])SRC[k]='b_'+k+'.jpg';
+let ok=0;const nI=Object.keys(SRC).length,loadAll=Promise.all(Object.entries(SRC).map(([k,f])=>new Promise(z=>{const i=new Image;IM[k]=i;i.onload=i.onerror=()=>{$('ldb').style.width=++ok/nI*100+'%';if(k=='land')agua(i);z()};i.src='art/'+f})));
+function paintLand(){if(Luz.on){Luz.terreno(IM.land);return}lc.setTransform(TS,0,0,TS,0,0);lc.drawImage(IM.land,0,0,W,H)}
+const ROW={arm:0,nam:1,mad:2,peo:3,bes:4,ing:5,fra:6,frm:7,cas:8,acv:9,gin:10,bec:11,pec:12,tro:13,gnun:13,gjoa:14,glou:15,gjua:16,gped:17,galc:18,gfra:19,pad:20},ICO=ROW,HROW={nun:'gnun',joa:'gjoa',mem:'nam',ant:'mad',lou:'glou',nor:'ing',jua:'gjua',ped:'gped',alc:'galc',rye:'gfra',aya:'cas',men:'cas',bri:'pad'},BIG=['nun','joa','jua'],FOOT=['nun','joa','mem','ant','lou','nor','rye','aya','men','bri'];
+const FD=new Uint8Array(MAX),FW=new Uint8Array(MAX),FX=new Float32Array(MAX),FY=new Float32Array(MAX),BK=new Int32Array(1100),BN=new Int32Array(MAX);
+let sheetT=null,tp=-9;// luz do dia: hora -> cor
+const DAY=[[0,92,110,170],[330,100,120,176],[390,226,190,176],[480,240,236,240],[660,255,253,246],[900,255,247,230],[1010,255,238,208],[1080,255,220,172],[1130,250,190,138],[1165,226,150,120],[1200,168,122,142],[1240,112,116,166],[1440,92,110,170]];
+const gradeAt=m=>{m=clamp(m,0,1439);let k=0;while(DAY[k+1][0]<=m)k++;const a=DAY[k],b=DAY[k+1],q=(m-a[0])/(b[0]-a[0]);return[1,2,3].map(i=>a[i]+(b[i]-a[i])*q)};
+function tint(p){if(Luz.on)return;if(Math.abs(p-tp)<9&&sheetT)return;tp=p;const im=IM.sheet;sheetT??=mk(im.width,im.height);const g=sheetT.getContext('2d'),q=gradeAt(p).map(v=>Math.min(255,v*.55+112));g.globalCompositeOperation='source-over';g.clearRect(0,0,im.width,im.height);g.drawImage(im,0,0);tinge(g,im.width,im.height,q)}
+const tinge=(g,w,h,q)=>{const m=Math.min(...q),a=1-m/255;if(a<.004)return;g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(${q.map(v=>(v-m)/a|0)},${a})`;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'};let dS;function deadS(){if(!dS){const r=(IM.sheet.height/CL-1)*CL;dS=mk(56*CL,CL);const g=dS.getContext('2d');g.drawImage(IM.sheet,0,-r);tinge(g,56*CL,CL,[143,125,108])}return dS}
+const CL=112,AN=.74;function sprite(g,sh,row,d,f,x,y,q){if(Luz.on){Luz.f(0,(d*7+f)*CL,row*CL,CL,CL,x,y,q,q,AN);return}g.drawImage(sh,(d*7+f)*CL,row*CL,CL,CL,x-q/2,y-q*AN,q,q)}
+// soldados
+const glow=(a,b)=>{const e=mk(128,128),g=e.getContext('2d'),q=g.createRadialGradient(64,64,2,64,64,64);q.addColorStop(0,a);q.addColorStop(.3,b);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,128,128);return e};
+const gl=glow('#ffe6a8ee','#ff8a3055');
+
+function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2.5,devicePixelRatio||1);vw=r.width||1;vh=r.height||1;cv.width=vw*dpr;cv.height=vh*dpr;clampCam()}
+const minZ=()=>{const q=Painel.folga();return Math.min(vw/W,(vh-q[0]-q[1])/H)},cheZ=()=>Math.max(vw/W,vh/H);
+function clampCam(){cam.z=clamp(cam.z,minZ(),4);const a=vw/2/cam.z,b=vh/2/cam.z;cam.x=a*2>W?W/2:clamp(cam.x,a,W-a);const q=Painel.folga(),y0=b-q[0]/cam.z,y1=H-b+q[1]/cam.z;cam.y=y0>y1?(y0+y1)/2:clamp(cam.y,y0,y1)}
+const toW=(px,py)=>[cam.x+(px-vw/2)/cam.z,cam.y+(py-vh/2)/cam.z];
+const LC=()=>lc;function stamp(g0){if(Luz.on&&!g0){Luz.carimbo(S,3,TS,null,stamp);return}const lc=g0||LC();lc.setTransform(TS,0,0,TS,0,0);const d=S.dead;for(let i=0;i<d.length;i+=3){const x=d[i],y=d[i+1],s=d[i+2];
+  if(s>=10)carimboObra(lc,x,y,s);else if(s==2){lc.strokeStyle='#d8cfae66';lc.lineWidth=.5;lc.beginPath();lc.moveTo(x,y);lc.lineTo(x+1,y-3);lc.stroke()}
+  else if(s==3){const q=lc.createRadialGradient(x,y,2,x,y,36);q.addColorStop(0,'#0f0d0aee');q.addColorStop(1,'#0000');lc.fillStyle=q;lc.fillRect(x-36,y-30,72,60)}
+else{const g=lc;g.fillStyle='#4a100c55';g.beginPath();g.ellipse(x+1,y+1,R(2,4.500),R(1.500,2.600),0,0,7);g.fill();g.drawImage(deadS(),((R(0,28)|0)+(s?28:0))*CL,0,CL,CL,x-10,y-11,20,20)}}d.length=0}
+function flag(u,own){const x=u.cx,y=u.cy-4,k=1/cam.z,s=sel.includes(u);c.save();c.translate(x,y);c.scale(k,k);c.fillStyle='#0008';c.fillRect(-1,-26,3,27);c.fillStyle='#e8dcc0';c.fillRect(-1,-27,2,27);c.fillStyle=u.broken?'#8a8a80':u.side?'#a97ff0':'#ea5148';const wv=Math.sin(performance.now()/260+u.id)*1.600;c.beginPath();c.moveTo(1,-28);c.bezierCurveTo(8,-31+wv,14,-25-wv,23,-28);c.quadraticCurveTo(19,-21,23,-15);c.bezierCurveTo(14,-12-wv,8,-17+wv,1,-14);c.fill();if(s){c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+ c.lineCap='round';c.lineWidth=4;c.strokeStyle='#000a';c.beginPath();c.moveTo(4,-9);c.lineTo(20,-9);c.stroke();c.lineWidth=2.600;c.strokeStyle=mc(u);c.beginPath();c.moveTo(4,-9);c.lineTo(4+16*u.mor/100,-9);c.stroke();c.lineCap='butt';
+ c.fillStyle='#14191a';const t=T[u.type];if(t.cav){c.beginPath();c.moveTo(5,-16.500);c.lineTo(6.500,-22);c.lineTo(11,-26);c.lineTo(12.500,-23);c.lineTo(15,-21);c.lineTo(13.500,-19.500);c.lineTo(10.500,-20);c.lineTo(12,-16.500);c.fill()}else if(t.rg){c.lineWidth=1.600;c.strokeStyle='#14191a';c.beginPath();c.arc(5,-20.5,4.500,-1.3,1.3);c.moveTo(4,-20.5);c.lineTo(13,-20.5);c.stroke()}else{c.fillRect(7,-25,2,9);c.fillRect(4.500,-19,7,1.600)}c.restore()}
+// ---------- bandeiras desenhadas em código: quinas, Condestável, Namorados, Castela e Leão ----------
+const BAND=(()=>{const R='#b81a20',B='#1f3d8f',W_='#f3eee0',G='#e8b13c',V='#25733f',P='#6b2a86',K='#1a181a',o={};const nv=(k,f)=>{const e=mk(160,120),g=e.getContext('2d');f(g);o[k]=e},rt=(g,x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};
+ const cas=(g,x,y,s)=>{rt(g,x-s*.4,y,s*.8,s*.42,G);for(const[a,h]of[[-.3,.26],[0,.42],[.3,.26]])rt(g,x+s*a-s*.11,y-s*h,s*.22,s*h+1,G);rt(g,x-s*.07,y+s*.16,s*.14,s*.26,B)};
+ const leo=(g,x,y,s)=>{g.strokeStyle=g.fillStyle=P;g.lineWidth=s*.11;g.lineCap='round';g.beginPath();g.ellipse(x+s*.02,y,s*.13,s*.25,.2,0,7);g.arc(x-s*.08,y-s*.3,s*.15,0,7);g.fill();for(const l of[[-.05,-.12,-.36,-.14],[-.02,.02,-.34,.1],[.06,.18,-.12,.42],[.1,.16,.2,.44],[.12,.1,.34,-.02],[.34,-.02,.3,-.3]]){g.beginPath();g.moveTo(x+l[0]*s,y+l[1]*s);g.lineTo(x+l[2]*s,y+l[3]*s);g.stroke()}};
+ const qui=(g,x,y,s)=>{g.fillStyle=B;g.beginPath();g.moveTo(x-s*.4,y-s*.5);g.lineTo(x+s*.4,y-s*.5);g.lineTo(x+s*.4,y);g.quadraticCurveTo(x+s*.36,y+s*.4,x,y+s*.5);g.quadraticCurveTo(x-s*.36,y+s*.4,x-s*.4,y);g.fill();g.fillStyle=W_;for(const[a,b]of[[0,0],[-.2,-.24],[.2,-.24],[-.2,.2],[.2,.2]]){g.beginPath();g.arc(x+a*s,y+b*s,s*.075,0,7);g.fill()}};
+ nv('por',g=>{rt(g,0,0,160,120,R);for(let i=0;i<6;i++){cas(g,14+i*26,10,15);cas(g,14+i*26,109,15)}for(let i=0;i<3;i++){cas(g,12,34+i*26,15);cas(g,148,34+i*26,15)}rt(g,26,22,108,76,W_);for(const[x,y]of[[80,60],[80,35],[80,85],[50,60],[110,60]])qui(g,x,y,22)});
+ nv('nun',g=>{rt(g,0,0,160,120,W_);rt(g,72,0,16,120,R);rt(g,0,52,160,16,R);g.strokeStyle=K;g.lineWidth=4;g.beginPath();g.moveTo(36,10);g.lineTo(36,42);g.moveTo(24,20);g.lineTo(48,20);g.moveTo(26,110);g.lineTo(46,78);g.stroke();g.fillStyle=B;g.beginPath();g.arc(124,17,7,0,7);g.moveTo(124,21);g.lineTo(138,45);g.lineTo(110,45);g.fill();g.strokeStyle=R;g.beginPath();g.moveTo(112,110);g.lineTo(136,78);g.stroke()});
+ nv('nam',g=>{rt(g,0,0,160,120,V);g.strokeStyle=G;g.lineWidth=5;g.strokeRect(5,5,150,110);const c_=(x,y,q,k)=>{g.fillStyle=k;g.beginPath();g.moveTo(x,y+q*.9);g.bezierCurveTo(x-q*1.5,y-q*.1,x-q*.9,y-q*1.1,x,y-q*.35);g.bezierCurveTo(x+q*.9,y-q*1.1,x+q*1.5,y-q*.1,x,y+q*.9);g.fill()};c_(80,62,34,G);c_(80,61,27,R)});
+ nv('cas',g=>{rt(g,0,0,160,120,W_);rt(g,0,0,80,60,R);rt(g,80,60,80,60,R);cas(g,40,34,44);cas(g,120,94,44);leo(g,120,32,50);leo(g,40,92,50)});
+ return o})();
+// pano ao vento, em tiras; e.f vai de 0 (de pé) a 1 (no chão)
+function estandarte(e,k){const im=BAND[e.k],t=performance.now()/1000,s=k,w=e.k=='nam'?34:44,h=w*.75;c.save();c.translate(e.x,e.y);if(e.up)c.fillStyle='#0006',c.beginPath(),c.ellipse(2*s,1*s,7*s,2.6*s,0,0,7),c.fill();c.scale(s,s);const q=e.f;c.rotate(q*1.42*(e.side?1:-1));c.globalAlpha=q>=1?.62:1;const L=62;c.strokeStyle='#241710';c.lineWidth=3.4;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,-L);c.stroke();c.strokeStyle='#a5763f';c.lineWidth=2;c.stroke();c.fillStyle='#f3cf6a';c.beginPath();c.arc(0,-L-3,3.2,0,7);c.fill();
+ const N=22,v=calmo?0:t*(q?1.5:5.2);let py=0;for(let i=0;i<N;i++){const u=i/N,a=(1-q*.8)*u,yy=Math.sin(v-u*7+e.side)*4.2*a+u*u*3,x=u*w*(.98-.04*Math.sin(v)),sh=Math.cos(v-u*7+e.side)*a;c.drawImage(im,i*160/N,0,160/N+.6,120,1+x,-L+2+yy,w/N+.8,h);if(Math.abs(sh)>.12){c.fillStyle=sh>0?`rgba(255,255,255,${sh*.22})`:`rgba(10,6,20,${-sh*.34})`;c.fillRect(1+x,-L+2+yy,w/N+.5,h)}}c.restore();c.globalAlpha=1;c.lineCap='butt'}
+// ---------- acabamento: nuvens, água, poeira, faíscas, pássaros e luz de borda ----------
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,PO=[],FAI=[];let aguaP=null,vin=null,vinK='',tB=0;
+const nuvem=(()=>{const N=256,e=mk(N,N),g=e.getContext('2d');let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<9;i++){const cx=r()*N,cy=r()*N,b=26+r()*26;for(let k=0;k<9;k++){const x=cx+(r()-.5)*b*2.4,y=cy+(r()-.5)*b*1.1,q=b*(.4+r()*.5);for(const ax of[-N,0,N])for(const ay of[-N,0,N]){const X_=x+ax,Y_=y+ay;if(X_<-q||X_>N+q||Y_<-q||Y_>N+q)continue;const w=g.createRadialGradient(X_,Y_,0,X_,Y_,q);w.addColorStop(0,'#22345430');w.addColorStop(1,'#22345400');g.fillStyle=w;g.fillRect(X_-q,Y_-q,q*2,q*2)}}}return e})();
+const grao=(()=>{const N=128,e=mk(N,N),g=e.getContext('2d'),d=g.createImageData(N,N);let s=77;for(let i=0;i<N*N;i++){s=(s*16807)%2147483647;const v=s/2147483647;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v>.5?255:0;d.data[i*4+3]=Math.abs(v-.5)*52}g.putImageData(d,0,0);return c.createPattern(e,'repeat')})();
+// acha a água pela cor do terreno pronto
+function agua(im,w=160){aguaP=[];try{const h=Math.round(w*H/W),e=mk(w,h),g=e.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const q=k=>d[k+2]>d[k]*1.22&&d[k+1]>d[k]*1.12,i=(y*w+x)*4;if(q(i)&&q(i-4)&&q(i+4))aguaP.push((x+.5)*W/w,(y+.5)*H/h)}}catch{}}
+function chaoVivo(x0,y0,x1,y1){const t=performance.now()/1000;
+ if(aguaP&&!calmo){c.lineCap='round';c.lineWidth=.55;c.strokeStyle='#eafcff';const n=aguaP.length/2,pas=Math.max(1,n/420|0);for(let k=0;k<n;k+=pas){const x=aguaP[k*2]+(k*37%11-5)*.6,y=aguaP[k*2+1]+(k*53%9-4)*.6;if(x<x0||x>x1||y<y0||y>y1)continue;const a=Math.sin(t*1.1+k*2.399);if(a<.35)continue;c.globalAlpha=(a-.35)*.75;const l=1.4+k*7%5*.5;c.beginPath();c.moveTo(x-l,y);c.quadraticCurveTo(x,y-.8,x+l,y);c.stroke()}c.globalAlpha=1;c.lineCap='butt'}
+ if(cam.z>1.9){c.save();c.globalAlpha=Math.min(1,(cam.z-1.9)*.7);c.scale(.22,.22);c.fillStyle=grao;c.fillRect(x0/.22,y0/.22,(x1-x0)/.22,(y1-y0)/.22);c.restore()}}
+function pisa(x,y,r,m){if(PO.length<130&&rnd()<m)PO.push([x+R(-3,3),y+R(-1,2),0,r*R(.7,1.3)])}
+function arVivo(x0,y0,x1,y1,dk,puf,pcor){const now=performance.now()/1000,dt=play&&!S.wait?Math.min(.05,now-tB)*Math.min(2,speed):0;tB=now;
+ let k=0;for(const p of PO){p[2]+=dt;if(p[2]<1.7){const q=p[2]/1.7,r=p[3]*(.5+q*1.1);if(Luz.on)Luz.po(p[0],p[1]-r*.3,r*1.2,q,[.86,.74,.52],.55);else{c.globalAlpha=(1-q)*Math.min(1,q*7)*.42*(1-dk*.6);c.drawImage(puf,((p[0]|0)&3)*128,0,128,128,p[0]-r,p[1]-r-q*6,r*2,r*1.8)}PO[k++]=p}}PO.length=k;
+ c.globalAlpha=1;k=0;if(Luz.on)Luz.arranque(FAI,dt);else{c.globalCompositeOperation='lighter';c.lineWidth=.45;for(const p of FAI){p[2]+=dt;if(p[2]<.2){const q=p[2]/.2;c.strokeStyle=`rgba(255,${240-q*70|0},${190-q*120|0},${1-q})`;c.beginPath();for(let j=0;j<5;j++){const a=j*1.257+p[0],l=1+q*3.4;c.moveTo(p[0]+Math.cos(a)*l*.45,p[1]+Math.sin(a)*l*.45);c.lineTo(p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l)}c.stroke();FAI[k++]=p}}FAI.length=k}c.globalCompositeOperation='source-over';
+ // sombra das nuvens
+ const L=760,ca=(1-dk)*.62;if(ca>.05&&!Luz.on){const ox=calmo?0:now*7%L,oy=calmo?0:now*3%L;c.globalAlpha=ca;c.globalCompositeOperation='multiply';for(let y=oy-L;y<y1;y+=L)for(let x=ox-L;x<x1;x+=L)if(x+L>x0&&y+L>y0)c.drawImage(nuvem,x,y,L,L);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+ // pássaros
+ if(dk<.5&&!calmo){const T_=now%46;if(T_<26)for(let i=0;i<7;i++){const s=i-3,x=-60+T_*(W+160)/26-Math.abs(s)*13,y=H*(.24+.5*((now/46|0)*.618%1))+s*9+Math.sin(now*.7+i)*4,f=Math.sin(now*9+i*1.7)*2.1;if(x<x0-30||x>x1+30||y<y0-30||y>y1+30)continue;const e=Math.max(1.25,1.5/cam.z);c.save();c.translate(x,y);c.scale(e,e);c.globalAlpha=.22;c.fillStyle='#0a141c';c.beginPath();c.ellipse(13,20,3.2,1.1+Math.abs(f)*.7,0,0,7);c.fill();c.globalAlpha=1;c.fillStyle='#f7f2e8';c.beginPath();c.moveTo(1.6,0);c.quadraticCurveTo(1.6,-2.4,-1.8,-5+f*.5);c.quadraticCurveTo(-.4,-2,-1,0);c.quadraticCurveTo(-.4,2,-1.8,5-f*.5);c.quadraticCurveTo(1.6,2.4,1.6,0);c.fill();c.fillStyle='#d9d0c0';c.beginPath();c.ellipse(.2,0,2.5,.7,0,0,7);c.fill();c.restore();c.lineCap='butt'}}
+ // borda escura suave
+ if(Luz.on)return;const a=cv.width,b=cv.height,kk=a+'x'+b;if(vinK!=kk){vinK=kk;vin=mk(64,64);const g=vin.getContext('2d'),q=g.createRadialGradient(32,32,20,32,32,46);q.addColorStop(0,'#0a0c1400');q.addColorStop(1,'#0a0c1448');g.fillStyle=q;g.fillRect(0,0,64,64)}const m=c.getTransform();c.setTransform(1,0,0,1,0,0);c.drawImage(vin,0,0,a,b);c.setTransform(m)}
+function draw(){
+ const z=cam.z*dpr,ox=cv.width/2-(cam.x+R(-shake,shake))*z,oy=cv.height/2-(cam.y+R(-shake,shake))*z,x0=cam.x-vw/2/cam.z-8,x1=cam.x+vw/2/cam.z+8,y0=cam.y-vh/2/cam.z-8,y1=cam.y+vh/2/cam.z+8;
+ obrasChao();if(S.dead.length)stamp();
+ c.setTransform(z,0,0,z,ox,oy);if(Luz.on){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(z,0,0,z,ox,oy)}else{c.fillStyle='#10181a';c.fillRect(x0,y0,x1-x0,y1-y0);c.drawImage(land,0,0,W,H);c.imageSmoothingQuality='high';chaoVivo(x0,y0,x1,y1);}
+ const p=clock(),gq=gradeAt(p),dk=clamp((205-gq[0])/110,0,1);tint(p);if(Luz.on)Luz.abre({z,ox,oy,w:cv.width,h:cv.height,min:p,cor:gq,dk:dk,tocha:(.03+dk*.9)*(.9+.07*Math.sin(performance.now()/128)),anda:play&&!S.wait});else{c.globalCompositeOperation='multiply';c.fillStyle=`rgb(${gq.map(v=>v|0)})`;c.fillRect(x0,y0,x1-x0,y1-y0);}
+ c.globalCompositeOperation='lighter';const fl=performance.now()/90;c.globalAlpha=(.1+dk*.9)*(.74+.07*Math.sin(fl*.7)+.05*Math.sin(fl*1.900));Luz.on||c.drawImage(IM.torch,0,0,W,H);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ // formação escolhida
+ for(const u of sel){c.fillStyle='#ffe08a77';c.beginPath();for(let i=u.s;i<u.e;i++)if(ST[i]){if(Luz.on){Luz.anel(X[i],Y[i],4.6);continue}c.moveTo(X[i]+3.4,Y[i]);c.ellipse(X[i],Y[i],3.4,2.300,0,0,7)}c.fill();if(u.ord=='line'){c.fillStyle='#f0c96a99';for(let i=u.s;i<u.e;i+=2)if(ST[i]&&Math.abs(SX[i]-X[i])+Math.abs(SY[i]-Y[i])>12)c.fillRect(SX[i]-1,SY[i]-1,2,2)}if(u.area){c.strokeStyle='#f0c96a';c.lineWidth=1.500/cam.z;c.beginPath();c.ellipse(u.area.x,u.area.y,27,21,0,0,7);c.stroke()}if(u.tu>=0&&S.units[u.tu].n){const e=S.units[u.tu];c.strokeStyle='#f0c96a';c.lineWidth=1.500/cam.z;c.beginPath();c.arc(e.cx,e.cy,24,0,7);c.moveTo(u.cx,u.cy);c.lineTo(e.cx,e.cy);c.stroke()}}
+ // tropas, ordenadas de trás para a frente
+ BK.fill(-1);for(const u of S.units){if(!u.n||u.off)continue;
+  for(let i=u.s;i<u.e;i++){if(!ST[i])continue;const x=X[i],y=Y[i];if(x<x0||x>x1||y<y0||y>y1+9)continue;const b=y|0;BN[i]=BK[b];BK[b]=i}}
+ const wf=(performance.now()/130)|0;for(let b=0;b<1100;b++)for(let i=BK[b];i>=0;i=BN[i]){const u=S.units[U[i]],t=T[u.type],x=X[i],y=Y[i],dx=x-FX[i],dy=y-FY[i],m=dx*dx+dy*dy;let f=0;
+  if(m>.5){if(m<900)FD[i]=Math.round(Math.atan2(dx,dy)/.7854)&7;FX[i]=x;FY[i]=y;FW[i]=14;pisa(x,y,t.cav?7:4,t.cav?.16:.02)}else if(FW[i])FW[i]--;
+  const e=TG[i];if(e>=0&&ST[e]&&(X[e]-x)**2+(Y[e]-y)**2<110){FD[i]=Math.round(Math.atan2(X[e]-x,Y[e]-y)/.7854)&7;f=MC[i]>.95?6:MC[i]<.45?5:0;if(f==6&&FAI.length<50&&rnd()<.05)FAI.push([x+(X[e]-x)*.5,y-7+(Y[e]-y)*.5,0])}
+  else if(FW[i])f=1+(wf+i&3);else{FD[i]=Math.round(Math.atan2(u.fx,u.fy)/.7854)&7;if(t.rg&&!t.jav)f=CD[i]<.7?5:CD[i]>t.cd*.78?6:0;else if(t.jav&&JT[i]>=0)f=CD[i]<.6?5:CD[i]>t.cd*.8?6:0}
+  if(t.gun){const e=S.units[u.et>=0?u.et:-1],gx=e?.n?e.cx-x:u.fx,gy=e?.n?e.cy-y:u.fy,k=Math.round(Math.atan2(gx,gy)/.392699)&15;if(Luz.on)Luz.f(1,k*128,0,128,128,x,y,25,25,.55);else c.drawImage(IM.trons,k*128,0,128,128,x-12.5,y-13.7,25,25);continue}
+  if(SK[i]>0&&f<5)f=(performance.now()/170+i|0)%2?5:0;
+  sprite(c,sheetT,ROW[u.type],FD[i],f,x,y+(SK[i]>0?2.5:0),t.cav?28:20.5);if(HIT[i]>0){if(Luz.on)Luz.ferido(x,y);else{c.fillStyle='#c8201acc';c.beginPath();c.arc(x+(i%5-2),y-4-(i%3),1.300,0,7);c.fill()}}}
+ for(const h of S.heroes)if(h.alive&&!h.out){const dx=h.x-(h.fx??h.x),dy=h.y-(h.fy??h.y);if(dx*dx+dy*dy>.3){h.fd=Math.round(Math.atan2(dx,dy)/.7854)&7;h.fw=16}h.fx=h.x;h.fy=h.y;if(h.fw)h.fw--;const g=c.createRadialGradient(h.x,h.y,1,h.x,h.y,15);g.addColorStop(0,'#ffd976aa');g.addColorStop(1,'#ffd97600');if(Luz.on)Luz.brilho(h.x,h.y,19,.55);else{c.fillStyle=g;c.beginPath();c.ellipse(h.x,h.y,15,10,0,0,7);c.fill()}sprite(c,sheetT,ROW[HROW[h.id]],h.fw?h.fd:Math.round(Math.atan2(S.units[h.uid]?.fx||0,S.units[h.uid]?.fy||(h.side?-1:1))/.7854)&7,h.fw?1+(wf&3):0,h.x,h.y,FOOT.includes(h.id)?25:BIG.includes(h.id)?36:32)}
+ 
+ // projéteis
+ for(let pass=0;pass<2;pass++){c.strokeStyle=pass?'#fff6dc':'#fff';c.lineWidth=Math.max(.6,1/cam.z);c.beginPath();for(const a of S.arrows){if(a.s!=pass||a.b)continue;const h=q=>a.y+(a.ty-a.y)*q-Math.sin(q*Math.PI)*(a.j?12:42),x=a.x+(a.tx-a.x)*a.t,q=Math.max(0,a.t-.045/a.d*1.4);c.moveTo(a.x+(a.tx-a.x)*q,h(q));c.lineTo(x,h(a.t))}c.stroke()}
+ c.fillStyle='#1c1712';for(const a of S.arrows)if(a.b){c.beginPath();c.arc(a.x+(a.tx-a.x)*a.t,a.y+(a.ty-a.y)*a.t-Math.sin(a.t*Math.PI)*16,1.7,0,7);c.fill()}
+ // fogo e fumaça
+ if(Luz.on){for(const f of S.fires)Luz.fogo(f.x,f.y,f.r,Math.min(1,f.t/2));for(const f of S.fx){Luz.efeito(f,[.86,.74,.52]);if(f.k=='muz')Luz.tiro(f.x,f.y,f.r,f.t/f.d)}}else{
+ c.globalCompositeOperation='lighter';for(const f of S.fires)for(let q=0;q<12;q++){const a=q*2.4+fl*.05,r=f.r*(q%4)/4,s=R(13,24)*Math.min(1,f.t/2);const X_=f.x+Math.cos(a)*r,Y_=f.y+Math.sin(a)*r*.7;c.globalAlpha=.35;c.drawImage(gl,X_-s,Y_-s,s*2,s*2);c.globalAlpha=1;c.drawImage(IM.fire,((fl*.9+q*3)&7)*96,0,96,128,X_-s*.6,Y_-s*1.350,s*1.200,s*1.600)}
+ for(const f of S.fx){const q=f.t/f.d;if(q<.22&&f.k!='dust'){const r=f.r*2.4*(1-q*2);c.drawImage(gl,f.x-r,f.y-r,r*2,r*2)}}c.globalCompositeOperation='source-over';
+ for(const f of S.fx){const q=f.t/f.d;if(f.k=='dust'){const v=f.r*(.6+q*1.5);c.globalAlpha=.34*Math.sin(Math.PI*Math.min(1,q+.12));c.drawImage(IM.puff,((f.x|0)&3)*128,0,128,128,f.x-v,f.y-v*1.1-q*6,v*2,v*1.7);continue}c.globalAlpha=(1-q)*.8;for(let k=0;k<5;k++){const r=f.r*(.35+q*.8),a=k*1.300+f.x;c.drawImage(IM.puff,((k+(f.x|0))&3)*128,0,128,128,f.x+Math.cos(a)*f.r*q*.8-r,f.y+Math.sin(a)*f.r*q*.5-r-(f.k=='muz'?q*18:0),r*2,r*2)}if(f.k=='hit'&&q<.6){c.fillStyle='#4a4033';for(let k=0;k<12;k++){const a=k*2.4+f.x,l=f.r*q*2.200*(.5+(k%4)/4);c.beginPath();c.arc(f.x+Math.cos(a)*l,f.y+Math.sin(a)*l*.5-Math.sin(q*5.200)*f.r*.8,1+k%3*.5,0,7);c.fill()}}}c.globalAlpha=1;}
+ arVivo(x0,y0,x1,y1,dk,IM.puff);if(Luz.on)Luz.fecha();
+ if(!demo)for(const e of S.std){const u=un(e.u);if(!e.up||u.n&&!u.off)estandarte(e,.8/Math.pow(Math.max(.6,cam.z),.45))}
+ if(!demo&&!(mode==2)&&!S.prep)for(const u of S.units)if(u.n&&!u.off&&u.cx>-50)flag(u);
+ if(S.prep&&!demo)edDraw();
+ if(!demo)people();
+ if(drag?.line){const[a,b]=drag.line;c.strokeStyle='#fff';c.lineWidth=2/cam.z;c.setLineDash([6/cam.z,4/cam.z]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);c.fillStyle='#fff';for(const p of[a,b]){c.beginPath();c.arc(p[0],p[1],5/cam.z,0,7);c.fill()}}}
+// ---------- obras de campo no chão: covas cobertas, covas abertas e barreiras ----------
+function obrasChao(){if(demo||!S.ph||S.ask||S.flags.desenho&&S.ph=='cov')return;for(const k of S.pit){const v=!k.on?0:k.n?2:mode!=1||k.seen?1:0;if(v>(k.st||0)){k.st=v;S.dead.push(k.x,k.y,(v==2?20:10)+k.v)}}S.aba.forEach((a,i)=>{if(a.on!==0&&!a.st){a.st=1;S.dead.push(a.x,a.y,30+i%3)}})}
+function carimboObra(g,x,y,s){if(s<30)g.drawImage(IM.covas,((s<20?s-10:s-16)|0)*96,0,96,96,x-7.6,y-7.6,15.2,15.2);else g.drawImage(IM.abatis,(s-30)*192,0,192,192,x-25,y-28,50,50)}
+// ---------- desenhar as defesas ----------
+let fer='cova',ultP=null;const NOK=(x,y)=>y<532||y>712||x<XW(y)+46||x>XE(y)-46;
+function edita(p,ini){const[x,y]=toW(...p);if(ini)ultP=null;if(ultP&&Math.hypot(x-ultP[0],y-ultP[1])<8)return;
+ if(fer=='apaga'){const n=S.pit.length+S.aba.length,a=S.pit.filter(k=>Math.hypot(k.x-x,k.y-y)>13);if(a.length<S.pit.length){S.pit=[];PCEL.fill(-1);a.forEach(k=>cova(k.x,k.y))}S.aba=S.aba.filter(k=>Math.hypot(k.x-x,k.y-y)>22);ultP=[x,y];barra();return}
+ if(NOK(x,y)){if(ini)$('edM').textContent='Só dá para cavar na faixa clara, entre os ribeiros.';return}
+ if(fer=='cova'){if(S.pit.length>=MAXPIT){$('edM').textContent='Acabaram os braços: 150 covas.';return}cova(x,y);ultP=[x,y]}else if(ini){if(S.aba.length>=MAXABA){$('edM').textContent='Só há árvores para quatro barreiras.';return}S.aba.push({x,y,hp:100});ultP=[x,y]}$('edM').textContent='';barra()}
+function barra(){$('edN').textContent=`${S.pit.length} de ${MAXPIT} covas, ${S.aba.length} de ${MAXABA} barreiras`;for(const b of $('edB').children)b.classList.toggle('on',b.dataset.f==fer)}
+function abreEd(){fer='cova';$('ed').hidden=false;$('foot').hidden=true;$('app').classList.add('edita');film=false;sel=[];selH=null;$('edM').textContent='';barra();size();cam.x=500;cam.z=Math.max(cheZ(),Math.min(vw/430,2.2));cam.y=622;clampCam()}
+$('ed').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(!f)return;if(f=='hist'){covasHist(0);fer='cova'}else if(f=='limpa'){limpaObras();fer='cova'}else if(f=='ok'){$('ed').hidden=true;$('foot').hidden=false;$('app').classList.remove('edita');S.pitN=1;S.prep=0;S.wait=false;orders();size();return}else fer=f;barra()};
+function edDraw(){const k=1/cam.z;c.fillStyle='#ffe9a01f';c.strokeStyle='#ffe9a0aa';c.lineWidth=1.6*k;c.setLineDash([6*k,5*k]);c.beginPath();for(let y=532;y<=712;y+=6)c.lineTo(XW(y)+46,y);for(let y=712;y>=532;y-=6)c.lineTo(XE(y)-46,y);c.closePath();c.fill();c.stroke();c.setLineDash([]);for(const q of S.pit)carimboObra(c,q.x,q.y,10+q.v);S.aba.forEach((a,i)=>carimboObra(c,a.x,a.y,30+i%3))}
+// ---------- câmera lenta nos grandes momentos ----------
+let cineP=null;function cinema(){const on=!!S.cine&&!calmo&&!demo&&!S.wait;$('app').classList.toggle('cine',on);if(on){cineP??={x:cam.x,y:cam.y,z:cam.z};focus=null;const e=S.cine,tz=Math.max(cheZ(),Math.min(3,Math.max(2.1,cineP.z)));cam.x+=(e.x-cam.x)*.09;cam.y+=(e.y-6-cam.y)*.09;cam.z+=(tz-cam.z)*.07;clampCam();return .34}if(cineP){cam.z+=(cineP.z-cam.z)*.1;cam.x+=(cineP.x-cam.x)*.1;cam.y+=(cineP.y-cam.y)*.1;clampCam();if(Math.abs(cineP.z-cam.z)<.02)cineP=null}return 1}
+const soltaCine=()=>{cineP=null;if(S?.cine)S.cine=null};
+// ---------- trilha que segue a luta: tambores, bordão e trompa ----------
+let mg=null,mT=0,mB=0,mK=0,mI=0;
+function trilha(){if(!ac||!snd||demo||!nb){mg&&mg.gain.setTargetAtTime(0,ac.currentTime,.2);return}if(!mg){mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination);for(const[f,v]of[[73.4,.10],[110,.055],[146.8,.03]]){const o=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=R(-6,6);l.type='lowpass';l.frequency.value=260;g.gain.value=v;o.connect(l).connect(g).connect(mg);o.start()}}
+ const viva=play&&!S.wait&&!S.over;mg.gain.setTargetAtTime(viva?.55:0,ac.currentTime,.5);if(!viva){mT=0;return}const k=S.kills[0]+S.kills[1];mI+=(clamp((k-mK)/7,0,1)-mI)*.12;mK=k;const bat=60/(74+mI*44)/2;if(!mT||mT<ac.currentTime)mT=ac.currentTime+.05;
+ while(mT<ac.currentTime+.5){const b=mB++&15,f=[1,0,.25,0,.6,0,.25,.3,.9,0,.25,0,.6,.35,.5,.35][b]*(b%4?mI*1.3:.55+mI*.7);if(f>.08){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(b%8?96:74,mT);o.frequency.exponentialRampToValueAtTime(40,mT+.22);g.gain.setValueAtTime(Math.min(.9,f)*.8,mT);g.gain.exponentialRampToValueAtTime(.001,mT+.34);o.connect(g).connect(mg);o.start(mT);o.stop(mT+.36)}
+  if(b==0&&mI<.55&&(mB>>4)%4==1)[[293.7,0,1.1],[349.2,1,.5],[329.6,1.5,.5],[293.7,2,1.6]].forEach(([q,t,d])=>nota(q,mT+t*bat*2,d*bat*2,.05));mT+=bat}}
+function nota(f,t,d,v){const o=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;l.type='lowpass';l.frequency.setValueAtTime(300,t);l.frequency.linearRampToValueAtTime(1100,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(l).connect(g).connect(mg);o.start(t);o.stop(t+d+.05)}
+// ---------- feitos ----------
+const lidos=()=>{try{return JSON.parse(localStorage.getItem('aljubarrota_feitos')||'[]')}catch{return[]}};
+function feitos(novos=[]){const a=lidos();return FEITOS.map(([k,n,d])=>`<li class="${a.includes(k)?'ok':''}${novos.includes(k)?' novo':''}"><i></i><b>${n}</b><span>${d}</span></li>`).join('')}
+function premia(){const a=lidos(),n=FEITOS.filter(f=>f[3]()).map(f=>f[0]),x=n.filter(k=>!a.includes(k));try{localStorage.setItem('aljubarrota_feitos',JSON.stringify([...new Set([...a,...n])]))}catch{}return x}
+const contaF=()=>{$('ftN').textContent=`${lidos().length} de ${FEITOS.length} feitos`;$('ftL').innerHTML=feitos()};
+function mini(){const g=$('mm').getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(MMC,0,0);g.setTransform(.184,0,0,.184,0,0);for(const u of S.units){if(!u.n||u.off)continue;const a=Math.atan2(-u.fx,u.fy),r=T[u.type].cav?24:30;g.save();g.translate(u.cx,u.cy);g.rotate(a);g.fillStyle=u.broken?'#999':u.side?'#a06cf5':'#f0453d';g.globalAlpha=.45+.55*u.n/u.n0;g.beginPath();g.roundRect?g.roundRect(-r,-15,r*2,30,12):g.rect(-r,-15,r*2,30);g.fill();if(sel.includes(u)){g.globalAlpha=1;g.lineWidth=9;g.strokeStyle='#fff';g.stroke()}g.restore()}
+ const w=vw/cam.z,h=vh/cam.z;g.strokeStyle='#ffffffdd';g.lineWidth=9;g.strokeRect(cam.x-w/2,cam.y-h/2,w,h)}
+const clock=()=>Passagem.hora(clock0),clock0=()=>{if(!S.ph)return 600;const[h,m]=PH[S.ph].h.split(':');return h*60+ +m+S.pt*1.3};
+const mc=u=>u.broken?'#8a8a80':u.rage>0?'#ff8a3c':u.mor>=66?'#a8d86a':u.mor>=48?'#f0dc7a':u.mor>=34?'#f0a24a':'#ef4b3f';
+const FACE={},URL_={};function faces(){for(const h of S.heroes){const k=h.id,e=mk(132,132),g=e.getContext('2d');g.save();g.beginPath();g.arc(66,66,60,0,7);g.clip();if(IM[k].naturalWidth)g.drawImage(IM[k],0,0,132,132);g.restore();const q=g.createLinearGradient(0,0,132,132);q.addColorStop(0,'#ffeeb0');q.addColorStop(.5,'#b8842f');q.addColorStop(1,'#f3d27a');g.lineWidth=8;g.strokeStyle='#120d08cc';g.beginPath();g.arc(66,66,62,0,7);g.stroke();g.lineWidth=5;g.strokeStyle=q;g.beginPath();g.arc(66,66,61,0,7);g.stroke();FACE[k]=e;URL_[k]='art/b_'+k+'.jpg'}}
+function people(){const k=1/cam.z;c.textAlign='center';c.textBaseline='alphabetic';const put=[],nm=[];
+ for(const h of S.heroes){if(!h.alive||h.out)continue;let ox=0,px=h.x*cam.z,py=h.y*cam.z;for(let q=0;q<5;q++){const o=put.find(o=>Math.abs(o[0]-px-ox)<46&&Math.abs(o[1]-py)<44);if(!o)break;ox=o[0]+47-px}put.push([px+ox,py]);c.save();c.translate(h.x,h.y);c.strokeStyle=selH==h?'#fff':'#f0c96a';c.lineWidth=1.600*k;if(selH==h){c.setLineDash([4*k,4*k]);c.beginPath();c.arc(0,0,h.rng,0,7);c.stroke();c.setLineDash([])}
+  c.scale(k,k);c.translate(0,-15*cam.z);const r=BIG.includes(h.id)?25:20;c.fillStyle='#f0c96a';c.beginPath();c.moveTo(-5,-12);c.lineTo(5,-12);c.lineTo(0,-4);c.fill();c.translate(ox,0);c.drawImage(FACE[h.id],-r,-12-r*2,r*2,r*2);if(h.hp<99){c.lineCap='round';c.lineWidth=5;c.strokeStyle='#000b';c.beginPath();c.moveTo(-15,-14);c.lineTo(15,-14);c.stroke();c.lineWidth=3;c.strokeStyle='#ff7a66';c.beginPath();c.moveTo(-15,-14);c.lineTo(-15+30*h.hp/100,-14);c.stroke();c.lineCap='butt'}
+  c.font='700 13px "Alegreya Sans",sans-serif';c.lineWidth=3.500;c.strokeStyle='#10181acc';let ny=-16-r*2;if(selH==h||!nm.some(o=>Math.abs(o[0]-px-ox)<100&&Math.abs(o[1]-py-ny)<16)&&!put.some(o=>o[0]!=px+ox&&Math.abs(o[0]-px-ox)<62&&py+ny>o[1]-62&&py+ny<o[1]+2)){nm.push([px+ox,py+ny]);c.strokeText(h.name,0,ny);c.fillStyle='#fff3d2';c.fillText(h.name,0,ny)}c.restore()}
+ const seen=new Set(),bx=[];for(const t of S.talk){if(seen.has(t.h)||t.h.out||!t.h.alive)continue;seen.add(t.h);c.save();c.font='700 14px "Alegreya Sans",sans-serif';const w=c.measureText(t.t).width+18,px=clamp((t.h.x-cam.x)*cam.z+vw/2,w/2+6,vw-w/2-6),py=Math.max(108,(t.h.y-cam.y)*cam.z+vh/2-88-15*cam.z);let yy=py;const xx=yy<374&&vw<700?Math.max(yy<172?Math.min(106+w/2,vw-w/2-66):0,Math.min(px,vw-w/2-66)):px;for(let q=0;q<6&&bx.some(o=>Math.abs(o[0]-xx)<(o[2]+w)/2+4&&Math.abs(o[1]-yy)<31);q++)yy+=32;bx.push([xx,yy,w]);c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f1ead9';c.beginPath();c.roundRect?c.roundRect(xx-w/2,yy-24,w,27,13):c.rect(xx-w/2,yy-24,w,26);c.fill();c.fillStyle='#182325';c.fillText(t.t,xx,yy-6);c.restore()}}
+// som
+let nb;function audio(){if(ac||!snd)return;try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{}}
+const SN={fire:[600,1.800,.3],bow:[2600,.18,.05],clash:[4200,.09,.06],wood:[700,.3,.2],BOOM:[150,1.7,.55],hit:[420,.5,.22]};let sc=0;
+function noise(k){if(!ac||!snd||demo||sc>5||!SN[k])return;sc++;const[f,d,v]=SN[k],s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;l.type=f>2000?'bandpass':'lowpass';l.frequency.value=f*R(.85,1.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(l).connect(g).connect(ac.destination);s.start(t,R(0,.3));s.stop(t+d)}
+
+// ---------- painel ----------
+const mine=()=>S.units.filter(u=>u.side==mode),fmt=n=>(n*PER).toLocaleString('pt-BR');
+function cards(){$('cards').style.setProperty('--side',mode?'var(--att)':'var(--def)');$('cards').innerHTML=mode==2?'':S.heroes.filter(h=>h.side==mode&&h.id!='bri').map(h=>`<button class="gen" id="h${h.k}" data-h="${h.k}"><img src="${URL_[h.id]}" alt="">${h.name}</button>`).join('')+mine().map(u=>`<button class="card" id="u${u.id}" data-u="${u.id}"><em style="background-position:${ICO[u.type]/13*100}% 0"></em><b>${u.name}</b><small></small><i></i></button>`).join('');hud()}
+function hud(){const n=S.c;$('dN').textContent=fmt(n[0]);$('aN').textContent=fmt(n[1]);$('dB').style.width=n[0]/S.n0[0]*100+'%';$('aB').style.width=n[1]/S.n0[1]*100+'%';
+ const m=clock()|0;$('clk').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('wav').textContent=S.ent?`${fmt(S.ent)} ${S.ent>1?'escaparam':'escapou'}`:S.camp<100&&['est','rom','man'].includes(S.ph)?`Carroças: ${Math.round(S.camp)}%`:S.ring>.2?`Aperto: ${Math.round(S.ring*100)}%`:S.ph?PH[S.ph].l:'1385';$('ringb').hidden=!(S.ring>.2);$('ringb').firstElementChild.style.width=S.ring*100+'%';if(!demo)mini();
+ if(mode<2&&!demo){for(const h of S.heroes){const e=$('h'+h.k);if(e)e.className='gen'+(selH==h?' sel':'')+(!h.alive||h.out?' out':'')}
+  if(selH&&!aim)$('hint').textContent=`${selH.name}, ${selH.role[0].toLowerCase()+selH.role.slice(1)}. ${!selH.alive?'Caiu em combate.':selH.out?'Fora da batalha.':'Toque no chão para mover ou numa tropa para acompanhar.'}`;
+  else if(sel.length==1&&!aim){const u=sel[0];$('hint').textContent=`${mood(u)}${u.why.length?': '+u.why.slice(0,3).join(', '):''}. ${u.man?'Sob suas ordens.':'Seguindo o capitão.'}`}}
+ if(mode<2&&!demo)for(const u of mine()){const e=$('u'+u.id);if(!e)continue;const g=T[u.type].gun;e.className='card'+(sel.includes(u)?' sel':'')+(!u.n||u.broken?' out':'');e.children[2].textContent=!u.n?'perdidos':u.off?'na estrada':g?(u.n+(u.n>1?' peças':' peça')):fmt(u.n)+' · '+mood(u);e.children[3].style.width=u.n/u.n0*100+'%';e.children[3].style.background=mc(u)}}
+function orders(){const o=$('ord'),h=$('hint');$('foot').hidden=mode==2||demo;if(mode==2)return;
+ const bw=sel.some(u=>T[u.type].rg&&!T[u.type].jav),jv=sel.some(u=>T[u.type].jav),sh=sel.filter(u=>T[u.type].sh),cv=sel.filter(u=>T[u.type].cav),hf=sel.length&&sel.every(u=>u.holdFire),b=[];
+ if(selH)b.push(['none','Soltar']);if(!sel.length)b.push(['all','Selecionar todos']);
+ else{b.push(['none','Soltar']);if(sel.length==1)b.push(['ficha','Foto e história']);b.push(['multi','Juntar unidades',multi]);{const fo=sel.every(u=>u.form==sel[0].form)?sel[0].form:-1;b.push(['form',FN[fo]??'Formação',fo>0])}if(cv.length)b.push(['karr','Bater e recuar',cv.every(u=>u.karr)]);b.push(['go','Avançar']);if(bw){const q=sel.filter(u=>T[u.type].rg&&!T[u.type].jav&&!T[u.type].gun),w=q.length?Math.min(...q.map(u=>u.vcd)):0;if(q.length)b.push(['vol',w>0?'Saraivada (recuperando)':'Saraivada',q.some(u=>u.vol>0)])}if(bw)b.push(['area','Mirar numa área',aim=='area']);if(bw||jv)b.push(['hold',hf?'Liberar tiro':'Segurar tiro',hf]);if(bw)b.push(['free','Tiro livre']);if(sel.some(u=>u.man))b.push(['cap','Devolver ao capitão'])}
+ o.innerHTML=b.map(([k,t,on])=>`<button data-o="${k}" class="${on?'on':k=='ficha'?'sab':''}">${t}</button>`).join('');
+ h.textContent=aim=='area'?'Toque onde as flechas devem cair.':!sel.length?'Toque numa unidade. Arraste para mover a câmera. Segure o dedo para ver foto e história.':'Toque no chão para mover ou num inimigo para atacar. Arraste para abrir a linha. Toque na formação para trocar.'}
+const FN=['Em linha','Em cunha','Em crescente','Em quadrado'];
+function touch(us){S.fate=false;us.forEach(u=>{u.man=true;u.res=false})}
+function choose(u,add){aim=null;selH=null;if(!u.n||u.broken)return;if(add)sel=sel.includes(u)?sel.filter(v=>v!=u):[...sel,u];else sel=sel.length==1&&sel[0]==u?[]:[u];orders();hud()}
+$('cards').onclick=e=>{const g=e.target.closest('[data-h]');if(g){pickH(S.heroes[g.dataset.h]);return}const b=e.target.closest('[data-u]');if(!b)return;const u=S.units[b.dataset.u];if(!multi&&sel.length==1&&sel[0]==u||!u.n){ficha(u);return}choose(u,multi&&sel.length);if(sel.includes(u))focus=[u.cx,u.cy]};
+function pickH(h){sel=[];aim=null;selH=selH==h?null:h;if(selH&&h.alive&&!h.out)focus=[h.x,h.y];orders();hud()}
+$('ord').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k)return;if(k=='ficha'){ficha(sel[0]);return}
+ if(k=='all'){selH=null;sel=mine().filter(u=>u.n&&!u.broken);multi=true}if(k=='cap')sel.forEach(u=>{u.man=false;u.area=null;u.tu=-1;if(S.pt>3)assault(u,u.cx)});if(k=='none'){selH=null;sel=[];multi=false;aim=null}if(k=='multi')multi=!multi;if(k=='area')aim=aim=='area'?null:'area';if(k=='form'){const v=((sel[0].form||0)+1)%4;sel.forEach(u=>{u.form=v;u.yl=0;if(u.ord=='line')slots(u);else moveTo(u,u.cx,u.cy)})}if(k=='karr'){const q=sel.filter(u=>T[u.type].cav),v=!q.every(u=>u.karr);q.forEach(u=>{u.karr=v;u.ks=0;u.kt=0;u.kl=u.n})}if(k=='go')sel.forEach(u=>assault(u,u.cx));if(k=='vol'){const q=sel.filter(u=>T[u.type].rg&&!T[u.type].jav&&!T[u.type].gun);if(q.some(saraiva)){touch(q);S.snd.push('bow','bow','bow')}}
+ if('hold free form karr go'.includes(k))touch(sel);if(k=='hold'){const v=!sel.every(u=>u.holdFire);sel.forEach(u=>u.holdFire=v)}if(k=='free'){sel.forEach(u=>{u.area=null;u.tu=-1;u.holdFire=false});aim=null}
+ orders();hud()};
+// ---------- acervo: foto real e história de cada tropa ----------
+let wasP=true;Acervo.init({lados:["Lado português", "Lado de Castela", "Lugares e lendas"],abrir:()=>{wasP=play;play=false},fechar:()=>{play=wasP;last=performance.now()},icone:k=>{const i=ICO[k];return i===undefined?null:{backgroundImage:'url(art/icons.webp)',backgroundSize:'1400% 100%',backgroundPosition:i/13*100+'% 0'}}});
+$('acvB').onclick=()=>Acervo.todos();
+const ficha=u=>Acervo.abrir(u.type);
+function under(x,y,r){let hit=null,b=26;const us=S.units.filter(u=>u.n&&!u.off);for(const u of us){const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}if(!hit){let q=r*r;for(const u of us)for(let i=u.s;i<u.e;i++)if(ST[i]){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=u}}}return hit}
+function olhar(x,y){const u=under(x,y,Math.max(14,20/cam.z));if(u){ficha(u);return true}return false}
+let holdT=0,held=false;const hold=f=>{clearTimeout(holdT);held=false;holdT=setTimeout(()=>{held=true;drag=null;f()},480)},unhold=()=>clearTimeout(holdT);
+function tap(px,py){if(demo)return;const[x,y]=toW(px,py);if(mode==2){olhar(x,y);return}
+ if(aim=='area'&&sel.length){sel.forEach(u=>{if(T[u.type].rg&&!T[u.type].jav){u.area={x,y};u.tu=-1;u.holdFire=false}});aim=null;orders();return}
+ const hh=S.heroes.find(h=>h.alive&&!h.out&&h.side==mode&&Math.hypot((h.x-x)*cam.z,(h.y-y)*cam.z-32-15*cam.z)<24);if(hh&&!sel.length&&!selH){pickH(hh);return}
+ let hit=null,b=26;for(const u of S.units){if(!u.n||u.off)continue;const d=Math.hypot((u.cx-x)*cam.z+9,(u.cy-4-y)*cam.z-20);if(d<b){b=d;hit=u}}
+ if(!hit){let q=(sel.length?6:14)**2;for(let i=0;i<S.N;i++)if(ST[i]&&(sel.length?S.units[U[i]].side!=mode:1)){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<q){q=d;hit=S.units[U[i]]}}}
+ if(selH){const h=selH;if(h.alive&&!h.out){S.fate=false;h.man=true;if(hit&&hit.side==mode)h.uid=hit.id;else{h.uid=-1;h.tx=clamp(x,10,W-10);h.ty=y}S.fx.push({k:'o',x,y,t:0,d:.35,r:7})}return}
+ if(hit&&hit.side==mode){if(!multi&&sel.length==1&&sel[0]==hit){ficha(hit);return}choose(hit,multi&&sel.length);return}if(!sel.length){olhar(x,y);return}
+ touch(sel);let mx=0,my=0;sel.forEach(u=>{mx+=u.cx/sel.length;my+=u.cy/sel.length});
+ for(const u of sel){const dx=sel.length>1?u.cx-mx:0,dy=sel.length>1?u.cy-my:0,bow=T[u.type].rg&&!T[u.type].jav;if(hit){u.area=null;u.holdFire=false;if(bow)u.tu=hit.id;else strike(u,hit)}
+  else{if(bow)u.fw=1;moveTo(u,clamp(x+dx,20,W-20),clamp(y+dy,20,H-10),Math.hypot(x-u.cx,y-u.cy)>140&&T[u.type].cav?[x*2-u.cx,y*2-u.cy]:null)}}
+ S.fx.push({k:'o',x,y,t:0,d:.35,r:7});orders()}
+function line(a,b){touch(sel);if(a[0]>b[0])[a,b]=[b,a];const us=[...sel],n=us.length;us.sort((p,q)=>p.cx-q.cx).forEach((u,i)=>{const f=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],p=f((i+.04)/n),q=f((i+.96)/n);setLine(u,...p,...q)})}
+// toque e mouse
+const pt=new Map();let pin=null;
+cv.onpointerdown=e=>{soltaCine();hold(()=>{const r=cv.getBoundingClientRect(),q=pt.get(e.pointerId);if(!demo&&q&&pt.size==1)olhar(...toW(...q))});cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);film=false;focus=null;if(S.prep&&pt.size==1){unhold();edita(p,true);return}if(pt.size==2){unhold();drag=null;const[a,b]=[...pt.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}else if(pt.size==1)drag={p,s:p,mv:false,pan:e.button>0||!sel.length||aim}};
+cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];pt.set(e.pointerId,p);
+ if(pt.size==2&&pin){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];cam.x-=(m[0]-pin.m[0])/cam.z;cam.y-=(m[1]-pin.m[1])/cam.z;zoom(d/pin.d,m);pin={d,m}}
+ else if(S.prep){if(pt.size==1&&!pin)edita(p)}
+ else if(drag){if(!drag.mv&&Math.hypot(p[0]-drag.s[0],p[1]-drag.s[1])<9)return;drag.mv=true;unhold();if(drag.pan){cam.x-=(p[0]-drag.p[0])/cam.z;cam.y-=(p[1]-drag.p[1])/cam.z;clampCam()}else drag.line=[toW(...drag.s),toW(...p)];drag.p=p}};
+cv.onpointerup=e=>{unhold();pt.delete(e.pointerId);if(pin){if(!pt.size)pin=null;drag=null;return}if(!drag)return;const d=drag;drag=null;if(!d.mv)tap(...d.p);else if(d.line)line(...d.line)};
+cv.onpointercancel=e=>{unhold();pt.delete(e.pointerId);drag=pin=null};cv.oncontextmenu=e=>e.preventDefault();
+function zoom(f,m){const a=toW(...m);cam.z=clamp(cam.z*f,minZ(),4);const b=toW(...m);cam.x+=a[0]-b[0];cam.y+=a[1]-b[1];clampCam()}
+cv.addEventListener('wheel',e=>{e.preventDefault();film=false;soltaCine();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),[e.clientX-r.left,e.clientY-r.top])},{passive:false});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('film0').hidden){endFilm();return}if(demo||e.target.tagName=='INPUT'||!$('phs').hidden||!$('end').hidden)return;const k=e.key,v=50/cam.z;if(k==' '){e.preventDefault();$('pause').click()}if(k=='Escape'){sel=[];aim=null;orders();hud()}if(k=='ArrowLeft'||k=='a')cam.x-=v;if(k=='ArrowRight'||k=='d')cam.x+=v;if(k=='ArrowUp'||k=='w')cam.y-=v;if(k=='ArrowDown'||k=='s')cam.y+=v;if(/^Arrow|^[wasd]$/.test(k))film=false;clampCam()});
+const IC=[$('pause').innerHTML,'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>'];
+$('pause').onclick=()=>{play=!play;$('pause').innerHTML=IC[play?0:1];$('pause').ariaLabel=play?'Pausar':'Continuar'};
+$('speed').onclick=()=>{speed=speed==1?2:speed==2?4:speed==4?.5:1;$('speed').textContent=(speed==.5?'½':speed)+'×'};
+$('snd').onclick=()=>{snd=!snd;$('snd').style.opacity=snd?1:.4;audio()};
+$('film').onclick=()=>{film=!film};
+Painel.init({fmt,vale:PER,titulo:'Aljubarrota',lados:['Portugal está','Castela está'],est:()=>({S,demo,play,speed,snd,film}),fase:()=>PH[S.ph]?.t,pausar:()=>$('pause').click(),som:()=>$('snd').click(),camera:()=>$('film').click(),veloc:()=>$('speed').click(),acervo:()=>Acervo.todos(),ir:p=>{film=false;focus=[...p]},mapa:()=>({im:IM.land,w:W,h:H,x:cam.x,y:cam.y,vw:vw/cam.z,vh:vh/cam.z,sel,selH}),grupo:l=>{selH=null;aim=null;sel=l;multi=l.length>1;orders();hud()},vai:(x,y)=>{film=false;focus=null;cam.x=x;cam.y=y+Painel.desvio()/cam.z;clampCam()},tudo:()=>{film=false;focus=null;cam.z=cam.z>minZ()*1.05?minZ():Math.max(cheZ(),1);clampCam()},zoom:f=>{film=false;zoom(f,[vw/2,vh/2])}});
+addEventListener('pointerdown',()=>{if(ac&&ac.state!='running')ac.resume?.()},true);
+// menu
+function vals(){const d=$('nd').value/100,a=$('na').value/100;$('ndo').textContent=homens(0,d).toLocaleString('pt-BR');$('nao').textContent=homens(1,a).toLocaleString('pt-BR');return[d,a]}
+$('nd').oninput=$('na').oninput=vals;
+const begin=b=>{const[d,a]=vals();mode=+b.dataset.m;demo=false;newBattle(d,a);S.me=mode;selH=null;paintLand();{const g=MMC.getContext('2d');g.drawImage(IM.land,0,0,184,184);g.fillStyle='#1a120a66';g.fillRect(0,0,184,184)}sel=[];aim=null;multi=false;speed=1;$('speed').textContent='1×';play=true;$('pause').innerHTML=IC[0];film=mode==2;$('start').hidden=true;$('tools').hidden=$('mini').hidden=false;audio();cards();orders();size();cam.z=Math.max(cheZ()*1.150,1);cam.x=500;cam.y=(mode==1?420:300)+Painel.desvio()/cam.z;clampCam();S.wait=true;S.ask={next:'pri'}};
+let after=null;const fv=$('fv'),seen=()=>{try{return localStorage.getItem('aljubarrota_intro')}catch{return null}};
+function endFilm(){if($('film0').hidden)return;fv.pause();$('film0').hidden=true;try{localStorage.setItem('aljubarrota_intro','1')}catch{}const f=after;after=null;f&&f()}
+function playFilm(f){after=f;fv.controls=false;$('film0').hidden=false;try{fv.currentTime=0}catch{}const p=fv.play();p&&p.catch(e=>{if(e.name=='NotAllowedError'&&!$('film0').hidden)fv.controls=true})}
+fv.onended=endFilm;fv.onerror=endFilm;$('skip').onclick=endFilm;$('intro').onclick=()=>playFilm(null);fv.onclick=()=>{if(!fv.controls)fv.paused?fv.play():fv.pause()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!seen()){playFilm(()=>begin(b));return}begin(b)});
+const chips=()=>S.path.map(q=>`<span>${q.alt?'<b>':''}${PH[q.id]?.t||q.n}${q.alt?PH[q.id]&&!PH[q.id].alt?': '+q.n:'':''}${q.alt?'</b>':''}</span>`).join('');
+const cast={pri:['nun','joa','rye','jua'],des:['nun','joa','men','aya'],nor:['ped','rye','nun','nor'],cov:['nun','joa','rye','jua'],man:['rye','jua','nun','joa'],fra:['rye','nun','nor','mem'],van:['aya','ped','nun','mem','ant'],est:['joa','nun','alc','ped'],rom:['nun','joa','jua','lou'],fug:['jua','men','nun','bri'],noi:['joa','nun','jua','aya']};
+const depoisDe={pri:()=>'a coluna castelhana passou ao largo',des:()=>'a coluna aguentou, e os portugueses voltaram ao planalto',nor:()=>'a crista do norte não caiu',cov:()=>`${S.pit.length} covas e ${S.aba.length} barreiras prontas`,man:()=>'o cerco foi rompido',fra:q=>`${fmt(q.pit)} quedas nas covas`,van:q=>q.r=='in'?'o centro português se partiu':`o aperto chegou a ${Math.round(q.ring*100)}%`,est:q=>q.r=='in'?'as carroças ficaram cercadas':S.std[3].up?'Castela perdeu a linha':'o estandarte castelhano caiu',rom:()=>'a última linha aguentou',fug:()=>S.flags.preso?'o rei Juan foi capturado':'o rei Juan escapou'};
+function showAsk(){const a=S.ask,side=mode==2?0:mode;let P,opts;sel=[];selH=null;aim=null;orders();
+ const who=l=>$('phW').innerHTML=l.map(k=>hero(k)).filter(h=>h.alive&&!h.out).slice(0,innerWidth<480?4:6).map(h=>`<span><img src="${URL_[h.id]}" alt=""><span><b>${h.name}</b><br>${h.role}</span></span>`).join('');
+ $('phP').innerHTML=chips();$('phR').hidden=true;
+ const pn=(S.pris*PER).toLocaleString('pt-BR'),MID={soc:['Os franceses pedem socorro','Homens e cavalos caem em buracos que ninguém tinha visto. Jean de Rye manda pedir ajuda. A vanguarda castelhana ainda não está formada.',['rye','aya','ped'],[['Não mandar ninguém','A vanguarda termina de se formar'],['Mandar os ginetes','Ajuda rápida, direto para as covas'],['Avançar com a vanguarda','Todos agora, formados ou não']]],
+ pris:['Os prisioneiros',`Há perto de ${pn} franceses presos atrás da linha, e a vanguarda castelhana já se move. Froissart conta que os portugueses os mataram por medo de uma revolta. Outros cronistas não confirmam.`,['joa','nun','lou'],[['Seguir o relato de Froissart','Ninguém fica para vigiá-los'],['Guardar todos','Os peões da reserva vigiam e não lutam'],['Soltar desarmados','Sem guarda, mas a tropa vê homens livres às costas']]],
+ rei:['O rei em perigo','Um cavaleiro castelhano, Álvaro Gonçalves de Sandoval, chega até D. João I e agarra a acha dele. O rei cai de joelhos. Martim Gonçalves de Macedo está a dois passos.',['joa','nun'],[['Martim entra na frente','Assim conta a tradição'],['O rei resolve sozinho','Glória ou desastre'],['Tirar o rei dali','Vivo, mas a tropa vê a bandeira recuar']]],
+ irm:['Do outro lado, um irmão','Entre as lanças de Castela, Nuno reconhece uma bandeira. É a de Pedro Álvares Pereira, mestre de Calatrava, seu irmão mais velho. Os dois escolheram reis diferentes.',['nun','ped'],[['Deixar a batalha decidir','Nuno segue a luta e não olha'],['Mandar poupá-lo','Uma ordem só para um homem'],['Ir até ele','Irmão contra irmão']]],
+ cav:['O cavalo de Mendoza','O rei mal se segura na mula. Pedro González de Mendoza desmonta e oferece o próprio cavalo. Um romance espanhol fará dele um herói: ele volta a pé para morrer com os seus.',['jua','men'],[['Aceitar o cavalo','O rei se salva'],['Recusar e se entregar','A guerra pode acabar hoje'],['Recusar e fugir de mula','Os dois juntos, mais devagar']]]};
+ if(a.mid){const q=MID[a.mid];$('phT').textContent=q[0];$('phX').textContent=q[1];who(q[2]);opts=mode==2?[['Continuar','Seguir a história']]:q[3]}
+ else{P=PH[a.next];const q=a.rep;if(q){const pr=PH[q.id];$('phR').hidden=false;$('phR').textContent=`${pr.t}: ${depoisDe[q.id](q)}. Baixas, entre mortos, feridos e presos: ${fmt(Math.max(0,q.k[1]))} de Portugal e ${fmt(Math.max(0,q.k[0]))} de Castela.${pr.real?' Na história: '+pr.real:''}`}
+  $('phT').textContent=P.t;$('phX').textContent=P.h+'. '+P.c;who(cast[a.next]);opts=mode==2?[['Continuar','Seguir a história']]:P.o[side]}
+ const alt=P?.alt;$('phC').innerHTML=opts.map((o,i)=>`<button data-c="${a.mid||mode==2?i:P.o[side].indexOf(o)}"><b>${o[0]}</b>${o[1]}${i==0&&!alt&&mode<2&&!a.skip&&!a.mid?'. Como na história':''}</button>`).join('');
+ $('phN').textContent=alt?'Fase fora da história real, aberta pelas mudanças na batalha.':S.fate?'Até aqui, tudo seguiu a história.':'A batalha já se desviou da história.';$('phI').src='art/'+(a.mid?{soc:'fra',pris:'noi',rei:'van',irm:'est',cav:'fug'}[a.mid]:a.next)+'.jpg';$('phs').hidden=false;$('phs').scrollTop=0;{const h=a.mid&&hero({soc:'rye',pris:'joa',rei:'joa',irm:'ped',cav:'jua'}[a.mid]);focus=h?[h.x,h.y]:[500,{pri:mode==1?300:200,des:340,nor:120,cov:mode==1?820:600,man:560,fra:mode==1?700:560,van:mode==1?660:560,est:520,rom:370,fug:640}[a.next]??480]}}
+$('phC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=S.ask,k=+b.dataset.c;$('phs').hidden=true;S.wait=false;S.ask=null;if(a.mid)MIDF[a.mid](k);else startPhase(a.next,k);if(!play)$('pause').click();film=mode==2;focus=null;orders();hud()};
+$('again').onclick=()=>{$('end').hidden=true;$('start').hidden=false;contaF();idle()};
+function idle(){demo=true;$('ed').hidden=true;$('app').classList.remove('edita');mode=2;sel=[];film=true;speed=1;play=true;selH=null;newBattle(1,1);S.me=2;S.wait=true;S.news=[];$('foot').hidden=true;$('tools').hidden=$('mini').hidden=true;size();hud()}
+let hT=0;
+function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=Math.min(.1,(t-last)/1000||0);last=t;
+ const lento=cinema();if(play&&!S.over&&!S.wait){acc+=dt*(lento<1?Math.min(1,speed)*lento:speed);const t0=performance.now();while(acc>=1/30){step(1/30);acc-=1/30;if(performance.now()-t0>26){acc=0;break}}}
+ sc=0;for(const k of S.snd){if(k=='BOOM')shake=3;if(k=='hit')shake=Math.max(shake,1.2);noise(k)}S.snd.length=0;shake*=.88;if(shake<.05||matchMedia('(prefers-reduced-motion:reduce)').matches)shake=0;
+ if(film&&play){const q=t/9000,tx=clamp(S.heat[0],150,850)+Math.sin(q)*60,ty=clamp(S.heat[1]+25,130,880),tz=Math.max(cheZ()*1.02,demo?.85:1.55+Math.sin(q*.7)*.55);cam.x+=(tx-cam.x)*.008;cam.y+=(ty-cam.y)*.008;cam.z+=(tz-cam.z)*.006;clampCam()}
+ if(focus){cam.x+=(focus[0]-cam.x)*.14;cam.y+=(focus[1]+Painel.desvio()/cam.z-cam.y)*.14;const a=cam.x,b=cam.y;clampCam();if(Math.hypot(focus[0]-cam.x,focus[1]+Painel.desvio()/cam.z-cam.y)<3||a!=cam.x||b!=cam.y)focus=null}
+ Painel.tick(t);
+ if(t-hT>250){hT=t;if(S.prep&&$('ed').hidden)abreEd();trilha();if(sel.some(u=>u.vcd>0||u.vol>0)&&(t/250|0)%4==0&&!aim)orders();const l=sel.length;sel=sel.filter(u=>u.n&&!u.broken);if(l!=sel.length)orders();hud()}
+ draw();
+ if(S.ask&&$('phs').hidden)showAsk();
+ if(S.over){if(demo)idle();else if($('end').hidden&&!S.shown){S.shown=true;const k=S.kills;$('eT').textContent=S.over.t;$('eP').textContent=`${S.over.p} `;const nv=premia();$('eTb').innerHTML='<tr><th></th><th>A sua</th><th>1385</th></tr>'+tabela().map(l=>`<tr>${l.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');$('eF').innerHTML=feitos(nv);$('end').scrollTop=0;replay();$('eH').innerHTML=chips();$('end').hidden=false}}}
+// a batalha inteira em poucos segundos
+let rpI=0;function replay(){const cv2=$('rp'),g=cv2.getContext('2d'),A=S.rec,me=S;let k=0;clearInterval(rpI);if(!A.length)return;const bg=mk(720,734),b=bg.getContext('2d');b.drawImage(IM.land,0,150,1000/1000*IM.land.width,IM.land.height*.78,0,0,720,734);b.fillStyle='#1c120a88';b.fillRect(0,0,720,734);const sy=y=>(y/1000*IM.land.height-150)/(IM.land.height*.78)*734,sx=x=>x*.72;
+ const dr=()=>{if($('end').hidden||S!=me){clearInterval(rpI);return}const f=A[Math.min(k,A.length-1)];g.drawImage(bg,0,0);for(let q=Math.max(0,k-5);q<k;q++){const p=A[q];if(!p||p[0]!=f[0])continue;for(const u of p.slice(2)){g.fillStyle=u[0]?'#a06cf522':'#f0453d22';g.beginPath();g.arc(sx(u[1]),sy(u[2]),6+Math.sqrt(u[3])*1.5,0,7);g.fill()}}
+  for(const u of f.slice(2)){const r=5+Math.sqrt(u[3])*1.45,x=sx(u[1]),y=sy(u[2]);g.fillStyle=u[0]?'#b07bff':'#ff5a4d';g.beginPath();if(u[4]){g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath()}else g.ellipse(x,y,r*1.25,r*.85,0,0,7);g.fill();g.lineWidth=2;g.strokeStyle='#0008';g.stroke()}
+  if(f[1]>20){g.lineWidth=5;g.strokeStyle='#efc566';g.beginPath();g.arc(664,56,34,-1.57,-1.57+f[1]/100*6.283);g.stroke();g.fillStyle='#fff3d2';g.font='700 22px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillText(f[1]+'%',664,64)}
+  $('rpp').textContent=PH[f[0]]?.l||'';if(++k>A.length+14)k=0};dr();rpI=setInterval(dr,Math.max(70,Math.min(150,18000/A.length)))}
+$('mini').onclick=e=>{const q=$('mini').getBoundingClientRect();film=false;focus=[(e.clientX-q.left)/q.width*W,(e.clientY-q.top)/q.height*H]};
+// ---------- passagem entre capítulos: cada um começa onde o anterior terminou
+Passagem.liga({corta:id=>id=='man',
+ via:(id,u,a,b)=>id=='cov'&&u.side&&b[1]>700&&a[1]<720?[...(a[1]<200&&a[0]>200?[[150,50]]:[]),...[260,520,800].filter(y=>y>a[1]+40).map(y=>[RD(y),y]),[300,880]]:id=='nor'&&u.side&&b[1]<200&&a[1]>200?[[RD(200),200],[200,40]]:null,
+ passo:()=>{for(const e of S.std){const u=un(e.u);if(e.up&&u.n){e.x=u.cx;e.y=u.cy}}},
+ fala:{cov:'A coluna deixa a estrada e sobe para o Chão da Feira',fra:'Os cavaleiros franceses passam para a frente',van:'A vanguarda de Castela se junta e avança',est:'Os dois exércitos se fecham em volta das bandeiras',fug:'O sol se põe, e a linha de Castela se desfaz',des:'Nuno Álvares manda descer o planalto',nor:'Os cavaleiros desmontam ao pé da encosta',rom:'Os portugueses recuam para as carroças'}});
+contaF();vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.folha(1,IM.trons,128);Luz.tocha(IM.torch);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
+// aberta pelo menu com a escolha já feita: 0 e 1 comandam um lado, 2 assiste como foi
+loadAll.then(async()=>{let m=new URLSearchParams(location.search).get('modo');try{m??=(await window.claude?.use?.('embed'))?.input?.()?.modo}catch{}if(/^[012]$/.test(m??'')&&!$('start').hidden)document.querySelector(`[data-m="${m}"]`).click()});
+}
+</script>
+</body>
+</html>
