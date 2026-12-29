@@ -2,6 +2,7 @@
 // Para ligar uma batalha pronta: coloque a batalha em batalhas/<id>/, preencha "jogo" com esse caminho e mude "st" para "pronta".
 // st: "pronta" (dá para jogar), "criando" (já tem conversa aberta), "ideia" (sugestão para o futuro)
 // film: duração do filme de abertura. O vídeo fica em batalhas/<id>/art/intro.mp4 e a capa em film/<id>.jpg (ou no caminho de "capa")
+// idiomas: 1 quando a batalha já tem textos em todos os idiomas (i18n.js e lang/ na pasta dela)
 // a = lado vermelho no mapa, b = lado roxo. tex/t_<id>.webp guarda os dois territórios.
 export const ALL=[
 {id:'kadesh',ano:-1274,n:'Kadesh',data:'cerca de 1274 a.C.',l:'Rio Orontes, atual Síria',lo:36.5,la:34.56,z:24,st:'ideia',a:'Egito',b:'Hititas',
@@ -16,7 +17,7 @@ export const ALL=[
 {id:'canas',ano:-216,n:'Canas',data:'2 de agosto de 216 a.C.',l:'Apúlia, sul da Itália',lo:16.15,la:41.3,z:22,st:'pronta',film:'1:32',jogo:'batalhas/canas/',a:'Roma',b:'Cartago',
  t:'Aníbal deixa o próprio centro recuar. As legiões avançam, se apertam e só percebem tarde demais que os lados e as costas já estão fechados.',
  fa:'Cerca de 86 mil, com 10 mil no acampamento',fb:'Cerca de 50 mil',f:['Dois exércitos na planície','O choque junto ao rio','O centro que recua','A armadilha se fecha','Cercados'],q:'E se o centro de Aníbal tivesse se rompido?',r:'Vitória cartaginesa. Roma perdeu dezenas de milhares de homens num dia e, mesmo assim, não pediu a paz.'},
-{id:'zama',ano:-202,n:'Zama',data:'outubro de 202 a.C.',l:'Norte da África, atual Tunísia',lo:9.4,la:36.1,z:22,st:'pronta',film:'1:20',jogo:'batalhas/zama/',a:'Roma',b:'Cartago',
+{id:'zama',idiomas:1,ano:-202,n:'Zama',data:'outubro de 202 a.C.',l:'Norte da África, atual Tunísia',lo:9.4,la:36.1,z:22,st:'pronta',film:'1:20',jogo:'batalhas/zama/',a:'Roma',b:'Cartago',
  t:'Aníbal e Cipião, enfim frente a frente. Oitenta elefantes avançam sobre linhas romanas que se abrem em corredores para deixá-los passar.',
  fa:'Cerca de 29 mil',fb:'Cerca de 40 mil e 80 elefantes',f:['A conversa entre os dois','Oitenta elefantes','As alas de cavalaria','Linha contra linha','O campo coberto de corpos','Poeira no horizonte'],q:'E se a cavalaria númida não voltasse a tempo?',r:'Vitória romana. Cartago perdeu a frota, o império e a guerra.'},
 {id:'alesia',ano:-52,n:'Alésia',data:'fim do verão de 52 a.C.',l:'Borgonha, atual França',lo:4.5,la:47.54,z:22,st:'pronta',film:'1:16',jogo:'batalhas/alesia/',a:'Roma',b:'Gália',

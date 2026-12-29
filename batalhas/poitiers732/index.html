@@ -593,6 +593,8 @@ function frame(t){requestAnimationFrame(frame);if(demo){last=t;return}const dt=M
 Passagem.liga({fica:(id,u,de)=>!u.side&&id!='tou'&&id!='man',
  fala:{car:'Os cavaleiros se reagrupam',que:'Os cavaleiros se reagrupam',acp:'O exército de Al-Ghafiqi volta a formar',tou:'Os francos recuam para o norte',man:'Os francos descem a colina'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.tocha(IM.torch);paintCanopy();Luz.copa(canopy,.62);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
+// aberta pelo menu com a escolha já feita: 0 e 1 comandam um lado, 2 assiste como foi
+loadAll.then(async()=>{let m=new URLSearchParams(location.search).get('modo');try{m??=(await window.claude?.use?.('embed'))?.input?.()?.modo}catch{}if(/^[012]$/.test(m??'')&&!$('start').hidden)document.querySelector(`[data-m="${m}"]`).click()});
 }
 </script>
 </body>

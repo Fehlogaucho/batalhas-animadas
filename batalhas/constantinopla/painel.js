@@ -11,7 +11,7 @@ let mm=null,mc=null,mt=0,base=null,bIm=null,nI=null;
 let cx=null,box=null,nar,hud,fila=[],cron=[],S0=null,ate=0,atual=null,marco=[1,1],amo=null,prox=0,abriuTocando=false,voz=false;
 try{voz=localStorage.getItem('batalhas_voz')=='1'}catch{}
 const fala='speechSynthesis'in window;
-function dizer(t){if(!voz||!fala)return;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function dizer(t){if(!voz||!fala)return;const u=new SpeechSynthesisUtterance(window.I18N?I18N.tr(t):t);u.lang=window.I18N&&document.documentElement.lang||'pt-BR';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase()==u.lang.toLowerCase());if(v)u.voice=v;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}
 const calar=()=>{if(fala)speechSynthesis.cancel()};
 
 // ---------- narração ----------
@@ -62,7 +62,8 @@ function comenta(S){const L=[.5,.25,.1],W=['menos de metade','menos de um quarto
  let a=null,q=0;for(const u of S.units){const o=amo?.get(u.id);if(!vivo(u)||!o)continue;const d=(o-u.n)/u.n0;if(d>q){q=d;a=u}}amo=new Map(S.units.map(u=>[u.id,u.n]));if(!a||q<.03)return null;
  let b=null,d=130;for(const u of S.units)if(u.side!=a.side&&vivo(u)){const e=Math.hypot(u.cx-a.cx,u.cy-a.cy);if(e<d){d=e;b=u}}
  return{t:q>.16||!b?`Baixas pesadas: ${nome(a.name)}`:`Combate duro: ${nome(a.name)} contra ${nome(b.name)}`,p:[a.cx,a.cy],l:a.side,k:'luta',v:1,u:a,b}}
-function mostra(e,t){const S=cx.est().S;atual=e;desde=t;let d='',r='';try{d=detalhe(e,S);r=historia(e,S)}catch(x){console.warn(x)}e.d=d;e.r=r;const cl=e.k+(e.l>=0?' l'+e.l:'');nar.className=cl;void nar.offsetWidth;nar.classList.add('novo');nar.innerHTML=IC[e.k];
+// fora do português, detalhe e "Na história" só aparecem quando há tradução
+function mostra(e,t){const S=cx.est().S;atual=e;desde=t;let d='',r='';try{d=detalhe(e,S);r=historia(e,S)}catch(x){console.warn(x)}if(window.I18N&&I18N.lang!='pt'){if(I18N.tr(d)==d)d='';if(I18N.tr(r)==r)r=''}e.d=d;e.r=r;const cl=e.k+(e.l>=0?' l'+e.l:'');nar.className=cl;void nar.offsetWidth;nar.classList.add('novo');nar.innerHTML=IC[e.k];
  const c=el('span','cp');c.append(el('span','ti',e.t));if(d)c.append(el('span','de',d));if(r){const h=el('span','hi');h.append(el('b','','Na história: '),r);c.append(h)}nar.append(c);if(d||r){nar.classList.add('tem');nar.insertAdjacentHTML('beforeend',sv('M6 9l6 6 6-6'))}
  const x=d.length+r.length;ate=t+(largo.matches||voz?Math.min(13000,Math.max(3000,e.t.length*70+x*48)):Math.max(3200,e.t.length*70));if(e.k!='dica'){cron.push({...e,u:0,b:0,h:$('clk').textContent});if(cron.length>60)cron.shift();dizer([e.t,d,r&&'Na história: '+r].filter(Boolean).join('. ').replace(/([.!?])\./g,'$1'))}}
 function tick(t){const E=cx.est(),S=E.S;if(t-mt>120&&!E.demo){mt=t;pinta(S);if(!$('foot').hidden&&t-ct>240){ct=t;if($('cards').querySelector('.tb'))cartas(S)}}const an=E.play+'|'+E.speed+'|'+E.demo;if(an!=nI){nI=an;document.body.classList.toggle('jogo',!E.demo);const p=$('pzB');p.innerHTML=E.play?IC.pausa:IC.segue;p.ariaLabel=E.play?'Pausar':'Continuar';for(const b of $('vlB').children)b.setAttribute('aria-pressed',+b.dataset.v==E.speed)}
@@ -103,7 +104,7 @@ function agrupa(){const S=cx.est().S,c=$('cards'),gs=[...c.querySelectorAll('.ge
  const fr=document.createDocumentFragment();for(const h of lado){const g=el('div','gp'),t=el('button','tb'),l=el('div','ls'),b=$('h'+h.k),im=b.querySelector('img');t.dataset.g=h.k;t.append(el('b','',h.name),el('i'));t.title='Selecionar toda a tropa de '+h.name;b.textContent='';b.append(im,el('span','cv'));b.title=h.name+', '+h.role;b.ariaLabel=h.name;
   for(const e of cs){const u=S.units[e.dataset.u];if(dono.get(u.id)!=h.k)continue;e.title=u.name;e.append(el('span','mt'),el('span','nv'),el('span','pd'));l.append(e)}g.append(b,t,l);fr.append(g)}
  c.replaceChildren(fr);c.scrollLeft=larg;ct=0}
-function conta(u){const e=$('u'+u.id),t=e?.querySelector('small')?.textContent||'',n=parseInt(t.replace(/[.\s\u00a0]/g,''));if(u.n>0&&n>0)esc.set(u.id,n/u.n);const k=esc.get(u.id)||1;return[u.n*k,Math.max(0,u.n0-u.n)*k]}
+function conta(u){const e=$('u'+u.id),t=e?.querySelector('small')?.textContent||'',n=parseInt(t.replace(/[.,\s\u00a0]/g,''));if(u.n>0&&n>0)esc.set(u.id,n/u.n);const k=esc.get(u.id)||1;return[u.n*k,Math.max(0,u.n0-u.n)*k]}
 const poe=(e,t)=>{if(e&&e.textContent!=t)e.textContent=t};
 function cartas(S){const m=cx.mapa(),som={};for(const e of $('cards').querySelectorAll('.card')){const u=S.units[e.dataset.u],[v,p]=conta(u),f=1-u.n/(u.n0||1),g=dono.get(u.id),q=som[g]||(som[g]=[0,0]);q[0]+=v;q[1]+=p;e.querySelector('.mt').style.height=f*100+'%';poe(e.querySelector('.nv'),num(v));poe(e.querySelector('.pd'),p>=1?'\u2212'+num(p):'')}
  for(const t of $('cards').querySelectorAll('.tb')){const q=som[t.dataset.g];t.disabled=!q;t.lastChild.style.width=(q?q[0]/(q[0]+q[1]||1)*100:0)+'%';const h=S.heroes[t.dataset.g];poe($('h'+h.k)?.querySelector('.cv'),h.alive?(h.out?'fora':''):'caiu')}

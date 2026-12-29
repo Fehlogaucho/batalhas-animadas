@@ -578,6 +578,8 @@ Passagem.liga({rumo:[1,-1],
  fica:(id,u,de)=>id=='mon'?!u.side||/^(e1|ep|m2|b1|bp|ta)$/.test(u.k):id=='fug',
  fala:{des:'Os holandeses descem para a estrada',boq:'Os terços se reagrupam ao pé dos morros'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.sheet,112);Luz.folha(1,IM.guns,176);Luz.copa(IM.canopy,.8);paintLand()}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame)});
+// aberta pelo menu com a escolha já feita: 0 e 1 comandam um lado, 2 assiste como foi
+loadAll.then(async()=>{let m=new URLSearchParams(location.search).get('modo');try{m??=(await window.claude?.use?.('embed'))?.input?.()?.modo}catch{}if(/^[012]$/.test(m??'')&&!$('start').hidden)document.querySelector(`[data-m="${m}"]`).click()});
 }
 </script>
 </body>

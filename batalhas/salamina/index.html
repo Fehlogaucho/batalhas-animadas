@@ -537,6 +537,8 @@ Passagem.liga({corta:id=>id=='ist',some:(u,x,y)=>[1040,515+(y-550)*.2],volta:u=>
   let c=0;for(let i=u.s;i<u.e;i++){if(!ST[i])continue;const k=c%B.length,j=c/B.length|0,s=[P[0][0]+(k%2)*10+(j%7-3)*2,P[0][1]-16+k*9+(j/7|0)*1.6-2],f=[P[1][0]+(k%2)*8+(j%7-3)*2,P[1][1]-14+k*8+(j/7|0)*1.6-2],o=[J.o.x[i],J.o.y[i]],z=[J.x[i],J.y[i]],q=g<.42?m(o,s,e((g-.1)/.3)):g<.85?m(s,f,e((g-.42)/.43)):m(f,z,e((g-.85)/.15)),dx=q[0]-X[i],dy=q[1]-Y[i];if(Math.hypot(dx,dy)>.1)A[i]=Math.atan2(dy,dx);X[i]=q[0];Y[i]=q[1];c++}},
  fala:{cho:'A segunda linha persa se aproxima',psi:'O que resta da frota persa deixa o canal'}});
 vals();Luz.menu($('intro').parentNode,$('intro').nextSibling);loadAll.then(()=>{try{Luz.folha(0,IM.ships,112);Luz.folha(1,IM.foot,112);Luz.terreno(IM.sal)}catch(e){console.warn(e);Luz.desliga()}idle();faces();$('load').remove();new ResizeObserver(size).observe($('field'));requestAnimationFrame(frame);get('ist','land_ist.webp')});
+// aberta pelo menu com a escolha já feita: 0 e 1 comandam um lado, 2 assiste como foi
+loadAll.then(async()=>{let m=new URLSearchParams(location.search).get('modo');try{m??=(await window.claude?.use?.('embed'))?.input?.()?.modo}catch{}if(/^[012]$/.test(m??'')&&!$('start').hidden)document.querySelector(`[data-m="${m}"]`).click()});
 }
 </script>
 </body>

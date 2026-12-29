@@ -16,8 +16,14 @@ Batalhas prontas: Salamina, Gaugamela, Canas, Zama, Alésia, Poitiers (732), Alj
 | `data.js` | Lista de batalhas e idades |
 | `comandantes.js` | Biografia de cada comandante |
 | `extras.js`, `extras.css` | Escolha por comandante e por idade, ficha e configurações |
+| `lados.js`, `lados.css`, `lados-dados.js` | Janela da batalha: contexto, os dois exércitos, "Veja como foi" e "Escolha um lado" |
+| `i18n.js`, `lang/` | Idiomas do menu |
 | `art/`, `tex/`, `film/`, `lib/` | Miniaturas, mapas, capas dos filmes e three.js |
 | `batalhas/<id>/` | Cada batalha, completa e independente |
+
+## Idiomas
+
+Português, inglês, espanhol, chinês, francês, italiano, alemão e russo. O jogo é escrito em português e `i18n.js` traduz ao mostrar, com os dicionários de `lang/`. O menu e a batalha de Zama (`batalhas/zama/lang/`) estão traduzidos. As outras batalhas, as biografias e os filmes estão só em português.
 
 ## Filmes de abertura
 
@@ -29,7 +35,7 @@ O filme de cada batalha fica em `batalhas/<id>/art/intro.mp4`. Os botões de fil
 
 ## Painel da batalha
 
-`painel.js` e `painel.css` são iguais em todas as batalhas. Mudou um, copie para as outras pastas.
+`painel.css` é igual em todas as batalhas. `painel.js` é igual em Salamina, Gaugamela, Canas, Zama, Poitiers, Constantinopla e Guararapes. As outras têm pequenas diferenças: junte as mudanças, não copie por cima.
 
 - **Tela larga (700 px ou mais):** ilhas soltas sobre o campo. Em cima, placar, velocidade, pausa e opções. Embaixo, o escolhido, as cartas por comandante, as ordens numeradas e o mapa pequeno.
 - **Celular em pé:** faixa fina em cima, campo no meio e comando embaixo.
@@ -40,6 +46,7 @@ O filme de cada batalha fica em `batalhas/<id>/art/intro.mp4`. Os botões de fil
 1. Coloque a batalha em `batalhas/<id>/`, com um `index.html`.
 2. No `data.js`, preencha `jogo:'batalhas/<id>/'` e mude `st` para `'pronta'`.
 3. Acrescente os comandantes em `comandantes.js`, com o retrato em `art/c_<batalha>_<retrato>.webp`.
+4. Acrescente os textos da janela em `lados-dados.js`. A batalha recebe a escolha por `?modo=` (0 = primeiro lado, 1 = segundo lado, 2 = assistir).
 
 ## Rodar no computador
 
